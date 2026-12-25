@@ -10,9 +10,10 @@ With `config.js` empty the app is a demo that saves on the device. Filled in, it
 - Search by name, judge, court, number, status and hearing date range
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
 - Login, password reset, change password, sign out
+- Sign-up screen, shown only while sign-ups are on in Supabase
 - Court suggestions: the first ten came from the owner, the rest from a 2010 list, not checked against the official directory
 
-Tested in Chromium at 390px wide: the demo mode, the login flow against a mock of the Supabase API, and `schema.sql` in a local Postgres with two users. Not yet tested: a real Supabase project, a real iPhone.
+Tested in Chromium at 390px wide: the demo mode, the login flow against a mock of the Supabase API, and `schema.sql` in a local Postgres with two users. The full flow also passed against the real Supabase project on the live site. Not yet tested: a real iPhone, a real reset email.
 
 The public claude.ai prototype is an older single-file version kept for demos.
 
@@ -28,7 +29,7 @@ Storage: one Supabase table, `cases (user_id, id, data jsonb)`. The whole case, 
 
 ## Going online
 1. Create the Supabase project and run `schema.sql` once.
-2. Turn off public sign-up. Create the lawyer's account by hand. Set the minimum password length to 10.
+2. Let the lawyer create an account, then turn off sign-ups in Supabase; the button disappears by itself. Set the minimum password length to 10.
 3. Set the Site URL and redirect URL to the hosted address, or reset links will not come back to the app.
 4. Password reset emails to people outside the Supabase team need custom SMTP.
 5. Put the URL and publishable key in `config.js`, and repeat the two-account test on the real project.

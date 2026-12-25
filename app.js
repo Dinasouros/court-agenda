@@ -58,12 +58,14 @@ async function load(){
 /* ---------- الدخول ---------- */
 function gate(name){ // null = الأجندة مفتوحة
   document.body.classList.toggle('locked',!!name);$('gate').hidden=!name;
-  for(const i of['g-wait','login','passform'])$(i).hidden=i!==name;
-  for(const i of['l-pass','p-old','p-new']){$(i).value='';$(i).type='password'}
+  for(const i of['g-wait','login','signup','passform'])$(i).hidden=i!==name;
+  for(const i of['l-pass','s-pass','p-old','p-new']){$(i).value='';$(i).type='password'}
   document.querySelectorAll('[data-show]').forEach(b=>b.textContent='إظهار');
-  for(const i of['l-msg','p-msg'])$(i).hidden=true}
+  for(const i of['l-msg','s-msg','p-msg'])$(i).hidden=true}
 const say=(i,m,good)=>{$(i).textContent=m;$(i).className=good?'ok':'err';$(i).hidden=false};
 const why=e=>({invalid_credentials:'البريد أو كلمة المرور غير صحيحة.',email_not_confirmed:'هذا الحساب غير مفعّل بعد.',user_banned:'هذا الحساب موقوف.',
+  user_already_exists:'يوجد حساب بهذا البريد. سجّل الدخول.',email_exists:'يوجد حساب بهذا البريد. سجّل الدخول.',signup_disabled:'إنشاء الحسابات متوقف حالياً.',
+  email_address_invalid:'تأكد من كتابة البريد بشكل صحيح.',validation_failed:'تأكد من كتابة البريد بشكل صحيح.',
   same_password:'اختر كلمة مرور مختلفة عن الحالية.',weak_password:'كلمة المرور ضعيفة. اختر كلمة أطول وأصعب.'})[e?.code]
   ||(e?.status===429?'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.':'تعذّر الاتصال. حاول مرة أخرى.');
 function openPass(){gate('passform');$('p-old-l').hidden=recovering;$('p-cancel').hidden=recovering}
@@ -88,12 +90,21 @@ function connect(){
   // setTimeout: لا يجوز استدعاء Supabase من داخل هذا الحدث مباشرة
   sb.auth.onAuthStateChange((e,s)=>setTimeout(()=>{onAuth(e,s);
     if(badLink&&e==='INITIAL_SESSION'&&!s){history.replaceState(null,'',location.pathname);say('l-msg','انتهت صلاحية الرابط. اطلب رابطاً جديداً.')}},0));
+  // زر إنشاء الحساب يظهر فقط ما دام التسجيل مفتوحاً في Supabase
+  fetch(CFG.url+'/auth/v1/settings',{headers:{apikey:CFG.key}}).then(r=>r.json()).then(s=>{$('l-new').hidden=s.disable_signup!==false}).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&ready)load()});
 }
 async function busy(btn,f){$(btn).disabled=true;try{await f()}finally{$(btn).disabled=false}}
 $('login').onsubmit=e=>{e.preventDefault();const email=$('l-email').value.trim(),password=$('l-pass').value;
   if(!email||!password)return say('l-msg','اكتب البريد وكلمة المرور.');
   busy('l-go',async()=>{try{must(await sb.auth.signInWithPassword({email,password}))}catch(x){say('l-msg',why(x))}})};
+$('l-new').onclick=()=>{$('s-email').value=$('l-email').value;gate('signup');$('s-email').focus()};
+$('s-back').onclick=()=>gate('login');
+$('signup').onsubmit=e=>{e.preventDefault();const email=$('s-email').value.trim(),password=$('s-pass').value;
+  if(!/^\S+@\S+\.\S+$/.test(email))return say('s-msg','تأكد من كتابة البريد بشكل صحيح.');
+  if(password.length<10)return say('s-msg','اختر كلمة مرور من 10 أحرف على الأقل.');
+  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}));
+    if(!session)say('s-msg','تم استلام الطلب. افتح رسالة التفعيل في بريدك ثم سجّل الدخول.',true)}catch(x){say('s-msg',why(x))}})};
 $('l-forgot').onclick=()=>{const email=$('l-email').value.trim();
   if(!email){say('l-msg','اكتب بريدك أولاً ثم اضغط هنا.');return $('l-email').focus()}
   busy('l-forgot',async()=>{try{must(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));

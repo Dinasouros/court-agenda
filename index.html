@@ -92,6 +92,15 @@ header [aria-current=page]{background:#ffffff26}
 <p id="l-msg" role="alert" hidden></p>
 <button class="main" id="l-go">دخول</button>
 <button type="button" class="link" id="l-forgot">نسيت كلمة المرور؟</button>
+<button type="button" id="l-new" hidden>إنشاء حساب جديد</button>
+</form>
+<form id="signup" novalidate hidden>
+<h2>إنشاء حساب جديد</h2>
+<label>البريد الإلكتروني<input id="s-email" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+<label>كلمة المرور (10 أحرف على الأقل)<span class="pw"><input id="s-pass" type="password" name="password" autocomplete="new-password"><button type="button" data-show="s-pass">إظهار</button></span></label>
+<p id="s-msg" role="alert" hidden></p>
+<button class="main" id="s-go">إنشاء الحساب</button>
+<button type="button" class="link" id="s-back">لدي حساب، تسجيل الدخول</button>
 </form>
 <form id="passform" novalidate hidden>
 <h2>كلمة مرور جديدة</h2>
@@ -190,8 +199,8 @@ ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);pad
 </dialog>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
