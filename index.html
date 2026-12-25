@@ -2,12 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
 <title>أجندة القضايا</title>
 <meta name="claude:search" content="An Arabic, right-to-left court diary for a lawyer. A month calendar shows how many cases are heard each day; tapping a day lists its hearings. The user adds cases with plaintiff, defendant, which side is the client, judge, court, opposing counsel and the action required at each hearing, and finds them by party, judge, court, counsel or date. Burgundy calendar over a white diary page. Also: case agenda, legal case tracker, hearing calendar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أجندة القضايا">
 <meta name="theme-color" content="#651327">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23651327'/%3E%3Cpath d='M8 10h16v14H8zM8 14h16M12 7v5M20 7v5' fill='none' stroke='%23ffc65c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#24161a;--mut:#6f5a60;--line:#e6dadd;--soft:#f8f0f2;--wine:#651327;--act:#7d1a33;--gold:#ffc65c;--bad:#b3261e}
@@ -37,6 +41,7 @@ header [aria-current=page]{background:#ffffff26}
 <h1>أجندة القضايا</h1>
 <nav><button id="tab-day" aria-current="page">الأجندة</button> <button id="tab-all">البحث في القضايا</button></nav>
 <button id="new">+ قضية جديدة</button>
+<button id="me" hidden>حسابي</button>
 </header>
 
 <style>
@@ -66,6 +71,38 @@ header [aria-current=page]{background:#ffffff26}
 #note{padding:9px max(16px,4vw);background:var(--soft);font-size:14px;display:flex;align-items:center;gap:0 10px;flex-wrap:wrap}
 @media(min-width:860px){#day-view{grid-template-columns:minmax(380px,5fr) 6fr;min-height:calc(100vh - 70px)}.grid button{min-height:68px}.page{padding-inline:4vw}}
 </style>
+<style>
+.locked>header,.locked>#note,.locked>main:not(#gate){display:none!important}
+#gate{min-height:100vh;min-height:100dvh;background:var(--wine);display:grid;place-items:center;padding:24px 16px}
+#gate>div{width:100%;max-width:400px}
+#gate h1{color:#fff;font-size:30px;text-align:center;margin-bottom:22px}
+#gate form,#g-wait{background:var(--bg);border-radius:16px;padding:22px 20px;display:grid;gap:14px}
+#gate h2{font-size:19px}#gate .main{min-height:48px}
+.pw{display:flex;gap:8px}.pw button{flex:none;font-weight:500;font-size:14px}
+#gate input{direction:ltr;text-align:left}
+.ok{color:var(--act);font-weight:500}
+</style>
+<main id="gate" hidden><div>
+<h1>أجندة القضايا</h1>
+<p id="g-wait" role="status">جارٍ الفتح…</p>
+<form id="login" novalidate hidden>
+<h2>تسجيل الدخول</h2>
+<label>البريد الإلكتروني<input id="l-email" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+<label>كلمة المرور<span class="pw"><input id="l-pass" type="password" name="password" autocomplete="current-password"><button type="button" data-show="l-pass">إظهار</button></span></label>
+<p id="l-msg" role="alert" hidden></p>
+<button class="main" id="l-go">دخول</button>
+<button type="button" class="link" id="l-forgot">نسيت كلمة المرور؟</button>
+</form>
+<form id="passform" novalidate hidden>
+<h2>كلمة مرور جديدة</h2>
+<input id="p-user" type="email" name="email" autocomplete="username" readonly aria-label="البريد الإلكتروني">
+<label id="p-old-l">كلمة المرور الحالية<input id="p-old" type="password" autocomplete="current-password"></label>
+<label>كلمة المرور الجديدة (10 أحرف على الأقل)<span class="pw"><input id="p-new" type="password" autocomplete="new-password"><button type="button" data-show="p-new">إظهار</button></span></label>
+<p id="p-msg" class="err" role="alert" hidden></p>
+<button class="main" id="p-go">حفظ كلمة المرور</button>
+<button type="button" class="link" id="p-cancel">إلغاء</button>
+</form>
+</div></main>
 <div id="note" role="status">جارٍ فتح الأجندة…</div>
 <main id="day-view">
 <section class="cal" aria-label="التقويم">
@@ -146,177 +183,15 @@ ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);pad
 </form>
 <datalist id="types"></datalist><datalist id="lawyers"></datalist><datalist id="actions"></datalist><datalist id="courts"></datalist><datalist id="judges"></datalist>
 </dialog>
+<dialog id="account" aria-labelledby="m-title">
+<div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">إغلاق</button></div>
+<div class="in"><p class="mut">تم الدخول بالبريد</p><p><bdi id="m-email"></bdi></p>
+<div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div></div>
+</dialog>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
 
-<script>
-{
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const fmt=o=>{const f=new Intl.DateTimeFormat('ar-JO-u-nu-latn-ca-gregory',o);return s=>f.format(typeof s==='string'?day(s):s)};
-const fMonth=fmt({month:'long',year:'numeric'}),fWeek=fmt({weekday:'long'}),fFull=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const clock=t=>{if(!t)return'';const[h,m]=t.split(':');return(h%12||12)+':'+m+(h<12?' ص':' م')};
-// توحيد الحروف: البحث عن "احمد" يجد "أحمد"
-const norm=s=>String(s??'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\s+/g,' ').trim();
-const plural=(n,one,two,few,many)=>n===1?one:n===2?two:n%100>2&&n%100<11?n+' '+few:n+' '+many;
-const FIELDS=['plaintiff','defendant','clientSide','type','court','judge','opponentLawyer','number','status','notes'];
-// name/client/opponent: قضايا النسخة الأولى فقط
-const SEARCH=['plaintiff','defendant','type','court','judge','opponentLawyer','number','status','notes','name','client','opponent'];
-const SIDES=[['plaintiff','المدعي'],['defendant','المدعى عليه']];
-const TYPES=['نفقة زوجة','نفقة','شقاق ونزاع','مشاهدة','تعليم','حجر'];
-// أول عشر محاكم من صاحب الأجندة، والباقي اقتراحات من قائمة منشورة عام 2010. الحقل يقبل أي اسم.
-const COURTS='عمان الشرعية / القضايا|عمان الجنوبية الشرعية|صويلح الشرعية|وادي السير الشرعية|ناعور الشرعية|عين الباشا الشرعية|سحاب الشرعية|الزرقاء الشرعية|الرصيفة الشرعية|اربد الشرعية|الشميساني الشرعية|عمان الغربية الشرعية|عمان الشرقية الشرعية|عمان الوسطى الشرعية|الموقر الشرعية|الجيزة الشرعية|السلط الشرعية|دير علا الشرعية|الشونة الجنوبية الشرعية|زي الشرعية|ماحص الشرعية|العارضة الشرعية|الزرقاء الشمالية الشرعية|الزرقاء الجنوبية الشرعية|الغويرية الشرعية|الأزرق الشرعية|الهاشمية الشرعية|مادبا الشرعية|ذيبان الشرعية|الرمثا الشرعية|الكورة الشرعية|بني كنانة الشرعية|الشونة الشمالية الشرعية|المزار الشمالية الشرعية|الطيبة الشرعية|الوسطية الشرعية|بني عبيد الشرعية|جرش الشرعية|عجلون الشرعية|كفرنجة الشرعية|المفرق الشرعية|صبحا الشرعية|الرويشد الشرعية|بلعما الشرعية|الكرك الشرعية|القصر الشرعية|المزار الجنوبي الشرعية|غور الصافي الشرعية|عيّ الشرعية|الطفيلة الشرعية|بصيرا الشرعية|الحسا الشرعية|معان الشرعية|الشوبك الشرعية|الحسينية الشرعية|البتراء الشرعية|الجفر الشرعية|العقبة الشرعية|القويرة الشرعية'.split('|').map(x=>'محكمة '+x);
-const ACTIONS=['للتدقيق','الدور لنا','الدور للخصم','الدور للخصم (مهلة أخيرة)','استدعاء شهود','تدقيق شهادة الشهود','انتظار ورود بيّنة خطية','تأجيل للمصالحة'];
-const title=c=>[c.plaintiff,c.defendant].filter(Boolean).join(' / ')||c.name||'قضية بلا اسم';
-const parties=c=>c.plaintiff||c.defendant?SIDES.filter(([k])=>c[k]).map(([k,l])=>`<span class="party${c.clientSide===k?' mine':''}"><small>${l}</small> <bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</span>`).join(''):esc(title(c));
-const naaba=s=>s.naaba?'<span class="tag">إنابة</span>':'';
-const ses=c=>[...(c.sessions||[])].filter(s=>s.date).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
-
-/* ---------- التخزين ----------
-   To move to your own server, replace this block. The rest of the app uses only
-   store.put(case) and store.del(id), and reads the `cases` array. */
-const KEY='court-agenda-cases';
-const local={read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}},write(a){localStorage.setItem(KEY,JSON.stringify(a))}};
-let cases=[],ready=false,store=null;
-const localStore={
-  async put(c){const a=local.read().filter(x=>x.id!==c.id);a.push(c);local.write(a);cases=a;render()},
-  async del(id){const a=local.read().filter(x=>x.id!==id);local.write(a);cases=a;render()}};
-function useLocal(){store=localStore;cases=local.read();ready=true;render()}
-async function connect(){
-  if(!window.claude?.use)return useLocal();
-  const timer=setTimeout(()=>{if(!ready)useLocal()},10000);
-  try{
-    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    const id=db&&user?await user.id():null;
-    if(!id){clearTimeout(timer);if(!ready)useLocal();return}
-    const path='data/users/'+id;let queue=Promise.resolve();
-    const run=f=>{const p=queue.then(f);queue=p.catch(()=>{});return p};
-    const cloud={put:c=>run(()=>db.doc(path+'/'+c.id).set(c)),del:i=>run(()=>db.doc(path+'/'+i).delete())};
-    db.collection(path).onSnapshot(s=>{
-      clearTimeout(timer);
-      cases=s.docs.map(d=>({...d.data(),id:d.id}));
-      const first=store!==cloud;store=cloud;ready=true;render();
-      if(first){const old=local.read();if(old.length)Promise.all(old.map(cloud.put)).then(()=>local.write([])).catch(()=>{})}
-    },()=>{clearTimeout(timer);if(!ready)useLocal();else toast('انقطع الاتصال. قد لا تظهر آخر التعديلات.')});
-  }catch{clearTimeout(timer);if(!ready)useLocal()}
-}
-
-/* ---------- العرض ---------- */
-let tab='day',sel=iso(new Date()),month=sel.slice(0,7),openId=null,editId=null;
-const hearings=()=>cases.flatMap(c=>ses(c).map(s=>({c,s})));
-const meta=c=>[esc(c.type),esc(c.court),c.judge&&'القاضي '+esc(c.judge)].filter(Boolean).join('، ');
-const versus=c=>c.opponentLawyer?'<p class="mut">وكيل الخصم: '+esc(c.opponentLawyer)+'</p>':'';
-const sampleBtn=()=>cases.length?'':'<button data-sample>جرّب ببيانات تجريبية</button>';
-function render(){
-  const all=hearings(),today=iso(new Date()),samples=cases.filter(c=>c.sample).length;
-  $('note').hidden=ready&&!samples&&store!==localStore;
-  if(ready){$('note').innerHTML=(store===localStore?'<span>القضايا محفوظة على هذا الجهاز فقط.</span>':'')+(samples?'<span>القضايا الظاهرة تجريبية.</span><button class="link" data-clear>حذفها</button>':'')}
-  $('day-view').hidden=tab!=='day';$('all-view').hidden=tab!=='all';
-  for(const t of['day','all'])tab===t?$('tab-'+t).setAttribute('aria-current','page'):$('tab-'+t).removeAttribute('aria-current');
-  const n={};for(const h of all)n[h.s.date]=(n[h.s.date]||0)+1;
-  const first=day(month+'-01'),start=new Date(first);start.setDate(1-first.getDay());
-  const len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),cells=Math.ceil((first.getDay()+len)/7)*7;
-  $('month').textContent=fMonth(first);
-  let g=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>'<span>'+x+'</span>').join('');
-  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);
-    g+=`<button data-day="${k}" aria-pressed="${k===sel}" class="${k.slice(0,7)!==month?'off ':''}${k===today?'today':''}" aria-label="${esc(fFull(d))}${n[k]?'، '+plural(n[k],'جلسة واحدة','جلستان','جلسات','جلسة'):''}">${d.getDate()}${n[k]?'<b>'+n[k]+'</b>':''}</button>`}
-  const f=document.activeElement?.dataset?.day;$('grid').innerHTML=g;if(f)$('grid').querySelector(`[data-day="${f}"]`)?.focus();
-  $('d-num').textContent=day(sel).getDate();$('d-name').textContent=fWeek(sel)+(sel===today?' (اليوم)':'');
-  const list=all.filter(h=>h.s.date===sel).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
-  $('d-sum').textContent=fMonth(sel)+(list.length?'، '+plural(list.length,'جلسة واحدة','جلستان','جلسات','جلسة'):'');
-  $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}">${s.time?'<time>'+clock(s.time)+'</time>':''}<div><h3>${parties(c)}</h3><p class="mut">${meta(c)}</p>${s.note||s.naaba?'<p class="todo">'+esc(s.note)+naaba(s)+'</p>':''}${versus(c)}</div></button>`).join('')
-    ||`<div class="empty"><h3>لا توجد جلسات في هذا اليوم</h3><p class="mut">أضف قضية وسيُحدَّد هذا التاريخ لجلستها الأولى.</p><button class="main" data-new>+ قضية جديدة</button> ${sampleBtn()}</div>`;
-  renderSearch();if(openId)renderView();
-}
-function renderSearch(){
-  const words=norm($('q').value).split(' ').filter(Boolean),w=$('q-in').value,st=$('q-st').value,from=$('q-from').value,to=$('q-to').value,today=iso(new Date());
-  const inside=c=>norm((w==='name'?[c.plaintiff,c.defendant,c.name,c.client,c.opponent]:w?[c[w]]:[...SEARCH.map(k=>c[k]),...ses(c).flatMap(s=>[s.note,s.naaba&&'إنابة'])]).join(' '));
-  const res=cases.filter(c=>{const t=inside(c);return words.every(x=>t.includes(x))&&(!st||c.status===st)&&(!(from||to)||ses(c).some(s=>(!from||s.date>=from)&&(!to||s.date<=to)))})
-    .map(c=>({c,next:ses(c).find(s=>s.date>=today),last:ses(c).at(-1)}))
-    .sort((a,b)=>(a.next?.date||'9999').localeCompare(b.next?.date||'9999')||title(a.c).localeCompare(title(b.c),'ar'));
-  $('q-sum').textContent=ready?(res.length?plural(res.length,'قضية واحدة','قضيتان','قضايا','قضية'):'لا نتائج'):'';
-  $('q-clear').hidden=!(words.length||w||st||from||to);
-  $('q-list').innerHTML=res.map(({c,next,last})=>`<button class="item" data-open="${esc(c.id)}"><div><h3>${parties(c)}</h3><p class="mut">${meta(c)}</p><p>${c.status==='منتهية'?'منتهية':next?'الجلسة القادمة: '+fFull(next.date):last?'آخر جلسة: '+fFull(last.date):'لا توجد جلسات'}</p></div></button>`).join('')
-    ||(ready?`<div class="empty"><h3>${cases.length?'لا توجد قضية تطابق البحث':'لم تُضف أي قضية بعد'}</h3><p class="mut">${cases.length?'جرّب كلمة أقصر أو وسّع التاريخ.':'ستظهر قضاياك هنا بعد إضافتها.'}</p>${sampleBtn()}</div>`:'');
-}
-function renderView(){
-  const c=cases.find(x=>x.id===openId);if(!c){$('view').close();return}
-  const today=iso(new Date());$('v-name').textContent=title(c);
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['القاضي','judge'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
-  $('v-ses').innerHTML=ses(c).map(s=>`<li class="${s.date<today?'past':''}"><b>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}</b>${naaba(s)}${s.note?'<br>'+esc(s.note):''}</li>`).join('')||'<li class="mut">لا توجد جلسات</li>';
-}
-function openCase(id){openId=id;$('add-ses').reset();fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
-
-/* ---------- النموذج ---------- */
-function sesRow(s={}){const d=document.createElement('div');d.className='ses';
-  d.innerHTML='<label>التاريخ<input type="date" data-k="date"></label><label>الساعة<input type="time" data-k="time"></label><label class="w">الإجراء المطلوب<input data-k="note" list="actions" autocomplete="off"></label><label class="w chk"><input type="checkbox" data-k="naaba">فيها إنابة</label><button type="button">حذف الجلسة</button>';
-  d.querySelectorAll('[data-k]').forEach(i=>i.type==='checkbox'?i.checked=!!s[i.dataset.k]:i.value=s[i.dataset.k]||'');d.querySelector('button').onclick=()=>d.remove();$('f-ses').append(d)}
-function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim();
-  o.sessions=[...$('f-ses').children].map(r=>Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.value.trim()])));return o}
-function fillLists(){const used=k=>cases.map(x=>x[k]);
-  for(const[l,v]of[['courts',[...used('court'),...COURTS]],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...used('type'),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
-    $(l).innerHTML=[...new Set(v.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
-function openForm(id,draft){
-  editId=id||null;const c=draft||cases.find(x=>x.id===id)||{status:'جارية',sessions:[{date:sel}]};
-  $('e-title').textContent=id?'تعديل القضية':'قضية جديدة';$('f-err').hidden=true;
-  for(const k of FIELDS)$('f-'+k).value=c[k]||(k==='status'?'جارية':'');
-  $('f-more').open=!!(id&&['number','notes'].some(k=>c[k]));$('f-ses').innerHTML='';(draft?c.sessions:ses(c)).forEach(sesRow);
-  fillLists();
-  $('edit').showModal();$('edit').scrollTop=0}
-const fail=m=>{$('f-err').textContent=m;$('f-err').hidden=false;$('f-err').scrollIntoView({block:'center'})};
-$('form').onsubmit=async e=>{e.preventDefault();
-  if(!store)return fail('الأجندة ما زالت تُفتح. حاول بعد لحظات.');
-  const o=readForm(),old=cases.find(x=>x.id===editId);
-  if(!o.plaintiff&&!o.defendant&&!old?.name){fail('اكتب اسم المدعي أو المدعى عليه.');$('f-plaintiff').focus();return}
-  if(o.clientSide&&!o[o.clientSide])return fail('اكتب اسم الموكّل، أو غيّر اختيار الموكّل.');
-  if(o.sessions.some(s=>!s.date&&(s.time||s.note||s.naaba)))return fail('توجد جلسة بلا تاريخ. حدّد تاريخها أو احذفها.');
-  o.sessions=o.sessions.filter(s=>s.date);
-  $('f-save').disabled=true;
-  try{await store.put({...(old||{id:newId(),created:Date.now()}),...o});$('edit').close();
-    if(!old&&o.sessions[0]&&tab==='day'){sel=o.sessions[0].date;month=sel.slice(0,7);render()}toast('حُفظت القضية')}
-  catch{fail('لم تُحفظ القضية. تأكد من الاتصال ثم حاول مرة أخرى.')}
-  $('f-save').disabled=false};
-const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-$('add-ses').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===openId);if(!c)return;
-  const s={date:$('a-date').value,time:$('a-time').value,note:$('a-note').value.trim(),naaba:$('a-naaba').checked};
-  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();toast('أُضيفت الجلسة')}catch{toast('لم تُحفظ الجلسة. حاول مرة أخرى.')}};
-let undo=null,tt;
-function toast(m,u){clearTimeout(tt);undo=u||null;$('t-msg').textContent=m;$('t-undo').hidden=!u;const t=$('toast');
-  if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}else t.classList.add('on');
-  tt=setTimeout(hideToast,u?8000:3000)}
-function hideToast(){const t=$('toast');if(t.hidePopover){if(t.matches(':popover-open'))t.hidePopover()}else t.classList.remove('on')}
-$('t-undo').onclick=async()=>{const u=undo;hideToast();try{await u?.()}catch{toast('تعذّر التراجع. حاول مرة أخرى.',u)}};
-$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;
-  try{await store.del(c.id);$('view').close();toast('حُذفت القضية',()=>store.put(c))}catch{toast('لم تُحذف القضية. حاول مرة أخرى.')}};
-
-/* ---------- بيانات تجريبية (تُضاف عند الطلب فقط) ---------- */
-async function addSamples(){const at=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
-  const mk=(plaintiff,defendant,clientSide,type,court,judge,opponentLawyer,...s)=>({id:newId(),created:Date.now(),sample:true,status:'جارية',plaintiff,defendant,clientSide,type,court,judge,opponentLawyer,number:'',notes:'',sessions:s.map(([d,time,note,naaba=false])=>({date:at(d),time,note,naaba}))});
-  const a=[mk('مدعية تجريبية','مدعى عليه تجريبي','plaintiff','نفقة زوجة','محكمة شرعية (مثال)','أحمد (مثال)','محامٍ تجريبي',[-14,'','الدور للخصم'],[0,'09:30','للتدقيق',true]),
-    mk('طرف أول (مثال)','طرف ثانٍ (مثال)','defendant','مشاهدة','محكمة شرعية (مثال)','ليلى (مثال)','محامية تجريبية',[0,'','الدور لنا'],[12,'10:00','تدقيق شهادة الشهود']),
-    mk('مدعٍ تجريبي','مدعى عليها تجريبية','plaintiff','حجر','محكمة شرعية (مثال)','أحمد (مثال)','',[3,'','انتظار ورود بيّنة خطية'])];
-  try{for(const c of a)await store.put(c)}catch{toast('لم تُضف البيانات التجريبية. حاول مرة أخرى.')}}
-
-/* ---------- الأزرار ---------- */
-const go=t=>{tab=t;render();scrollTo(0,0)};
-const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};
-$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('new').onclick=()=>openForm();
-$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-$('go-today').onclick=()=>{sel=iso(new Date());month=sel.slice(0,7);render()};
-$('v-close').onclick=()=>$('view').close();$('view').onclose=()=>openId=null;
-$('v-edit').onclick=()=>{const i=openId;$('view').close();openForm(i)};
-$('e-close').onclick=()=>$('edit').close();$('f-add').onclick=()=>sesRow();
-for(const i of['q','q-in','q-st','q-from','q-to'])$(i).addEventListener('input',renderSearch);
-$('q-clear').onclick=()=>{for(const i of['q','q-in','q-st','q-from','q-to'])$(i).value='';renderSearch();$('q').focus()};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new],[data-sample],[data-clear]');if(!b)return;const d=b.dataset;
-  if(d.day){sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm();
-  else{b.disabled=true;if('sample'in d)await addSamples();else try{for(const c of cases.filter(c=>c.sample))await store.del(c.id)}catch{toast('لم يكتمل الحذف. حاول مرة أخرى.')}render()}});
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({tab,sel,month,q:['q','q-in','q-st','q-from','q-to'].map(i=>$(i).value),form:$('edit').open?{id:editId,d:readForm()}:null}));
-function boot(s){if(s?.sel){({tab,sel,month}=s);$('q-more').open=!!s.q?.slice(1).some(Boolean);s.q?.forEach((v,i)=>$(['q','q-in','q-st','q-from','q-to'][i]).value=v)}render();if(s?.form)openForm(s.form.id,s.form.d);connect()}
-hot?.ready?hot.ready(boot):boot(hot?.data);
-}
-</script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

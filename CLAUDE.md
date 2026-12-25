@@ -3,14 +3,18 @@
 Web app for one lawyer, used mainly on an iPhone. Arabic, right-to-left. Priorities: professional, well organized, very quick to add and find cases, never overwhelming.
 
 ## Current state
-`index.html` is a working prototype: plain HTML, CSS and JavaScript, no build step.
+Plain HTML, CSS and JavaScript, no build step: `index.html` (markup, styles), `app.js`, `config.js` (Supabase URL and publishable key), `schema.sql`, `vendor/supabase.js` (supabase-js, pinned copy).
+With `config.js` empty the app is a demo that saves on the device. Filled in, it needs an email and password.
 - Agenda: month calendar with hearing counts, and the selected day's hearings
 - Add, edit and delete cases (with undo); add a hearing or postponement
 - Search by name, judge, court, number, status and hearing date range
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
-- Outside Claude it saves to localStorage only
+- Login, password reset, change password, sign out
+- Court suggestions: the first ten came from the owner, the rest from a 2010 list, not checked against the official directory
 
-Tested in Chromium at 390px wide with localStorage. Not yet tested: a real iPhone, online saving.
+Tested in Chromium at 390px wide: the demo mode, the login flow against a mock of the Supabase API, and `schema.sql` in a local Postgres with two users. Not yet tested: a real Supabase project, a real iPhone.
+
+The public claude.ai prototype is an older single-file version kept for demos.
 
 ## Data model
 Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (اسم الدعوى), court, judge, opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
@@ -20,16 +24,20 @@ The owner is a Sharia lawyer. His paper diary line is: date, plaintiff / defenda
 One case has many hearings. Never duplicate a case for a postponement.
 `sample: true` marks demo cases.
 
-## Next: online version (proposed, confirm with the owner first)
-1. Supabase database and login. Replace only the storage block in `index.html` (marked التخزين). The rest uses `store.put(case)`, `store.del(id)` and the `cases` array.
-2. Tables `cases` and `hearings`, each with an owner `user_id`. Enable row level security on both, so a user can reach only their own rows. Test this with two accounts.
-3. Create the lawyer's account by hand and disable public sign-up.
-4. Add export and restore of all cases: Supabase's free plan has no automatic backups and pauses after about a week of low activity.
-5. Deploy to static hosting over HTTPS, then test on an iPhone, including Add to Home Screen.
+Storage: one Supabase table, `cases (user_id, id, data jsonb)`. The whole case, hearings included, is saved in one write.
+
+## Going online
+1. Create the Supabase project and run `schema.sql` once.
+2. Turn off public sign-up. Create the lawyer's account by hand. Set the minimum password length to 10.
+3. Set the Site URL and redirect URL to the hosted address, or reset links will not come back to the app.
+4. Password reset emails to people outside the Supabase team need custom SMTP.
+5. Put the URL and publishable key in `config.js`, and repeat the two-account test on the real project.
+6. Host over HTTPS, then test on an iPhone, including Add to Home Screen.
+7. Before real cases: add export and restore. The free plan has no automatic backups and pauses after about a week of low activity.
 
 ## Rules
 - Never commit real case data, passwords or the Supabase service-role/secret key. Only the public (anon/publishable) key may be in the page, and only with row level security on.
-- Remove the `window.claude` storage code once Supabase works.
+- The page has a strict Content-Security-Policy: no inline scripts, and connections only to Supabase.
 - Keep the design and Arabic wording. Optional fields stay folded away.
 
 ## Later, only if asked
