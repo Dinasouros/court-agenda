@@ -13,8 +13,10 @@ Web app for one lawyer, used mainly on an iPhone. Arabic, right-to-left. Priorit
 Tested in Chromium at 390px wide with localStorage. Not yet tested: a real iPhone, online saving.
 
 ## Data model
-Case: `id, created, name (required), number, type, court, judge, client, opponent, status (جارية | منتهية), notes, sessions[]`
-Hearing: `date (YYYY-MM-DD), time (HH:MM), note`
+Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (اسم الدعوى), court, judge, opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
+Hearing: `date (YYYY-MM-DD), time (HH:MM, optional), note (الإجراء المطلوب), naaba (إنابة, boolean)`
+Cases from the first prototype have `name, client, opponent` instead of parties; they still display and search.
+The owner is a Sharia lawyer. His paper diary line is: date, plaintiff / defendant (client underlined), judge, case name, required action, (opposing counsel); a star means إنابة.
 One case has many hearings. Never duplicate a case for a postponement.
 `sample: true` marks demo cases.
 
