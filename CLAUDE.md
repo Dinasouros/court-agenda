@@ -11,7 +11,7 @@ With `config.js` empty the app is a demo that saves on the device. Filled in, it
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
 - Login, password reset, change password, sign out
 - Sign-up screen, shown only while sign-ups are on in Supabase
-- Court suggestions: the first ten came from the owner, the rest from a 2010 list, not checked against the official directory
+- Court suggestions: the first ten came from the owner, the rest from the 56-court guide on momanilaw.com (December 2026), not checked against the official directory
 
 Tested in Chromium at 390px wide: the demo mode, the login flow against a mock of the Supabase API, and `schema.sql` in a local Postgres with two users. The full flow also passed against the real Supabase project on the live site. Not yet tested: a real iPhone, a real reset email.
 
