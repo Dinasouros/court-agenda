@@ -5,10 +5,11 @@ Web app for one lawyer, used mainly on an iPhone. Arabic, right-to-left. Priorit
 ## Current state
 Plain HTML, CSS and JavaScript, no build step: `index.html` (markup, styles), `app.js`, `config.js` (Supabase URL and publishable key), `schema.sql`, `vendor/supabase.js` (supabase-js, pinned copy).
 With `config.js` empty the app is a demo that saves on the device. Filled in, it needs an email and password.
-- Agenda: one-week strip on a phone, full month when its name is tapped (always open on wide screens), with hearing counts, and the selected day's hearings
+- Design goal from the owner: extremely tidy, not oversimplified. One card design everywhere, one main action per page, three fixed buttons at the bottom (agenda, search, new case), "رجوع" on every sheet. Styles are in `style.css`
+- Agenda: one-week strip that opens to a month when its name is tapped, with hearing counts, and the selected day's hearings
 - Add, edit and delete cases (with undo); add a hearing or postponement
 - Main daily flow (asked for by the owner): case details are entered once; to postpone, open the new date, type a party name or case number, pick the case, and only the required action is typed
-- Search by name, judge, court, number, status and hearing date range
+- Search by case number (own box, asked for as very important) or party name; results show every matching case with all its hearings and actions. Judge, court, status and dates are under "بحث بطريقة أخرى"
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
 - Login, password reset, change password, sign out
 - Sign-up screen, shown only while sign-ups are on in Supabase

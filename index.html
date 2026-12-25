@@ -7,84 +7,20 @@
 <meta name="robots" content="noindex">
 <title>أجندة القضايا</title>
 <meta name="claude:search" content="An Arabic, right-to-left court diary for a lawyer. A month calendar shows how many cases are heard each day; tapping a day lists its hearings. The user adds cases with plaintiff, defendant, which side is the client, judge, court, opposing counsel and the action required at each hearing, and finds them by party, judge, court, counsel or date. Burgundy calendar over a white diary page. Also: case agenda, legal case tracker, hearing calendar.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أجندة القضايا">
 <meta name="theme-color" content="#651327">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23651327'/%3E%3Cpath d='M8 10h16v14H8zM8 14h16M12 7v5M20 7v5' fill='none' stroke='%23ffc65c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<style>
-:root{color-scheme:light;--page:#faf6f7;--bg:#fff;--ink:#24161a;--mut:#6f5a60;--line:#e6dadd;--soft:#f8f0f2;--wine:#651327;--act:#7d1a33;--gold:#ffc65c;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#130b0d;--bg:#1f1518;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}}
-:root[data-theme=dark]{color-scheme:dark;--page:#130b0d;--bg:#1f1518;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3}
-button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);cursor:pointer;font-weight:500}
-input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--mut);border-radius:10px;background:var(--bg)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.main{background:#7d1a33;color:#fff}.link{background:none;color:var(--act);padding-inline:8px}.mut{color:var(--mut)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
-<style>
-header{background:var(--wine);color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:12px max(16px,4vw) 8px}
-header h1{font-size:20px;margin-inline-end:auto}
-header button{background:none;color:#f0cdd6}
-header nav{display:flex;gap:4px}
-header [aria-current=page]{background:#ffffff1f;color:#fff}
-#me{font-size:15px;padding-inline:8px}
-@media(max-width:520px){header nav{order:3;width:100%}header nav button{flex:1}}
-</style>
 <header>
 <h1>أجندة القضايا</h1>
-<nav><button id="tab-day" aria-current="page">الأجندة</button> <button id="tab-all">القضايا</button></nav>
 <button id="me" hidden>حسابي</button>
 </header>
 
-<style>
-#day-view{display:grid}
-.cal{background:var(--wine);color:#fff;padding:2px max(12px,3vw) 14px;border-radius:0 0 20px 20px}
-.cal .bar{display:flex;align-items:center;gap:2px}
-.cal .bar button{background:none;color:#fff}.cal .bar .ar{font-size:24px;line-height:1;width:44px;padding:0}
-#month{font:600 17px Alexandria,Tahoma,sans-serif;padding-inline:6px;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
-#month::after{content:"";width:8px;height:8px;border:solid var(--gold);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
-#month[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
-#go-today{font-size:15px;color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 4px;text-align:center}
-.grid span{font-size:13px;color:#d9a9b5;padding:2px 0 4px}
-.grid button{position:relative;background:none;color:#fff;padding:0 0 6px;min-height:48px;border-radius:14px;font-size:17px;line-height:1}
-.grid .off{opacity:.45}.grid .today{color:var(--gold);font-weight:600}
-.grid b{position:absolute;bottom:5px;inset-inline:0;margin:auto;width:fit-content;font-size:12px;line-height:1;font-weight:600;color:var(--gold)}
-.grid button:has(b){padding-bottom:14px}
-.grid [aria-pressed=true],.grid [aria-pressed=true] b{color:#3a0a16}.grid [aria-pressed=true]{background:var(--gold)}
-.page{padding:20px max(16px,4vw) 48px}
-.leaf{margin-bottom:16px}.leaf h2{font-size:22px}
-.item{display:block;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-weight:400}
-.item:hover{border-color:var(--act)}
-.item time{display:block;font-size:15px;font-weight:600;color:var(--act);margin-bottom:4px}
-.item h3{font-size:17px;line-height:1.6}.item p{font-size:15px}.item div{overflow-wrap:anywhere}
-.party{display:block}.party small{display:inline-block;min-width:70px;font:400 13px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mut)}
-.party.mine bdi{text-decoration:underline;text-decoration-color:#d3304f;text-decoration-thickness:2px;text-underline-offset:5px}
-.tag{display:inline-block;font:500 12px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;border-radius:99px;padding:0 9px;background:var(--soft);color:var(--act);margin-inline-start:8px;vertical-align:middle}
-.todo{font-weight:500;background:var(--soft);border-radius:10px;padding:7px 12px;margin-top:10px}.todo .tag{background:var(--bg)}
-.empty{padding:28px 0;text-align:center}.empty h3{font-size:18px;margin-bottom:4px}.empty button{margin-top:14px}
-#note{padding:9px max(16px,4vw);background:var(--soft);font-size:14px;display:flex;align-items:center;gap:0 10px;flex-wrap:wrap}
-@media(min-width:860px){#day-view{grid-template-columns:minmax(360px,4fr) 7fr;align-items:start;gap:0 12px;max-width:1200px;margin:auto}.cal{margin:20px 20px 0 0;border-radius:20px;padding-bottom:20px}.grid button{min-height:58px}#month{pointer-events:none}#month::after{display:none}}
-</style>
-<style>
-.locked>header,.locked>#note,.locked>main:not(#gate){display:none!important}
-#gate{min-height:100vh;min-height:100dvh;background:var(--wine);display:grid;place-items:center;padding:24px 16px}
-#gate>div{width:100%;max-width:400px}
-#gate h1{color:#fff;font-size:30px;text-align:center;margin-bottom:22px}
-#gate form,#g-wait{background:var(--bg);border-radius:16px;padding:22px 20px;display:grid;gap:14px}
-#gate h2{font-size:19px}#gate .main{min-height:48px}
-.pw{display:flex;gap:8px}.pw button{flex:none;font-weight:500;font-size:14px}
-#gate input{direction:ltr;text-align:left}
-.ok{color:var(--act);font-weight:500}
-</style>
 <main id="gate" hidden><div>
 <h1>أجندة القضايا</h1>
 <p id="g-wait" role="status">جارٍ الفتح…</p>
@@ -117,25 +53,18 @@ header [aria-current=page]{background:#ffffff1f;color:#fff}
 </div></main>
 <div id="note" role="status">جارٍ فتح الأجندة…</div>
 <main id="day-view">
-<section class="cal" aria-label="التقويم">
-<div class="bar"><button id="month" aria-expanded="false" aria-controls="grid"></button><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="السابق">‹</button><button class="ar" id="next" aria-label="التالي">›</button></div>
+<div class="day">
+<div class="bar"><button id="month" aria-expanded="false" aria-controls="grid"></button><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ar" id="next" aria-label="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
 <div class="grid" id="grid"></div>
-</section>
-<section class="page"><div class="leaf"><h2 id="d-name"></h2><p class="mut" id="d-sum"></p></div><button class="main" id="d-add" hidden>+ إضافة جلسة لهذا اليوم</button><div id="d-list"></div></section>
+</div>
+<div class="page"><div class="leaf"><div><h2 id="d-name"></h2><p id="d-sum"></p></div><button class="main" id="d-add" hidden>+ إضافة جلسة</button></div><div id="d-list"></div></div>
 </main>
 
-<style>
-#all-view{max-width:900px;margin:auto}
-.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:8px}
-.filters .w{grid-column:1/-1}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--act);font-weight:500}summary::-webkit-details-marker{display:none}summary::before{content:"+";font-size:20px;margin-inline-end:8px}[open]>summary::before{content:"−"}label{display:block;font-size:14px;font-weight:500}label>*{margin-top:4px;font-weight:400}
-@media(min-width:700px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.row{display:flex;align-items:center;justify-content:space-between;min-height:48px}
-</style>
 <main id="all-view" class="page" hidden>
-<button class="main" id="new">+ قضية جديدة</button>
-<div class="filters">
-<label class="w">ابحث<input id="q" type="search" placeholder="اسم أحد الأطراف، القاضي، المحكمة…" autocomplete="off"></label></div>
-<details id="q-more"><summary>البحث بالتاريخ أو القاضي أو الحالة</summary><div class="filters">
+<h2 class="ttl">البحث عن قضية</h2>
+<div class="find"><label>رقم القضية<input id="q-num" type="search" placeholder="55/2026" autocomplete="off"></label>
+<label>أو اسم أحد الأطراف<input id="q" type="search" placeholder="الاسم أو جزء منه" autocomplete="off"></label></div>
+<details id="q-more"><summary>بحث بطريقة أخرى</summary><div class="filters">
 <label>البحث في<select id="q-in"><option value="">كل الحقول</option><option value="name">أسماء الأطراف</option><option value="type">اسم الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">القاضي</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
 <label>الحالة<select id="q-st"><option value="">الكل</option><option>جارية</option><option>منتهية</option></select></label>
 <label>جلسة من تاريخ<input id="q-from" type="date"></label>
@@ -145,60 +74,38 @@ header [aria-current=page]{background:#ffffff1f;color:#fff}
 <div id="q-list"></div>
 </main>
 
-<style>
-dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:100dvh;background:var(--bg);color:var(--ink);overflow:auto}
-dialog::backdrop{background:#24050db3}
-@media(min-width:700px){dialog{margin:auto;height:fit-content;max-height:92vh;border-radius:16px}}
-.top{position:sticky;top:0;z-index:1;background:var(--wine);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 16px}
-.top h2{flex:1;font-size:18px;overflow-wrap:anywhere}.top button{background:#ffffff26;color:#fff}
-.in{padding:18px 16px 36px}
-.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form .w{grid-column:1/-1}
-.in h3{font-size:17px;margin:24px 0 8px}
-.ses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;background:var(--soft);border-radius:12px;margin-bottom:10px}
-.ses .w{grid-column:1/-1}.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:#7d1a33}.ses button{justify-self:start;color:var(--bad);background:none;padding:0 4px}
-.ses .main{color:#fff;background:#7d1a33;padding:8px 18px}
-dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px}dt{color:var(--mut)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
-ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}ol .past{color:var(--mut)}ol b{font-weight:600}
-.acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.err{color:var(--bad);font-weight:500}
-#toast{position:fixed;bottom:20px;inset-inline:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:8px 18px;height:auto;align-items:center;gap:12px;inset-block-start:auto}
-#toast:popover-open,#toast.on{display:flex}#toast button{background:none;color:inherit;text-decoration:underline}
-#f-more{margin-top:18px}#f-more .form{padding-top:6px}
-</style>
-<style>
-#d-add,#new{width:100%;min-height:50px;margin-bottom:16px;border-radius:14px;font-weight:600}
-#h-case{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}#h-case h3{margin:0 0 4px}
-</style>
 <dialog id="hearing" aria-labelledby="h-title">
-<div class="top"><h2 id="h-title"></h2><button id="h-close">إلغاء</button></div>
+<div class="top"><h2 id="h-title"></h2><button id="h-close">رجوع</button></div>
 <div class="in">
 <div id="h-pick"><label>اسم أحد الأطراف أو رقم القضية<input id="h-q" type="search" autocomplete="off"></label>
-<div id="h-list" style="margin-top:12px"></div>
+<div id="h-list"></div>
 <div class="acts"><button id="h-new">+ قضية جديدة</button></div></div>
 <form id="h-form" novalidate hidden>
 <div id="h-case"></div>
 <div class="ses"><label>التاريخ<input id="h-date" type="date"></label><label>الساعة (اختياري)<input id="h-time" type="time"></label><label class="w">الإجراء المطلوب<input id="h-note" list="actions" autocomplete="off"></label><label class="w chk"><input id="h-naaba" type="checkbox">فيها إنابة</label></div>
 <p id="h-msg" class="err" role="alert" hidden></p>
-<div class="acts"><button class="main" id="h-save">حفظ الجلسة</button><button type="button" class="link" id="h-back">اختيار قضية أخرى</button></div>
+<div class="acts"><button class="main wide" id="h-save">حفظ الجلسة</button><button type="button" class="link" id="h-back">اختيار قضية أخرى</button></div>
 </form></div>
 </dialog>
 
 <dialog id="view" aria-labelledby="v-name">
-<div class="top"><h2 id="v-name"></h2><button id="v-close">إغلاق</button></div>
+<div class="top"><h2 id="v-name"></h2><button id="v-close">رجوع</button></div>
 <div class="in"><dl id="v-info"></dl>
-<h3>الجلسات</h3><ol id="v-ses"></ol>
-<h3>إضافة جلسة قادمة أو تأجيل</h3>
-<form id="add-ses" class="ses"><label>التاريخ<input id="a-date" type="date" required></label><label>الساعة<input id="a-time" type="time"></label><label class="w">الإجراء المطلوب<input id="a-note" list="actions" autocomplete="off"></label><label class="w chk"><input id="a-naaba" type="checkbox">فيها إنابة</label><button class="main">إضافة الجلسة</button></form>
+<h3>كل الجلسات والإجراءات</h3><ol id="v-ses"></ol>
+<button class="main wide" id="v-add">+ إضافة جلسة أو تأجيل</button>
+<form id="add-ses" class="ses" hidden><label>التاريخ<input id="a-date" type="date" required></label><label>الساعة<input id="a-time" type="time"></label><label class="w">الإجراء المطلوب<input id="a-note" list="actions" autocomplete="off"></label><label class="w chk"><input id="a-naaba" type="checkbox">فيها إنابة</label><button class="main">إضافة الجلسة</button></form>
 <div class="acts"><button id="v-edit">تعديل القضية</button><button id="v-del" class="link" style="color:var(--bad)">حذف القضية</button></div></div>
 </dialog>
 
 <dialog id="edit" aria-labelledby="e-title">
 <form id="form" novalidate>
-<div class="top"><h2 id="e-title">قضية جديدة</h2><button type="button" id="e-close">إلغاء</button></div>
+<div class="top"><h2 id="e-title">قضية جديدة</h2><button type="button" id="e-close">رجوع</button></div>
 <div class="in"><div class="form">
 <label>المدعي<input id="f-plaintiff" autocomplete="off"></label>
 <label>المدعى عليه<input id="f-defendant" autocomplete="off"></label>
 <p id="f-err" class="err w" role="alert" hidden></p>
 <label class="w">الموكّل<select id="f-clientSide"><option value="">غير محدد</option><option value="plaintiff">المدعي</option><option value="defendant">المدعى عليه</option></select></label>
+<label class="w">رقم القضية<input id="f-number" placeholder="مثال: 55/2026" autocomplete="off"></label>
 <label class="w">اسم الدعوى<input id="f-type" list="types" autocomplete="off"></label>
 <label>المحكمة<input id="f-court" list="courts" autocomplete="off"></label>
 <label>القاضي<input id="f-judge" list="judges" autocomplete="off"></label>
@@ -206,23 +113,27 @@ ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);pad
 </div>
 <h3>الجلسات</h3><div id="f-ses"></div><button type="button" id="f-add">+ جلسة أخرى</button>
 <details id="f-more"><summary>تفاصيل إضافية (اختياري)</summary><div class="form">
-<label class="w">رقم القضية<input id="f-number" autocomplete="off"></label>
 <label class="w">الحالة<select id="f-status"><option>جارية</option><option>منتهية</option></select></label>
 <label class="w">تفاصيل وملاحظات<textarea id="f-notes" rows="4"></textarea></label>
 </div></details>
-<div class="acts"><button class="main" id="f-save">حفظ القضية</button></div></div>
+<div class="acts"><button class="main wide" id="f-save">حفظ القضية</button></div></div>
 </form>
 <datalist id="types"></datalist><datalist id="lawyers"></datalist><datalist id="actions"></datalist><datalist id="courts"></datalist><datalist id="judges"></datalist>
 </dialog>
 <dialog id="account" aria-labelledby="m-title">
-<div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">إغلاق</button></div>
+<div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
 <div class="in"><p class="mut">تم الدخول بالبريد</p><p><bdi id="m-email"></bdi></p>
 <div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div></div>
 </dialog>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
 
+<nav class="tabs" aria-label="القائمة">
+<button id="tab-day" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>الأجندة</button>
+<button id="tab-all"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>البحث عن قضية</button>
+<button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>قضية جديدة</button>
+</nav>
 <script src="config.js?v=2"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
