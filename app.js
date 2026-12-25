@@ -4,7 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=o=>{const f=new Intl.DateTimeFormat('ar-JO-u-nu-latn-ca-gregory',o);return s=>f.format(typeof s==='string'?day(s):s)};
-const fMonth=fmt({month:'long',year:'numeric'}),fWeek=fmt({weekday:'long'}),fFull=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fMonth=fmt({month:'long',year:'numeric'}),fDay=fmt({weekday:'long',day:'numeric',month:'long'}),fFull=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const clock=t=>{if(!t)return'';const[h,m]=t.split(':');return(h%12||12)+':'+m+(h<12?' ص':' م')};
 // توحيد الحروف: البحث عن "احمد" يجد "أحمد"
 const norm=s=>String(s??'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\s+/g,' ').trim();
@@ -126,9 +126,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[dat
   if(b.dataset.show){const i=$(b.dataset.show),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'إخفاء':'إظهار'}else load()});
 
 /* ---------- العرض ---------- */
+const wide=matchMedia('(min-width:860px)');let calOpen=false; // على الهاتف: أسبوع واحد، والشهر كامل عند الضغط على اسمه
 let tab='day',sel=iso(new Date()),month=sel.slice(0,7),openId=null,editId=null;
 const hearings=()=>cases.flatMap(c=>ses(c).map(s=>({c,s})));
-const meta=c=>[esc(c.type),esc(c.court),c.judge&&'القاضي '+esc(c.judge)].filter(Boolean).join('، ');
+const meta=c=>[esc(c.type),esc(c.court),c.judge&&'القاضي '+esc(c.judge)].filter(Boolean).join(' · ');
 const versus=c=>c.opponentLawyer?'<p class="mut">وكيل الخصم: '+esc(c.opponentLawyer)+'</p>':'';
 const sampleBtn=()=>cases.length?'':'<button data-sample>جرّب ببيانات تجريبية</button>';
 function render(){
@@ -139,16 +140,18 @@ function render(){
   for(const t of['day','all'])tab===t?$('tab-'+t).setAttribute('aria-current','page'):$('tab-'+t).removeAttribute('aria-current');
   const n={};for(const h of all)n[h.s.date]=(n[h.s.date]||0)+1;
   const first=day(month+'-01'),start=new Date(first);start.setDate(1-first.getDay());
-  const len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),cells=Math.ceil((first.getDay()+len)/7)*7;
+  const full=calOpen||wide.matches;if(!full){start.setTime(day(sel).getTime());start.setDate(start.getDate()-start.getDay())}
+  const len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),cells=full?Math.ceil((first.getDay()+len)/7)*7:7;
+  $('month').setAttribute('aria-expanded',full);$('go-today').hidden=sel===today&&month===today.slice(0,7);
   $('month').textContent=fMonth(first);
   let g=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>'<span>'+x+'</span>').join('');
   for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);
-    g+=`<button data-day="${k}" aria-pressed="${k===sel}" class="${k.slice(0,7)!==month?'off ':''}${k===today?'today':''}" aria-label="${esc(fFull(d))}${n[k]?'، '+plural(n[k],'جلسة واحدة','جلستان','جلسات','جلسة'):''}">${d.getDate()}${n[k]?'<b>'+n[k]+'</b>':''}</button>`}
+    g+=`<button data-day="${k}" aria-pressed="${k===sel}" class="${full&&k.slice(0,7)!==month?'off ':''}${k===today?'today':''}" aria-label="${esc(fFull(d))}${n[k]?'، '+plural(n[k],'جلسة واحدة','جلستان','جلسات','جلسة'):''}">${d.getDate()}${n[k]?'<b>'+n[k]+'</b>':''}</button>`}
   const f=document.activeElement?.dataset?.day;$('grid').innerHTML=g;if(f)$('grid').querySelector(`[data-day="${f}"]`)?.focus();
-  $('d-num').textContent=day(sel).getDate();$('d-name').textContent=fWeek(sel)+(sel===today?' (اليوم)':'');
+  $('d-name').textContent=(sel===today?'اليوم، ':'')+fDay(sel);
   const list=all.filter(h=>h.s.date===sel).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
-  $('d-sum').textContent=fMonth(sel)+(list.length?'، '+plural(list.length,'جلسة واحدة','جلستان','جلسات','جلسة'):'');
-  $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}">${s.time?'<time>'+clock(s.time)+'</time>':''}<div><h3>${parties(c)}</h3><p class="mut">${meta(c)}</p>${s.note||s.naaba?'<p class="todo">'+esc(s.note)+naaba(s)+'</p>':''}${versus(c)}</div></button>`).join('')
+  $('d-sum').textContent=list.length?plural(list.length,'جلسة واحدة','جلستان','جلسات','جلسة'):'';
+  $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}">${s.time?'<time>'+clock(s.time)+'</time>':''}<div><h3>${parties(c)}</h3><p class="mut">${meta(c)}</p>${versus(c)}${s.note||s.naaba?'<p class="todo">'+esc(s.note)+naaba(s)+'</p>':''}</div></button>`).join('')
     ||`<div class="empty"><h3>لا توجد جلسات في هذا اليوم</h3><p class="mut">${cases.length?'اضغط الزر أعلاه واكتب اسم أحد الأطراف.':'أدخل معلومات القضية مرة واحدة، وبعدها يكفي اسم أحد الأطراف لكل جلسة.</p><button class="main" data-new>+ قضية جديدة</button><p>'}</p> ${sampleBtn()}</div>`;
   $('d-add').hidden=!ready||!cases.length;
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
@@ -255,7 +258,9 @@ async function addSamples(){const at=n=>{const d=new Date();d.setDate(d.getDate(
 const go=t=>{tab=t;render();scrollTo(0,0)};
 const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};
 $('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('new').onclick=()=>openForm();
-$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+const step=n=>{if(calOpen||wide.matches)return move(n);const d=day(sel);d.setDate(d.getDate()+7*n);sel=iso(d);month=sel.slice(0,7);render()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('month').onclick=()=>{calOpen=!calOpen;month=sel.slice(0,7);render()};wide.addEventListener('change',render);
 $('go-today').onclick=()=>{sel=iso(new Date());month=sel.slice(0,7);render()};
 $('v-close').onclick=()=>$('view').close();$('view').onclose=()=>openId=null;
 $('v-edit').onclick=()=>{const i=openId;$('view').close();openForm(i)};
@@ -263,7 +268,7 @@ $('e-close').onclick=()=>$('edit').close();$('f-add').onclick=()=>sesRow();
 for(const i of['q','q-in','q-st','q-from','q-to'])$(i).addEventListener('input',renderSearch);
 $('q-clear').onclick=()=>{for(const i of['q','q-in','q-st','q-from','q-to'])$(i).value='';renderSearch();$('q').focus()};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new],[data-sample],[data-clear]');if(!b)return;const d=b.dataset;
-  if(d.day){sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm();
+  if(d.day){calOpen=false;sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm();
   else{b.disabled=true;if('sample'in d)await addSamples();else try{for(const c of cases.filter(c=>c.sample))await store.del(c.id)}catch{toast('لم يكتمل الحذف. حاول مرة أخرى.')}render()}});
 if(online)gate('g-wait');
 render();connect();

@@ -14,11 +14,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23651327'/%3E%3Cpath d='M8 10h16v14H8zM8 14h16M12 7v5M20 7v5' fill='none' stroke='%23ffc65c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#24161a;--mut:#6f5a60;--line:#e6dadd;--soft:#f8f0f2;--wine:#651327;--act:#7d1a33;--gold:#ffc65c;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1a1113;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1a1113;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}
+:root{color-scheme:light;--page:#faf6f7;--bg:#fff;--ink:#24161a;--mut:#6f5a60;--line:#e6dadd;--soft:#f8f0f2;--wine:#651327;--act:#7d1a33;--gold:#ffc65c;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#130b0d;--bg:#1f1518;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}}
+:root[data-theme=dark]{color-scheme:dark;--page:#130b0d;--bg:#1f1518;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);cursor:pointer;font-weight:500}
@@ -30,46 +30,49 @@ input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px sol
 </head>
 <body>
 <style>
-header{background:var(--wine);color:#fff;display:flex;align-items:center;gap:8px;padding:14px max(16px,4vw) 10px}
-header h1{font-size:22px;margin-inline-end:auto}
-header button{background:none;color:#fff}
-header [aria-current=page]{background:#ffffff26}
-#new{background:var(--gold);color:#3a0a16;font-weight:600}
-@media(max-width:520px){header{flex-wrap:wrap}header nav{order:3;width:100%}header nav button{width:calc(50% - 4px)}}
+header{background:var(--wine);color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:12px max(16px,4vw) 8px}
+header h1{font-size:20px;margin-inline-end:auto}
+header button{background:none;color:#f0cdd6}
+header nav{display:flex;gap:4px}
+header [aria-current=page]{background:#ffffff1f;color:#fff}
+#me{font-size:15px;padding-inline:8px}
+@media(max-width:520px){header nav{order:3;width:100%}header nav button{flex:1}}
 </style>
 <header>
 <h1>أجندة القضايا</h1>
-<nav><button id="tab-day" aria-current="page">الأجندة</button> <button id="tab-all">البحث في القضايا</button></nav>
-<button id="new">+ قضية جديدة</button>
+<nav><button id="tab-day" aria-current="page">الأجندة</button> <button id="tab-all">القضايا</button></nav>
 <button id="me" hidden>حسابي</button>
 </header>
 
 <style>
 #day-view{display:grid}
-.cal{background:var(--wine);color:#fff;padding:6px max(12px,4vw) 20px}
-.cal .bar{display:flex;align-items:center;gap:4px}.cal .bar h2{flex:1;font-size:19px}
-.cal .bar button{background:none;color:#fff;font-size:16px}.cal .bar .ar{font-size:26px;line-height:1;width:48px;padding:0}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
-.grid span{font-size:13px;color:#f0cdd6;padding:4px 0}
-.grid button{background:none;color:#fff;padding:3px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-.grid .off{opacity:.55}.grid .today{box-shadow:inset 0 0 0 1.5px #fff}
-.grid b{font-size:13px;font-weight:600;background:#ffffff2e;border-radius:9px;min-width:22px;padding:1px 5px;margin-top:2px}
-.grid [aria-pressed=true]{background:var(--gold);color:#3a0a16}.grid [aria-pressed=true] b{background:#3a0a16;color:#fff}
+.cal{background:var(--wine);color:#fff;padding:2px max(12px,3vw) 14px;border-radius:0 0 20px 20px}
+.cal .bar{display:flex;align-items:center;gap:2px}
+.cal .bar button{background:none;color:#fff}.cal .bar .ar{font-size:24px;line-height:1;width:44px;padding:0}
+#month{font:600 17px Alexandria,Tahoma,sans-serif;padding-inline:6px;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+#month::after{content:"";width:8px;height:8px;border:solid var(--gold);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+#month[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#go-today{font-size:15px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 4px;text-align:center}
+.grid span{font-size:13px;color:#d9a9b5;padding:2px 0 4px}
+.grid button{position:relative;background:none;color:#fff;padding:0 0 6px;min-height:48px;border-radius:14px;font-size:17px;line-height:1}
+.grid .off{opacity:.45}.grid .today{color:var(--gold);font-weight:600}
+.grid b{position:absolute;bottom:5px;inset-inline:0;margin:auto;width:fit-content;font-size:12px;line-height:1;font-weight:600;color:var(--gold)}
+.grid button:has(b){padding-bottom:14px}
+.grid [aria-pressed=true],.grid [aria-pressed=true] b{color:#3a0a16}.grid [aria-pressed=true]{background:var(--gold)}
 .page{padding:20px max(16px,4vw) 48px}
-.leaf{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.leaf strong{font:700 58px/1 Alexandria,Tahoma,sans-serif;color:var(--act)}
-.leaf h2{font-size:21px}
-.item{display:flex;gap:14px;width:100%;text-align:start;background:none;border-radius:0;border-top:1px solid var(--line);padding:14px 4px;font-weight:400}
-.item:hover{background:var(--soft)}
-.item time{flex:none;width:66px;font-weight:600;color:var(--act)}
-.item h3{font-size:17px}.item p{font-size:15px}.item div{flex:1;overflow-wrap:anywhere}
-.party{display:block}.party small{display:inline-block;min-width:74px;font:500 14px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mut)}
+.leaf{margin-bottom:16px}.leaf h2{font-size:22px}
+.item{display:block;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-weight:400}
+.item:hover{border-color:var(--act)}
+.item time{display:block;font-size:15px;font-weight:600;color:var(--act);margin-bottom:4px}
+.item h3{font-size:17px;line-height:1.6}.item p{font-size:15px}.item div{overflow-wrap:anywhere}
+.party{display:block}.party small{display:inline-block;min-width:70px;font:400 13px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mut)}
 .party.mine bdi{text-decoration:underline;text-decoration-color:#d3304f;text-decoration-thickness:2px;text-underline-offset:5px}
-.tag{display:inline-block;font:500 13px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;border-radius:7px;padding:0 8px;background:var(--soft);color:var(--act);border:1px solid currentColor;margin-inline-start:6px}
-.todo{font-weight:500}
-.empty{border-top:1px solid var(--line);padding:26px 0}.empty h3{font-size:18px;margin-bottom:4px}.empty button{margin-top:14px}
+.tag{display:inline-block;font:500 12px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;border-radius:99px;padding:0 9px;background:var(--soft);color:var(--act);margin-inline-start:8px;vertical-align:middle}
+.todo{font-weight:500;background:var(--soft);border-radius:10px;padding:7px 12px;margin-top:10px}.todo .tag{background:var(--bg)}
+.empty{padding:28px 0;text-align:center}.empty h3{font-size:18px;margin-bottom:4px}.empty button{margin-top:14px}
 #note{padding:9px max(16px,4vw);background:var(--soft);font-size:14px;display:flex;align-items:center;gap:0 10px;flex-wrap:wrap}
-@media(min-width:860px){#day-view{grid-template-columns:minmax(380px,5fr) 6fr;min-height:calc(100vh - 70px)}.grid button{min-height:68px}.page{padding-inline:4vw}}
+@media(min-width:860px){#day-view{grid-template-columns:minmax(360px,4fr) 7fr;align-items:start;gap:0 12px;max-width:1200px;margin:auto}.cal{margin:20px 20px 0 0;border-radius:20px;padding-bottom:20px}.grid button{min-height:58px}#month{pointer-events:none}#month::after{display:none}}
 </style>
 <style>
 .locked>header,.locked>#note,.locked>main:not(#gate){display:none!important}
@@ -115,10 +118,10 @@ header [aria-current=page]{background:#ffffff26}
 <div id="note" role="status">جارٍ فتح الأجندة…</div>
 <main id="day-view">
 <section class="cal" aria-label="التقويم">
-<div class="bar"><h2 id="month"></h2><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="الشهر السابق">‹</button><button class="ar" id="next" aria-label="الشهر التالي">›</button></div>
+<div class="bar"><button id="month" aria-expanded="false" aria-controls="grid"></button><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="السابق">‹</button><button class="ar" id="next" aria-label="التالي">›</button></div>
 <div class="grid" id="grid"></div>
 </section>
-<section class="page"><div class="leaf"><strong id="d-num"></strong><div><h2 id="d-name"></h2><p class="mut" id="d-sum"></p></div></div><button class="main" id="d-add" hidden>+ إضافة جلسة لهذا اليوم</button><div id="d-list"></div></section>
+<section class="page"><div class="leaf"><h2 id="d-name"></h2><p class="mut" id="d-sum"></p></div><button class="main" id="d-add" hidden>+ إضافة جلسة لهذا اليوم</button><div id="d-list"></div></section>
 </main>
 
 <style>
@@ -129,6 +132,7 @@ header [aria-current=page]{background:#ffffff26}
 .row{display:flex;align-items:center;justify-content:space-between;min-height:48px}
 </style>
 <main id="all-view" class="page" hidden>
+<button class="main" id="new">+ قضية جديدة</button>
 <div class="filters">
 <label class="w">ابحث<input id="q" type="search" placeholder="اسم أحد الأطراف، القاضي، المحكمة…" autocomplete="off"></label></div>
 <details id="q-more"><summary>البحث بالتاريخ أو القاضي أو الحالة</summary><div class="filters">
@@ -161,9 +165,8 @@ ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);pad
 #f-more{margin-top:18px}#f-more .form{padding-top:6px}
 </style>
 <style>
-#d-add{width:100%;min-height:48px;margin-bottom:14px}
-#h-case{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}#h-case h3{margin:0 0 4px}
-#h-list .item:last-child{border-bottom:1px solid var(--line)}
+#d-add,#new{width:100%;min-height:50px;margin-bottom:16px;border-radius:14px;font-weight:600}
+#h-case{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}#h-case h3{margin:0 0 4px}
 </style>
 <dialog id="hearing" aria-labelledby="h-title">
 <div class="top"><h2 id="h-title"></h2><button id="h-close">إلغاء</button></div>
@@ -220,6 +223,6 @@ ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);pad
 
 <script src="config.js?v=2"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
