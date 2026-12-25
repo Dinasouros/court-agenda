@@ -7,6 +7,7 @@ Plain HTML, CSS and JavaScript, no build step: `index.html` (markup, styles), `a
 With `config.js` empty the app is a demo that saves on the device. Filled in, it needs an email and password.
 - Agenda: month calendar with hearing counts, and the selected day's hearings
 - Add, edit and delete cases (with undo); add a hearing or postponement
+- Main daily flow (asked for by the owner): case details are entered once; to postpone, open the new date, type a party name or case number, pick the case, and only the required action is typed
 - Search by name, judge, court, number, status and hearing date range
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
 - Login, password reset, change password, sign out

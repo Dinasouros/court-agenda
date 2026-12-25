@@ -118,7 +118,7 @@ header [aria-current=page]{background:#ffffff26}
 <div class="bar"><h2 id="month"></h2><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="الشهر السابق">‹</button><button class="ar" id="next" aria-label="الشهر التالي">›</button></div>
 <div class="grid" id="grid"></div>
 </section>
-<section class="page"><div class="leaf"><strong id="d-num"></strong><div><h2 id="d-name"></h2><p class="mut" id="d-sum"></p></div></div><div id="d-list"></div></section>
+<section class="page"><div class="leaf"><strong id="d-num"></strong><div><h2 id="d-name"></h2><p class="mut" id="d-sum"></p></div></div><button class="main" id="d-add" hidden>+ إضافة جلسة لهذا اليوم</button><div id="d-list"></div></section>
 </main>
 
 <style>
@@ -160,6 +160,25 @@ ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);pad
 #toast:popover-open,#toast.on{display:flex}#toast button{background:none;color:inherit;text-decoration:underline}
 #f-more{margin-top:18px}#f-more .form{padding-top:6px}
 </style>
+<style>
+#d-add{width:100%;min-height:48px;margin-bottom:14px}
+#h-case{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}#h-case h3{margin:0 0 4px}
+#h-list .item:last-child{border-bottom:1px solid var(--line)}
+</style>
+<dialog id="hearing" aria-labelledby="h-title">
+<div class="top"><h2 id="h-title"></h2><button id="h-close">إلغاء</button></div>
+<div class="in">
+<div id="h-pick"><label>اسم أحد الأطراف أو رقم القضية<input id="h-q" type="search" autocomplete="off"></label>
+<div id="h-list" style="margin-top:12px"></div>
+<div class="acts"><button id="h-new">+ قضية جديدة</button></div></div>
+<form id="h-form" novalidate hidden>
+<div id="h-case"></div>
+<div class="ses"><label>التاريخ<input id="h-date" type="date"></label><label>الساعة (اختياري)<input id="h-time" type="time"></label><label class="w">الإجراء المطلوب<input id="h-note" list="actions" autocomplete="off"></label><label class="w chk"><input id="h-naaba" type="checkbox">فيها إنابة</label></div>
+<p id="h-msg" class="err" role="alert" hidden></p>
+<div class="acts"><button class="main" id="h-save">حفظ الجلسة</button><button type="button" class="link" id="h-back">اختيار قضية أخرى</button></div>
+</form></div>
+</dialog>
+
 <dialog id="view" aria-labelledby="v-name">
 <div class="top"><h2 id="v-name"></h2><button id="v-close">إغلاق</button></div>
 <div class="in"><dl id="v-info"></dl>
@@ -201,6 +220,6 @@ ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);pad
 
 <script src="config.js?v=2"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

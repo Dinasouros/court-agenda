@@ -75,7 +75,7 @@ function onAuth(event,session){
   if(!next){
     uid=null;recovering=false;cases=[];ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
-    hideToast();$('form').reset();$('f-ses').innerHTML='';$('q').value='';$('m-email').textContent='';$('p-user').value='';
+    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-email').textContent='';$('p-user').value='';
     $('note').textContent='جارٍ فتح الأجندة…';render();
     if($('login').hidden)gate('login');return}
   const fresh=next!==uid;uid=next;$('m-email').textContent=$('p-user').value=session.user.email||'';$('me').hidden=false;
@@ -149,8 +149,9 @@ function render(){
   const list=all.filter(h=>h.s.date===sel).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
   $('d-sum').textContent=fMonth(sel)+(list.length?'، '+plural(list.length,'جلسة واحدة','جلستان','جلسات','جلسة'):'');
   $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}">${s.time?'<time>'+clock(s.time)+'</time>':''}<div><h3>${parties(c)}</h3><p class="mut">${meta(c)}</p>${s.note||s.naaba?'<p class="todo">'+esc(s.note)+naaba(s)+'</p>':''}${versus(c)}</div></button>`).join('')
-    ||`<div class="empty"><h3>لا توجد جلسات في هذا اليوم</h3><p class="mut">أضف قضية وسيُحدَّد هذا التاريخ لجلستها الأولى.</p><button class="main" data-new>+ قضية جديدة</button> ${sampleBtn()}</div>`;
-  renderSearch();if(openId)renderView();
+    ||`<div class="empty"><h3>لا توجد جلسات في هذا اليوم</h3><p class="mut">${cases.length?'اضغط الزر أعلاه واكتب اسم أحد الأطراف.':'أدخل معلومات القضية مرة واحدة، وبعدها يكفي اسم أحد الأطراف لكل جلسة.</p><button class="main" data-new>+ قضية جديدة</button><p>'}</p> ${sampleBtn()}</div>`;
+  $('d-add').hidden=!ready||!cases.length;
+  renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
 }
 function renderSearch(){
   const words=norm($('q').value).split(' ').filter(Boolean),w=$('q-in').value,st=$('q-st').value,from=$('q-from').value,to=$('q-to').value,today=iso(new Date());
@@ -170,6 +171,35 @@ function renderView(){
   $('v-ses').innerHTML=ses(c).map(s=>`<li class="${s.date<today?'past':''}"><b>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}</b>${naaba(s)}${s.note?'<br>'+esc(s.note):''}</li>`).join('')||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('add-ses').reset();fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
+
+/* ---------- إضافة جلسة لقضية موجودة: اسم أحد الأطراف يكفي ---------- */
+let pickId=null;
+function renderPick(){
+  const words=norm($('h-q').value).split(' ').filter(Boolean),done=c=>c.status==='منتهية';
+  const hits=cases.filter(c=>{const t=norm([c.plaintiff,c.defendant,c.name,c.client,c.opponent,c.number].join(' '));return words.every(x=>t.includes(x))})
+    .sort((a,b)=>done(a)-done(b)||title(a).localeCompare(title(b),'ar'));
+  $('h-list').innerHTML=hits.slice(0,30).map(c=>`<button class="item" data-pick="${esc(c.id)}"><div><h3>${parties(c)}</h3><p class="mut">${meta(c)}${done(c)?'<span class="tag">منتهية</span>':''}</p></div></button>`).join('')
+    ||'<div class="empty"><h3>لا توجد قضية بهذا الاسم</h3><p class="mut">أضفها كقضية جديدة، ومعلوماتها تُدخل مرة واحدة فقط.</p></div>';
+}
+function openHearing(){pickId=null;$('h-form').reset();$('h-q').value='';$('h-pick').hidden=false;$('h-form').hidden=true;
+  $('h-title').textContent='جلسة '+fFull(sel);renderPick();$('hearing').showModal();$('h-q').focus()}
+function pick(id){const c=cases.find(x=>x.id===id);if(!c)return;pickId=id;fillLists();
+  const last=ses(c).at(-1);
+  $('h-case').innerHTML=`<h3>${parties(c)}</h3><p class="mut">${meta(c)}</p>${versus(c)}${last?'<p class="mut">آخر جلسة: '+esc(fFull(last.date))+(last.note?'، '+esc(last.note):'')+'</p>':''}`;
+  $('h-date').value=sel;$('h-msg').hidden=true;$('h-pick').hidden=true;$('h-form').hidden=false;$('hearing').scrollTop=0;$('h-note').focus()}
+$('d-add').onclick=openHearing;$('h-close').onclick=()=>$('hearing').close();$('h-q').addEventListener('input',renderPick);
+$('h-back').onclick=()=>{$('h-pick').hidden=false;$('h-form').hidden=true;$('h-q').focus()};
+$('h-new').onclick=()=>{const plaintiff=$('h-q').value.trim();$('hearing').close();openForm(null,{plaintiff,sessions:[{date:sel}]})};
+$('h-list').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)pick(b.dataset.pick)};
+$('h-form').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===pickId),bad=m=>{$('h-msg').textContent=m;$('h-msg').hidden=false};
+  if(!c)return bad('هذه القضية لم تعد موجودة.');
+  const s={date:$('h-date').value,time:$('h-time').value,note:$('h-note').value.trim(),naaba:$('h-naaba').checked};
+  if(!s.date)return bad('حدّد تاريخ الجلسة.');
+  if(ses(c).some(x=>x.date===s.date&&(x.time||'')===s.time))return bad('هذه القضية مسجّلة في هذا اليوم. افتحها من الأجندة لتعديلها.');
+  $('h-save').disabled=true;
+  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('hearing').close();sel=s.date;month=sel.slice(0,7);render();toast('أُضيفت الجلسة')}
+  catch{bad('لم تُحفظ الجلسة. تأكد من الاتصال ثم حاول مرة أخرى.')}
+  $('h-save').disabled=false};
 
 /* ---------- النموذج ---------- */
 function sesRow(s={}){const d=document.createElement('div');d.className='ses';
