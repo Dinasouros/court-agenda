@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أجندة القضايا</title>
+<meta name="claude:search" content="An Arabic, right-to-left court diary for a lawyer. A month calendar shows how many cases are heard each day; tapping a day lists its hearings. The user adds cases with their details and hearing dates, and finds them by name, judge, court, number or date. Burgundy calendar over a white diary page. Also: case agenda, legal case tracker, hearing calendar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أجندة القضايا">
+<meta name="theme-color" content="#651327">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#24161a;--mut:#6f5a60;--line:#e6dadd;--soft:#f8f0f2;--wine:#651327;--act:#7d1a33;--gold:#ffc65c;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1a1113;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1113;--ink:#f6ebee;--mut:#bfa7ae;--line:#43303a;--soft:#2a1c20;--wine:#4a0d1c;--act:#ff9db2;--bad:#ff9a90}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);cursor:pointer;font-weight:500}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--mut);border-radius:10px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:#7d1a33;color:#fff}.link{background:none;color:var(--act);padding-inline:8px}.mut{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--wine);color:#fff;display:flex;align-items:center;gap:8px;padding:14px max(16px,4vw) 10px}
+header h1{font-size:22px;margin-inline-end:auto}
+header button{background:none;color:#fff}
+header [aria-current=page]{background:#ffffff26}
+#new{background:var(--gold);color:#3a0a16;font-weight:600}
+@media(max-width:520px){header{flex-wrap:wrap}header nav{order:3;width:100%}header nav button{width:calc(50% - 4px)}}
+</style>
+<header>
+<h1>أجندة القضايا</h1>
+<nav><button id="tab-day" aria-current="page">الأجندة</button> <button id="tab-all">البحث في القضايا</button></nav>
+<button id="new">+ قضية جديدة</button>
+</header>
+
+<style>
+#day-view{display:grid}
+.cal{background:var(--wine);color:#fff;padding:6px max(12px,4vw) 20px}
+.cal .bar{display:flex;align-items:center;gap:4px}.cal .bar h2{flex:1;font-size:19px}
+.cal .bar button{background:none;color:#fff;font-size:16px}.cal .bar .ar{font-size:26px;line-height:1;width:48px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.grid span{font-size:13px;color:#f0cdd6;padding:4px 0}
+.grid button{background:none;color:#fff;padding:3px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.grid .off{opacity:.55}.grid .today{box-shadow:inset 0 0 0 1.5px #fff}
+.grid b{font-size:13px;font-weight:600;background:#ffffff2e;border-radius:9px;min-width:22px;padding:1px 5px;margin-top:2px}
+.grid [aria-pressed=true]{background:var(--gold);color:#3a0a16}.grid [aria-pressed=true] b{background:#3a0a16;color:#fff}
+.page{padding:20px max(16px,4vw) 48px}
+.leaf{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.leaf strong{font:700 58px/1 Alexandria,Tahoma,sans-serif;color:var(--act)}
+.leaf h2{font-size:21px}
+.item{display:flex;gap:14px;width:100%;text-align:start;background:none;border-radius:0;border-top:1px solid var(--line);padding:14px 4px;font-weight:400}
+.item:hover{background:var(--soft)}
+.item time{flex:none;width:66px;font-weight:600;color:var(--act)}
+.item h3{font-size:17px}.item p{font-size:15px}.item div{flex:1;overflow-wrap:anywhere}
+.empty{border-top:1px solid var(--line);padding:26px 0}.empty h3{font-size:18px;margin-bottom:4px}.empty button{margin-top:14px}
+#note{padding:9px max(16px,4vw);background:var(--soft);font-size:14px;display:flex;align-items:center;gap:0 10px;flex-wrap:wrap}
+@media(min-width:860px){#day-view{grid-template-columns:minmax(380px,5fr) 6fr;min-height:calc(100vh - 70px)}.grid button{min-height:68px}.page{padding-inline:4vw}}
+</style>
+<div id="note" role="status">جارٍ فتح الأجندة…</div>
+<main id="day-view">
+<section class="cal" aria-label="التقويم">
+<div class="bar"><h2 id="month"></h2><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="الشهر السابق">‹</button><button class="ar" id="next" aria-label="الشهر التالي">›</button></div>
+<div class="grid" id="grid"></div>
+</section>
+<section class="page"><div class="leaf"><strong id="d-num"></strong><div><h2 id="d-name"></h2><p class="mut" id="d-sum"></p></div></div><div id="d-list"></div></section>
+</main>
+
+<style>
+#all-view{max-width:900px;margin:auto}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.filters .w{grid-column:1/-1}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--act);font-weight:500}summary::-webkit-details-marker{display:none}summary::before{content:"+";font-size:20px;margin-inline-end:8px}[open]>summary::before{content:"−"}label{display:block;font-size:14px;font-weight:500}label>*{margin-top:4px;font-weight:400}
+@media(min-width:700px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+</style>
+<main id="all-view" class="page" hidden>
+<div class="filters">
+<label class="w">ابحث<input id="q" type="search" placeholder="اسم القضية، القاضي، المحكمة، الرقم…" autocomplete="off"></label></div>
+<details id="q-more"><summary>البحث بالتاريخ أو القاضي أو الحالة</summary><div class="filters">
+<label>البحث في<select id="q-in"><option value="">كل الحقول</option><option value="name">الاسم والأطراف</option><option value="judge">القاضي</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
+<label>الحالة<select id="q-st"><option value="">الكل</option><option>جارية</option><option>منتهية</option></select></label>
+<label>جلسة من تاريخ<input id="q-from" type="date"></label>
+<label>إلى تاريخ<input id="q-to" type="date"></label>
+</div></details>
+<div class="row"><span id="q-sum" class="mut" role="status"></span><button class="link" id="q-clear">مسح البحث</button></div>
+<div id="q-list"></div>
+</main>
+
+<style>
+dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:100dvh;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#24050db3}
+@media(min-width:700px){dialog{margin:auto;height:fit-content;max-height:92vh;border-radius:16px}}
+.top{position:sticky;top:0;z-index:1;background:var(--wine);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 16px}
+.top h2{flex:1;font-size:18px;overflow-wrap:anywhere}.top button{background:#ffffff26;color:#fff}
+.in{padding:18px 16px 36px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form .w{grid-column:1/-1}
+.in h3{font-size:17px;margin:24px 0 8px}
+.ses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;background:var(--soft);border-radius:12px;margin-bottom:10px}
+.ses .w{grid-column:1/-1}.ses button{justify-self:start;color:var(--bad);background:none;padding:0 4px}
+.ses .main{color:#fff;background:#7d1a33;padding:8px 18px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px}dt{color:var(--mut)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
+ol{list-style:none;margin:0;padding:0}ol li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}ol .past{color:var(--mut)}ol b{font-weight:600}
+.acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.err{color:var(--bad);font-weight:500}
+#toast{position:fixed;bottom:20px;inset-inline:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:8px 18px;height:auto;align-items:center;gap:12px;inset-block-start:auto}
+#toast:popover-open,#toast.on{display:flex}#toast button{background:none;color:inherit;text-decoration:underline}
+#f-more{margin-top:18px}#f-more .form{padding-top:6px}
+</style>
+<dialog id="view" aria-labelledby="v-name">
+<div class="top"><h2 id="v-name"></h2><button id="v-close">إغلاق</button></div>
+<div class="in"><dl id="v-info"></dl>
+<h3>الجلسات</h3><ol id="v-ses"></ol>
+<h3>إضافة جلسة قادمة أو تأجيل</h3>
+<form id="add-ses" class="ses"><label>التاريخ<input id="a-date" type="date" required></label><label>الساعة<input id="a-time" type="time"></label><label class="w">المطلوب أو ما تم<input id="a-note" autocomplete="off"></label><button class="main">إضافة الجلسة</button></form>
+<div class="acts"><button id="v-edit">تعديل القضية</button><button id="v-del" class="link" style="color:var(--bad)">حذف القضية</button></div></div>
+</dialog>
+
+<dialog id="edit" aria-labelledby="e-title">
+<form id="form" novalidate>
+<div class="top"><h2 id="e-title">قضية جديدة</h2><button type="button" id="e-close">إلغاء</button></div>
+<div class="in"><div class="form">
+<label class="w">اسم القضية (مطلوب)<input id="f-name" autocomplete="off"></label>
+<p id="f-err" class="err w" role="alert" hidden></p>
+<label class="w">رقم القضية<input id="f-number" autocomplete="off"></label>
+<label>المحكمة<input id="f-court" list="courts" autocomplete="off"></label>
+<label>القاضي<input id="f-judge" list="judges" autocomplete="off"></label>
+</div>
+<h3>الجلسات</h3><div id="f-ses"></div><button type="button" id="f-add">+ جلسة أخرى</button>
+<details id="f-more"><summary>تفاصيل إضافية (اختياري)</summary><div class="form">
+<label class="w">النوع<input id="f-type" list="types" autocomplete="off"></label>
+<label>الموكّل<input id="f-client" autocomplete="off"></label>
+<label>الخصم<input id="f-opponent" autocomplete="off"></label>
+<label class="w">الحالة<select id="f-status"><option>جارية</option><option>منتهية</option></select></label>
+<label class="w">تفاصيل وملاحظات<textarea id="f-notes" rows="4"></textarea></label>
+</div></details>
+<div class="acts"><button class="main" id="f-save">حفظ القضية</button></div></div>
+</form>
+<datalist id="types"><option>حقوقية</option><option>جزائية</option><option>عمالية</option><option>شرعية</option><option>تجارية</option><option>إدارية</option><option>تنفيذ</option></datalist><datalist id="courts"></datalist><datalist id="judges"></datalist>
+</dialog>
+<div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=o=>{const f=new Intl.DateTimeFormat('ar-JO-u-nu-latn-ca-gregory',o);return s=>f.format(typeof s==='string'?day(s):s)};
+const fMonth=fmt({month:'long',year:'numeric'}),fWeek=fmt({weekday:'long'}),fFull=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const clock=t=>{if(!t)return'';const[h,m]=t.split(':');return(h%12||12)+':'+m+(h<12?' ص':' م')};
+// توحيد الحروف: البحث عن "احمد" يجد "أحمد"
+const norm=s=>String(s??'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\s+/g,' ').trim();
+const plural=(n,one,two,few,many)=>n===1?one:n===2?two:n%100>2&&n%100<11?n+' '+few:n+' '+many;
+const FIELDS=['name','number','type','court','judge','client','opponent','status','notes'];
+const ses=c=>[...(c.sessions||[])].filter(s=>s.date).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+
+/* ---------- التخزين ----------
+   To move to your own server, replace this block. The rest of the app uses only
+   store.put(case) and store.del(id), and reads the `cases` array. */
+const KEY='court-agenda-cases';
+const local={read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}},write(a){localStorage.setItem(KEY,JSON.stringify(a))}};
+let cases=[],ready=false,store=null;
+const localStore={
+  async put(c){const a=local.read().filter(x=>x.id!==c.id);a.push(c);local.write(a);cases=a;render()},
+  async del(id){const a=local.read().filter(x=>x.id!==id);local.write(a);cases=a;render()}};
+function useLocal(){store=localStore;cases=local.read();ready=true;render()}
+async function connect(){
+  if(!window.claude?.use)return useLocal();
+  const timer=setTimeout(()=>{if(!ready)useLocal()},10000);
+  try{
+    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const id=db&&user?await user.id():null;
+    if(!id){clearTimeout(timer);if(!ready)useLocal();return}
+    const path='data/users/'+id;let queue=Promise.resolve();
+    const run=f=>{const p=queue.then(f);queue=p.catch(()=>{});return p};
+    const cloud={put:c=>run(()=>db.doc(path+'/'+c.id).set(c)),del:i=>run(()=>db.doc(path+'/'+i).delete())};
+    db.collection(path).onSnapshot(s=>{
+      clearTimeout(timer);
+      cases=s.docs.map(d=>({...d.data(),id:d.id}));
+      const first=store!==cloud;store=cloud;ready=true;render();
+      if(first){const old=local.read();if(old.length)Promise.all(old.map(cloud.put)).then(()=>local.write([])).catch(()=>{})}
+    },()=>{clearTimeout(timer);if(!ready)useLocal();else toast('انقطع الاتصال. قد لا تظهر آخر التعديلات.')});
+  }catch{clearTimeout(timer);if(!ready)useLocal()}
+}
+
+/* ---------- العرض ---------- */
+let tab='day',sel=iso(new Date()),month=sel.slice(0,7),openId=null,editId=null;
+const hearings=()=>cases.flatMap(c=>ses(c).map(s=>({c,s})));
+const meta=c=>[c.number&&'رقم <bdi>'+esc(c.number)+'</bdi>',esc(c.court),c.judge&&'القاضي '+esc(c.judge)].filter(Boolean).join('، ');
+const sampleBtn=()=>cases.length?'':'<button data-sample>جرّب ببيانات تجريبية</button>';
+function render(){
+  const all=hearings(),today=iso(new Date()),samples=cases.filter(c=>c.sample).length;
+  $('note').hidden=ready&&!samples&&store!==localStore;
+  if(ready){$('note').innerHTML=(store===localStore?'<span>القضايا محفوظة على هذا الجهاز فقط.</span>':'')+(samples?'<span>القضايا الظاهرة تجريبية.</span><button class="link" data-clear>حذفها</button>':'')}
+  $('day-view').hidden=tab!=='day';$('all-view').hidden=tab!=='all';
+  for(const t of['day','all'])tab===t?$('tab-'+t).setAttribute('aria-current','page'):$('tab-'+t).removeAttribute('aria-current');
+  const n={};for(const h of all)n[h.s.date]=(n[h.s.date]||0)+1;
+  const first=day(month+'-01'),start=new Date(first);start.setDate(1-first.getDay());
+  const len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),cells=Math.ceil((first.getDay()+len)/7)*7;
+  $('month').textContent=fMonth(first);
+  let g=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>'<span>'+x+'</span>').join('');
+  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);
+    g+=`<button data-day="${k}" aria-pressed="${k===sel}" class="${k.slice(0,7)!==month?'off ':''}${k===today?'today':''}" aria-label="${esc(fFull(d))}${n[k]?'، '+plural(n[k],'جلسة واحدة','جلستان','جلسات','جلسة'):''}">${d.getDate()}${n[k]?'<b>'+n[k]+'</b>':''}</button>`}
+  const f=document.activeElement?.dataset?.day;$('grid').innerHTML=g;if(f)$('grid').querySelector(`[data-day="${f}"]`)?.focus();
+  $('d-num').textContent=day(sel).getDate();$('d-name').textContent=fWeek(sel)+(sel===today?' (اليوم)':'');
+  const list=all.filter(h=>h.s.date===sel).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
+  $('d-sum').textContent=fMonth(sel)+(list.length?'، '+plural(list.length,'جلسة واحدة','جلستان','جلسات','جلسة'):'');
+  $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}"><time>${clock(s.time)||'بلا وقت'}</time><div><h3>${esc(c.name)}</h3><p class="mut">${meta(c)}</p>${s.note?'<p>'+esc(s.note)+'</p>':''}</div></button>`).join('')
+    ||`<div class="empty"><h3>لا توجد جلسات في هذا اليوم</h3><p class="mut">أضف قضية وسيُحدَّد هذا التاريخ لجلستها الأولى.</p><button class="main" data-new>+ قضية جديدة</button> ${sampleBtn()}</div>`;
+  renderSearch();if(openId)renderView();
+}
+function renderSearch(){
+  const words=norm($('q').value).split(' ').filter(Boolean),w=$('q-in').value,st=$('q-st').value,from=$('q-from').value,to=$('q-to').value,today=iso(new Date());
+  const inside=c=>norm((w==='name'?[c.name,c.client,c.opponent]:w?[c[w]]:[...FIELDS.map(k=>c[k]),...ses(c).map(s=>s.note)]).join(' '));
+  const res=cases.filter(c=>{const t=inside(c);return words.every(x=>t.includes(x))&&(!st||c.status===st)&&(!(from||to)||ses(c).some(s=>(!from||s.date>=from)&&(!to||s.date<=to)))})
+    .map(c=>({c,next:ses(c).find(s=>s.date>=today),last:ses(c).at(-1)}))
+    .sort((a,b)=>(a.next?.date||'9999').localeCompare(b.next?.date||'9999')||(a.c.name||'').localeCompare(b.c.name||'','ar'));
+  $('q-sum').textContent=ready?(res.length?plural(res.length,'قضية واحدة','قضيتان','قضايا','قضية'):'لا نتائج'):'';
+  $('q-clear').hidden=!(words.length||w||st||from||to);
+  $('q-list').innerHTML=res.map(({c,next,last})=>`<button class="item" data-open="${esc(c.id)}"><div><h3>${esc(c.name)}</h3><p class="mut">${meta(c)}</p><p>${c.status==='منتهية'?'منتهية':next?'الجلسة القادمة: '+fFull(next.date):last?'آخر جلسة: '+fFull(last.date):'لا توجد جلسات'}</p></div></button>`).join('')
+    ||(ready?`<div class="empty"><h3>${cases.length?'لا توجد قضية تطابق البحث':'لم تُضف أي قضية بعد'}</h3><p class="mut">${cases.length?'جرّب كلمة أقصر أو وسّع التاريخ.':'ستظهر قضاياك هنا بعد إضافتها.'}</p>${sampleBtn()}</div>`:'');
+}
+function renderView(){
+  const c=cases.find(x=>x.id===openId);if(!c){$('view').close();return}
+  const today=iso(new Date());$('v-name').textContent=c.name;
+  $('v-info').innerHTML=[['رقم القضية','number'],['النوع','type'],['المحكمة','court'],['القاضي','judge'],['الموكّل','client'],['الخصم','opponent'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi></dd>`).join('');
+  $('v-ses').innerHTML=ses(c).map(s=>`<li class="${s.date<today?'past':''}"><b>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}</b>${s.note?'<br>'+esc(s.note):''}</li>`).join('')||'<li class="mut">لا توجد جلسات</li>';
+}
+function openCase(id){openId=id;$('add-ses').reset();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
+
+/* ---------- النموذج ---------- */
+function sesRow(s={}){const d=document.createElement('div');d.className='ses';
+  d.innerHTML='<label>التاريخ<input type="date" data-k="date"></label><label>الساعة<input type="time" data-k="time"></label><label class="w">المطلوب أو ما تم<input data-k="note" autocomplete="off"></label><button type="button">حذف الجلسة</button>';
+  d.querySelectorAll('[data-k]').forEach(i=>i.value=s[i.dataset.k]||'');d.querySelector('button').onclick=()=>d.remove();$('f-ses').append(d)}
+function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim();
+  o.sessions=[...$('f-ses').children].map(r=>Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value.trim()])));return o}
+function openForm(id,draft){
+  editId=id||null;const c=draft||cases.find(x=>x.id===id)||{status:'جارية',sessions:[{date:sel}]};
+  $('e-title').textContent=id?'تعديل القضية':'قضية جديدة';$('f-err').hidden=true;
+  for(const k of FIELDS)$('f-'+k).value=c[k]||(k==='status'?'جارية':'');
+  $('f-more').open=!!(id&&['type','client','opponent','notes'].some(k=>c[k]));$('f-ses').innerHTML='';(draft?c.sessions:ses(c)).forEach(sesRow);
+  for(const[l,k]of[['courts','court'],['judges','judge']])$(l).innerHTML=[...new Set(cases.map(x=>x[k]).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+  $('edit').showModal();$('edit').scrollTop=0}
+const fail=m=>{$('f-err').textContent=m;$('f-err').hidden=false;$('f-err').scrollIntoView({block:'center'})};
+$('form').onsubmit=async e=>{e.preventDefault();
+  if(!store)return fail('الأجندة ما زالت تُفتح. حاول بعد لحظات.');
+  const o=readForm();if(!o.name){fail('اكتب اسم القضية أولاً.');$('f-name').focus();return}
+  if(o.sessions.some(s=>!s.date&&(s.time||s.note)))return fail('توجد جلسة بلا تاريخ. حدّد تاريخها أو احذفها.');
+  o.sessions=o.sessions.filter(s=>s.date);
+  const old=cases.find(x=>x.id===editId);$('f-save').disabled=true;
+  try{await store.put({...(old||{id:newId(),created:Date.now()}),...o});$('edit').close();
+    if(!old&&o.sessions[0]&&tab==='day'){sel=o.sessions[0].date;month=sel.slice(0,7);render()}toast('حُفظت القضية')}
+  catch{fail('لم تُحفظ القضية. تأكد من الاتصال ثم حاول مرة أخرى.')}
+  $('f-save').disabled=false};
+const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+$('add-ses').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===openId);if(!c)return;
+  const s={date:$('a-date').value,time:$('a-time').value,note:$('a-note').value.trim()};
+  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();toast('أُضيفت الجلسة')}catch{toast('لم تُحفظ الجلسة. حاول مرة أخرى.')}};
+let undo=null,tt;
+function toast(m,u){clearTimeout(tt);undo=u||null;$('t-msg').textContent=m;$('t-undo').hidden=!u;const t=$('toast');
+  if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}else t.classList.add('on');
+  tt=setTimeout(hideToast,u?8000:3000)}
+function hideToast(){const t=$('toast');if(t.hidePopover){if(t.matches(':popover-open'))t.hidePopover()}else t.classList.remove('on')}
+$('t-undo').onclick=async()=>{const u=undo;hideToast();try{await u?.()}catch{toast('تعذّر التراجع. حاول مرة أخرى.',u)}};
+$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;
+  try{await store.del(c.id);$('view').close();toast('حُذفت القضية',()=>store.put(c))}catch{toast('لم تُحذف القضية. حاول مرة أخرى.')}};
+
+/* ---------- بيانات تجريبية (تُضاف عند الطلب فقط) ---------- */
+async function addSamples(){const at=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+  const mk=(name,number,type,court,judge,client,opponent,notes,...s)=>({id:newId(),created:Date.now(),sample:true,status:'جارية',name,number,type,court,judge,client,opponent,notes,sessions:s.map(([d,time,note])=>({date:at(d),time,note}))});
+  const a=[mk('مطالبة مالية: شركة المثال للتجارة','101/2026','تجارية','محكمة بداية (مثال)','أحمد (مثال)','شركة المثال','مؤسسة التجربة','مطالبة بقيمة بضاعة مورّدة.',[-14,'09:00','تبليغ المدعى عليه'],[0,'09:30','تقديم البيّنات']),
+    mk('نزاع عمالي: مستحقات نهاية خدمة','202/2026','عمالية','محكمة صلح (مثال)','ليلى (مثال)','موكّل تجريبي','جهة تجريبية','',[0,'11:00','سماع الشهود'],[12,'10:00','مرافعة ختامية']),
+    mk('إخلاء مأجور: محل تجاري','303/2026','حقوقية','محكمة صلح (مثال)','أحمد (مثال)','مالك تجريبي','مستأجر تجريبي','',[3,'10:30','تقرير الخبير'])];
+  try{for(const c of a)await store.put(c)}catch{toast('لم تُضف البيانات التجريبية. حاول مرة أخرى.')}}
+
+/* ---------- الأزرار ---------- */
+const go=t=>{tab=t;render();scrollTo(0,0)};
+const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};
+$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('new').onclick=()=>openForm();
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('go-today').onclick=()=>{sel=iso(new Date());month=sel.slice(0,7);render()};
+$('v-close').onclick=()=>$('view').close();$('view').onclose=()=>openId=null;
+$('v-edit').onclick=()=>{const i=openId;$('view').close();openForm(i)};
+$('e-close').onclick=()=>$('edit').close();$('f-add').onclick=()=>sesRow();
+for(const i of['q','q-in','q-st','q-from','q-to'])$(i).addEventListener('input',renderSearch);
+$('q-clear').onclick=()=>{for(const i of['q','q-in','q-st','q-from','q-to'])$(i).value='';renderSearch();$('q').focus()};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new],[data-sample],[data-clear]');if(!b)return;const d=b.dataset;
+  if(d.day){sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm();
+  else{b.disabled=true;if('sample'in d)await addSamples();else try{for(const c of cases.filter(c=>c.sample))await store.del(c.id)}catch{toast('لم يكتمل الحذف. حاول مرة أخرى.')}render()}});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,sel,month,q:['q','q-in','q-st','q-from','q-to'].map(i=>$(i).value),form:$('edit').open?{id:editId,d:readForm()}:null}));
+function boot(s){if(s?.sel){({tab,sel,month}=s);$('q-more').open=!!s.q?.slice(1).some(Boolean);s.q?.forEach((v,i)=>$(['q','q-in','q-st','q-from','q-to'][i]).value=v)}render();if(s?.form)openForm(s.form.id,s.form.d);connect()}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
