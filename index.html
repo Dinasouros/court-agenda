@@ -165,6 +165,8 @@ const FIELDS=['plaintiff','defendant','clientSide','type','court','judge','oppon
 const SEARCH=['plaintiff','defendant','type','court','judge','opponentLawyer','number','status','notes','name','client','opponent'];
 const SIDES=[['plaintiff','المدعي'],['defendant','المدعى عليه']];
 const TYPES=['نفقة زوجة','نفقة','شقاق ونزاع','مشاهدة','تعليم','حجر'];
+// أول عشر محاكم من صاحب الأجندة، والباقي اقتراحات من قائمة منشورة عام 2010. الحقل يقبل أي اسم.
+const COURTS='عمان الشرعية / القضايا|عمان الجنوبية الشرعية|صويلح الشرعية|وادي السير الشرعية|ناعور الشرعية|عين الباشا الشرعية|سحاب الشرعية|الزرقاء الشرعية|الرصيفة الشرعية|اربد الشرعية|الشميساني الشرعية|عمان الغربية الشرعية|عمان الشرقية الشرعية|عمان الوسطى الشرعية|الموقر الشرعية|الجيزة الشرعية|السلط الشرعية|دير علا الشرعية|الشونة الجنوبية الشرعية|زي الشرعية|ماحص الشرعية|العارضة الشرعية|الزرقاء الشمالية الشرعية|الزرقاء الجنوبية الشرعية|الغويرية الشرعية|الأزرق الشرعية|الهاشمية الشرعية|مادبا الشرعية|ذيبان الشرعية|الرمثا الشرعية|الكورة الشرعية|بني كنانة الشرعية|الشونة الشمالية الشرعية|المزار الشمالية الشرعية|الطيبة الشرعية|الوسطية الشرعية|بني عبيد الشرعية|جرش الشرعية|عجلون الشرعية|كفرنجة الشرعية|المفرق الشرعية|صبحا الشرعية|الرويشد الشرعية|بلعما الشرعية|الكرك الشرعية|القصر الشرعية|المزار الجنوبي الشرعية|غور الصافي الشرعية|عيّ الشرعية|الطفيلة الشرعية|بصيرا الشرعية|الحسا الشرعية|معان الشرعية|الشوبك الشرعية|الحسينية الشرعية|البتراء الشرعية|الجفر الشرعية|العقبة الشرعية|القويرة الشرعية'.split('|').map(x=>'محكمة '+x);
 const ACTIONS=['للتدقيق','الدور لنا','الدور للخصم','الدور للخصم (مهلة أخيرة)','استدعاء شهود','تدقيق شهادة الشهود','انتظار ورود بيّنة خطية','تأجيل للمصالحة'];
 const title=c=>[c.plaintiff,c.defendant].filter(Boolean).join(' / ')||c.name||'قضية بلا اسم';
 const parties=c=>c.plaintiff||c.defendant?SIDES.filter(([k])=>c[k]).map(([k,l])=>`<span class="party${c.clientSide===k?' mine':''}"><small>${l}</small> <bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</span>`).join(''):esc(title(c));
@@ -253,7 +255,7 @@ function sesRow(s={}){const d=document.createElement('div');d.className='ses';
 function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim();
   o.sessions=[...$('f-ses').children].map(r=>Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.value.trim()])));return o}
 function fillLists(){const used=k=>cases.map(x=>x[k]);
-  for(const[l,v]of[['courts',used('court')],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...used('type'),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
+  for(const[l,v]of[['courts',[...used('court'),...COURTS]],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...used('type'),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
     $(l).innerHTML=[...new Set(v.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
 function openForm(id,draft){
   editId=id||null;const c=draft||cases.find(x=>x.id===id)||{status:'جارية',sessions:[{date:sel}]};
