@@ -188,3 +188,5 @@ h1.brand{display:flex;align-items:center;gap:9px;margin:0}h1.brand img{width:44p
 h1.brand span{display:flex;flex-direction:column;line-height:1.15}h1.brand b{font-size:18px;color:var(--cal)}h1.brand small{font-size:13px;color:#b5862c;font-weight:700}
 #gate h1.brand{flex-direction:column;gap:10px;text-align:center}#gate h1.brand img{width:84px;height:84px}#gate h1.brand b{font-size:26px}#gate h1.brand small{font-size:18px}#gate h1.brand span{align-items:center}
 header{gap:10px}@media(max-width:400px){h1.brand b{font-size:16.5px}h1.brand img{width:40px;height:40px}header #top-new{padding:0 11px;font-size:13.5px}}
+/* التثبيت */
+#install h3{margin:18px 0 6px}#install ol{margin:0;padding:0 22px 0 0;list-style:decimal}#install li{padding:7px 4px}#install svg{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#install .mut{margin-top:18px;font-size:14px}#account [data-install]{margin:6px 0 0}

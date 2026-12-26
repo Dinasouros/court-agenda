@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>أجندة القضايا الشرعية</title>
@@ -12,9 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="أجندة القضايا">
 <meta name="theme-color" content="#e3eef6">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header>
@@ -34,6 +35,7 @@
 <button class="main" id="l-go">دخول</button>
 <button type="button" class="link" id="l-forgot">هل نسيت كلمة المرور؟</button>
 <button type="button" id="l-new" hidden>إنشاء حساب جديد</button>
+<button type="button" class="link" data-install>تثبيت التطبيق على الهاتف</button>
 </form>
 <form id="signup" novalidate hidden>
 <h2>إنشاء حساب جديد</h2>
@@ -135,6 +137,7 @@
 <div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
 <div class="in"><p class="mut">البريد الإلكتروني المسجَّل</p><p><bdi id="m-email"></bdi></p>
 <form id="prof" class="prof" novalidate><label>الاسم<input id="m-name" autocomplete="name"></label><label>اللقب (اختياري)<input id="m-titl" placeholder="مثال: م." autocomplete="off"></label><p class="mut w" style="font-size:14px">يظهر للمحامين الذين تشاركهم الجلسات.</p><p id="m-msg" class="w" hidden></p><button class="main w" id="m-save">حفظ الاسم</button></form>
+<button class="sec wide" data-install>تثبيت التطبيق على الهاتف</button>
 <div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div></div>
 </dialog>
 <dialog id="share" aria-labelledby="sh-title">
@@ -169,6 +172,13 @@
 <div class="top"><h2 id="pr-title">إثبات التحويل</h2><button id="pr-close">رجوع</button></div>
 <div class="in"><img id="pr-img" alt="صورة إثبات التحويل"></div>
 </dialog>
+<dialog id="install" aria-labelledby="i-title">
+<div class="top"><h2 id="i-title">تثبيت التطبيق</h2><button id="i-close">رجوع</button></div>
+<div class="in"><p>تظهر الأجندة بأيقونة مستقلة على الشاشة الرئيسية، وتُفتح كأي تطبيق.</p>
+<div id="i-ios" hidden><h3>على iPhone</h3><ol><li>يُرجى فتح الأجندة في متصفح Safari.</li><li>اختيار زر المشاركة <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li><li>اختيار "إضافة إلى الشاشة الرئيسية"، ثم "إضافة".</li></ol></div>
+<div id="i-and" hidden><h3>على Android</h3><ol><li>يُرجى فتح الأجندة في متصفح Chrome.</li><li>فتح قائمة المتصفح <b>⋮</b></li><li>اختيار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".</li></ol></div>
+<p class="mut">قد يُطلب تسجيل الدخول مرة واحدة بعد التثبيت. القضايا محفوظة في حسابك ولا تتأثر.</p></div>
+</dialog>
 <section id="sheet"></section>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
 
@@ -180,6 +190,6 @@
 </nav>
 <script src="config.js?v=4"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

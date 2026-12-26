@@ -53,6 +53,8 @@ Membership (`membership.sql`, run after `sharing-2.sql`; run on the live project
 
 Language: formal standard Arabic everywhere (owner's request, 2026-12-26). Requests start with "يُرجى", results with "تم" or "تعذّر"; no dialect, no casual phrasing. Keep the lawyer's own legal terms.
 
+Installable (PWA): `manifest.webmanifest`, `icon*.png`, install button on the login page and in حسابي. No service worker, so it needs the internet.
+
 Tests (outside the repo): PGlite RLS tests for schema.sql + sharing.sql, and a two-lawyer browser test against a fake Supabase backed by PGlite.
 
 Deleting: a colleague cannot delete shared cases. If the owner deletes a case or a hearing, it disappears for the colleague too (same row, no copies).

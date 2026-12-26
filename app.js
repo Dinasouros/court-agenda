@@ -397,6 +397,19 @@ for(const i of QS)$(i).addEventListener('input',renderSearch);
 $('q-clear').onclick=()=>{for(const i of QS)$(i).value='';renderSearch();$('q').focus()};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new]');if(!b)return;const d=b.dataset;
   if(d.day){calOpen=false;sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm()});
+/* ---------- التثبيت على الهاتف ----------
+   Android/Chrome: نافذة المتصفح نفسها. iPhone لا يتيح ذلك، فنعرض الخطوات. */
+let installer=null;
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const hideInstall=()=>document.querySelectorAll('[data-install]').forEach(b=>b.hidden=true);
+if(installed)hideInstall();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
+addEventListener('appinstalled',()=>{installer=null;hideInstall()});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-install]'))return;
+  if(installer){const p=installer;installer=null;p.prompt();return}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(navigator.userAgent);
+  $('i-ios').hidden=and;$('i-and').hidden=ios;$('install').showModal()});
+$('i-close').onclick=()=>$('install').close();
 if(online)gate('g-wait');
 render();connect();
 }
