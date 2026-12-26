@@ -9,9 +9,9 @@ const clock=t=>{if(!t)return'';const[h,m]=t.split(':');return(h%12||12)+':'+m+(h
 // توحيد الحروف: البحث عن "احمد" يجد "أحمد"
 const norm=s=>String(s??'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\s+/g,' ').trim();
 const plural=(n,one,two,few,many)=>n===1?one:n===2?two:n%100>2&&n%100<11?n+' '+few:n+' '+many;
-const FIELDS=['plaintiff','defendant','clientSide','type','court','judge','opponentLawyer','number','status','notes'];
+const FIELDS=['plaintiff','defendant','clientSide','type','court','judge','panel','opponentLawyer','number','status','notes'];
 // name/client/opponent: قضايا النسخة الأولى فقط
-const SEARCH=['plaintiff','defendant','type','court','judge','opponentLawyer','number','status','notes','name','client','opponent'];
+const SEARCH=['plaintiff','defendant','type','court','judge','panel','opponentLawyer','number','status','notes','name','client','opponent'];
 const SIDES=[['plaintiff','المدعي'],['defendant','المدعى عليه']];
 const TYPES=['نفقة زوجة','نفقة','شقاق ونزاع','مشاهدة','تعليم','حجر'];
 // أول عشر محاكم بصياغة صاحب الأجندة، والباقي من دليل المحاكم الشرعية في momanilaw.com (56 محكمة، 12/2026). الحقل يقبل أي اسم.
@@ -29,6 +29,8 @@ const ses=c=>[...(c.sessions||[])].filter(s=>s.date).sort((a,b)=>(a.date+(a.time
 const KEY='court-agenda-cases';
 const local={read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}},write(a){localStorage.setItem(KEY,JSON.stringify(a))}};
 let cases=[],ready=false,store=null;
+// shared: قضايا زملاء شاركونا يوماً (للقراءة وإضافة تأجيل فقط). shares: المشاركات من وإلى هذا الحساب
+let shared=[],shares=[],profiles={},sharing=false;
 const localStore={
   async put(c){const a=local.read().filter(x=>x.id!==c.id);a.push(c);local.write(a);cases=a;render()},
   async del(id){const a=local.read().filter(x=>x.id!==id);local.write(a);cases=a;render()}};
@@ -47,14 +49,25 @@ async function load(){
   const me=uid,turn=loading={},all=[],size=500;
   try{
     for(let from=0;;from+=size){
-      const rows=must(await sb.from('cases').select('id,data').order('id').range(from,from+size-1));
+      const rows=must(await sb.from('cases').select('user_id,id,data').order('id').range(from,from+size-1));
       if(me!==uid||turn!==loading)return;
       all.push(...rows);if(rows.length<size)break}
-    cases=all.map(r=>({...r.data,id:r.id}));store=cloudStore;ready=true;render();
+    cases=all.filter(r=>r.user_id===me).map(r=>({...r.data,id:r.id}));
+    shared=all.filter(r=>r.user_id!==me).map(r=>({...r.data,id:r.id,_owner:r.user_id,_key:'s:'+r.user_id+':'+r.id}));
+    await loadShares(me,turn);if(me!==uid||turn!==loading)return;
+    store=cloudStore;ready=true;render();
   }catch{if(me!==uid||turn!==loading)return;
     if(ready)toast('تعذّر تحديث القضايا. تأكد من الاتصال.');
     else{$('note').hidden=false;$('note').innerHTML='<span>تعذّر فتح القضايا. تأكد من الاتصال.</span><button class="link" data-retry>إعادة المحاولة</button>'}}
 }
+
+// جداول المشاركة (sharing.sql). إذا لم تُنشأ بعد، تعمل الأجندة بدونها.
+async function loadShares(me,turn){
+  try{const[s,p]=await Promise.all([sb.from('shares').select('id,owner,colleague,owner_email,colleague_email,day'),sb.from('profiles').select('user_id,name,title')]);
+    if(me!==uid||turn!==loading)return;shares=must(s);profiles=Object.fromEntries(must(p).map(x=>[x.user_id,x]));sharing=true}
+  catch{shares=[];profiles={};sharing=false}}
+const who=(id,mail)=>{const p=profiles[id];return(p&&[p.title,p.name].filter(Boolean).join(' '))||mail||'زميل'};
+const ownerName=c=>{const s=shares.find(x=>x.owner===c._owner);return who(c._owner,s?.owner_email)};
 
 /* ---------- الدخول ---------- */
 function gate(name){ // null = الأجندة مفتوحة
@@ -74,7 +87,7 @@ function onAuth(event,session){
   if(event==='PASSWORD_RECOVERY')recovering=true;
   const next=session?.user?.id||null;
   if(!next){
-    uid=null;recovering=false;cases=[];ready=false;store=null;loading=null;
+    uid=null;recovering=false;cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
     hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-email').textContent='';$('p-user').value='';
     $('note').textContent='جارٍ فتح الأجندة…';render();
@@ -104,7 +117,10 @@ $('s-back').onclick=()=>gate('login');
 $('signup').onsubmit=e=>{e.preventDefault();const email=$('s-email').value.trim(),password=$('s-pass').value;
   if(!/^\S+@\S+\.\S+$/.test(email))return say('s-msg','تأكد من كتابة البريد بشكل صحيح.');
   if(password.length<10)return say('s-msg','اختر كلمة مرور من 10 أحرف على الأقل.');
+  const name=$('s-name').value.trim(),titl=$('s-title').value.trim();
+  if(!name)return say('s-msg','اكتب اسمك.');
   busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}));
+    if(session)await sb.from('profiles').upsert({user_id:session.user.id,name:name.slice(0,80),title:titl.slice(0,20)}).then(()=>{},()=>{});
     if(!session)say('s-msg','تم استلام الطلب. افتح رسالة التفعيل في بريدك ثم سجّل الدخول.',true)}catch(x){say('s-msg',why(x))}})};
 $('l-forgot').onclick=()=>{const email=$('l-email').value.trim();
   if(!email){say('l-msg','اكتب بريدك أولاً ثم اضغط هنا.');return $('l-email').focus()}
@@ -120,7 +136,10 @@ $('passform').onsubmit=e=>{e.preventDefault();const old=$('p-old').value,passwor
     sb.auth.signOut({scope:'others'}).catch(()=>{});
   }catch(x){say('p-msg',x?.code==='invalid_credentials'?'كلمة المرور الحالية غير صحيحة.':why(x))}})};
 $('p-cancel').onclick=()=>gate(null);
-$('me').onclick=()=>$('account').showModal();$('m-close').onclick=()=>$('account').close();
+$('me').onclick=()=>{const p=profiles[uid]||{};$('m-name').value=p.name||'';$('m-titl').value=p.title||'';$('m-msg').hidden=true;$('prof').hidden=!sharing;$('account').showModal()};
+$('prof').onsubmit=e=>{e.preventDefault();const name=$('m-name').value.trim().slice(0,80),title=$('m-titl').value.trim().slice(0,20);
+  if(!name)return say('m-msg','اكتب اسمك.');
+  busy('m-save',async()=>{try{must(await sb.from('profiles').upsert({user_id:uid,name,title,updated_at:new Date().toISOString()}));profiles[uid]={user_id:uid,name,title};say('m-msg','حُفظ الاسم.',true)}catch{say('m-msg','لم يُحفظ الاسم. تأكد من الاتصال.')}})};$('m-close').onclick=()=>$('account').close();
 $('m-pass').onclick=()=>{$('account').close();openPass()};
 $('m-out').onclick=()=>busy('m-out',async()=>{try{must(await sb.auth.signOut({scope:'local'}))}catch{toast('تعذّر تسجيل الخروج. تأكد من الاتصال.')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[data-retry]');if(!b)return;
@@ -129,10 +148,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[dat
 /* ---------- العرض ---------- */
 let calOpen=false;
 let tab='day',sel=iso(new Date()),month=sel.slice(0,7),openId=null,editId=null;
-const hearings=()=>cases.flatMap(c=>ses(c).map(s=>({c,s})));
+const hearings=()=>[...cases,...shared].flatMap(c=>ses(c).map(s=>({c,s})));
+const find=id=>cases.find(x=>x.id===id)||shared.find(x=>x._key===id);
 const top=(c,s)=>`<div class="head">${s?.time?'<time>'+clock(s.time)+'</time>':''}${c.type?'<span class="kind">'+esc(c.type)+'</span>':''}${c.number?'<bdi>'+esc(c.number)+'</bdi>':''}</div>`;
 const foot=c=>{const l=[c.court,c.judge&&'القاضي '+c.judge,c.opponentLawyer&&'وكيل الخصم: '+c.opponentLawyer].filter(Boolean);return l.length?'<p class="foot">'+l.map(x=>'<span>'+esc(x)+'</span>').join('')+'</p>':''};
-const steps=c=>{const today=iso(new Date());return ses(c).map(s=>`<li class="step${s.date>=today?' next':''}"><strong>${esc(s.note)||'جلسة'}${naaba(s)}</strong>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}${s.date>=today?'<span class="tag">قادمة</span>':''}</li>`).join('')};
+const steps=c=>{const today=iso(new Date());return ses(c).map(s=>`<li class="step${s.date>=today?' next':''}"><strong>${esc(s.note)||'جلسة'}${naaba(s)}</strong>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}${s.date>=today?'<span class="tag">قادمة</span>':''}${s.by?'<br><span class="from">أضافها '+esc(s.by)+'</span>':''}</li>`).join('')};
 const timeline=c=>'<div class="hist">'+(steps(c).replaceAll('<li','<span').replaceAll('</li>','</span>')||'<p class="mut">لا توجد جلسات</p>')+'</div>';
 function render(){
   const all=hearings(),today=iso(new Date()),samples=cases.filter(c=>c.sample).length;
@@ -154,10 +174,16 @@ function render(){
   $('d-sum').textContent=fDate(sel)+' · '+(!ready?'':list.length?count(list.length):'لا توجد جلسات');
   const near=all.map(h=>h.s.date).filter(d=>d>sel).sort()[0];
   const groups=[];for(const h of list){const k=h.c.court||'';let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,l:[]});g.l.push(h)}
-  $('d-list').innerHTML=!ready?'':groups.map(g=>`<section class="court"><h3>${esc(g.k||'بدون محكمة')}<span>${count(g.l.length)}</span></h3>${g.l.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}"><span class="t">${clock(s.time)}</span><span><span class="n">${line(c)}</span>${s.note?'<span class="do">'+esc(s.note)+'</span>':''}</span></button>`).join('')}</section>`).join('')
+  $('d-list').innerHTML=!ready?'':groups.map(g=>`<section class="court"><h3>${esc(g.k||'بدون محكمة')}<span>${count(g.l.length)}</span></h3>${g.l.map(({c,s})=>`<button class="item" data-open="${esc(c._key||c.id)}"><span class="t">${clock(s.time)}</span><span><span class="n">${line(c)}</span>${s.note?'<span class="do">'+esc(s.note)+'</span>':''}${c._owner?'<span class="from">من أجندة '+esc(ownerName(c))+'</span>':''}</span></button>`).join('')}</section>`).join('')
     ||(cases.length?(near?`<div class="empty"><p>أقرب جلسة بعد هذا اليوم:</p><button data-day="${near}">${esc(fFull(near))}</button></div>`:'')
       :`<div class="empty"><h3>أهلاً بك</h3><p>ابدأ بإضافة أول قضية. تدخل معلوماتها مرة واحدة فقط.</p><button class="main" data-new>+ قضية جديدة</button></div>`);
   $('d-add').hidden=!ready||!cases.length;
+  const mine=list.filter(h=>!h.c._owner).length;$('d-share').hidden=!ready||!mine;
+  const out=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(who(s.colleague,s.colleague_email))}</b></span><button data-unshare="${esc(s.id)}">إيقاف</button></div>`);
+  const from={};for(const h of list)if(h.c._owner)(from[h.c._owner]=from[h.c._owner]||[]).push(h);
+  const inn=Object.values(from).map(l=>`<div class="shbar"><span>${count(l.length)} من <b>${esc(ownerName(l[0].c))}</b></span></div>`);
+  $('d-shares').innerHTML=ready?out.join('')+inn.join(''):'';
+  if($('share').open)renderShare();
   $('top-new').hidden=!ready||tab!=='day';
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
 }
@@ -178,9 +204,10 @@ function renderSearch(){
     ||(ready?`<div class="empty"><h3>${cases.length?'لم نجد قضية بهذا البحث':'لم تُضف أي قضية بعد'}</h3><p class="mut">${cases.length?'تأكد من الرقم، أو اكتب جزءاً من الاسم فقط.':'اضغط "قضية جديدة" في الأسفل.'}</p></div>`:'');
 }
 function renderView(){
-  const c=cases.find(x=>x.id===openId);if(!c){$('view').close();return}
+  const c=find(openId);if(!c){$('view').close();return}
   const today=iso(new Date());$('v-name').textContent=title(c);
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['القاضي','judge'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
+  $('v-edit').parentElement.hidden=!!c._owner;$('v-ro').hidden=!c._owner;if(c._owner)$('v-ro').textContent='قضية من أجندة '+ownerName(c)+'. تستطيع إضافة تأجيل فقط.';
+  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['القاضي','judge'],['الهيئة القضائية','panel'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
   $('v-ses').innerHTML=steps(c)||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;$('v-del').textContent='حذف القضية';$('v-del').dataset.sure='';fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
@@ -218,9 +245,9 @@ $('h-form').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===p
 /* ---------- النموذج ---------- */
 function sesRow(s={}){const d=document.createElement('div');d.className='ses';
   d.innerHTML='<label>التاريخ<input type="date" data-k="date"></label><label>الساعة<input type="time" data-k="time"></label><label class="w">الإجراء المطلوب<input data-k="note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input type="checkbox" data-k="naaba">فيها إنابة</label><button type="button">حذف الجلسة</button>';
-  d.querySelectorAll('[data-k]').forEach(i=>i.type==='checkbox'?i.checked=!!s[i.dataset.k]:i.value=s[i.dataset.k]||'');d.querySelector('button').onclick=()=>d.remove();$('f-ses').append(d)}
+  d.querySelectorAll('[data-k]').forEach(i=>i.type==='checkbox'?i.checked=!!s[i.dataset.k]:i.value=s[i.dataset.k]||'');d.querySelector('button').onclick=()=>d.remove();d._s=s;$('f-ses').append(d)}
 function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim();
-  o.sessions=[...$('f-ses').children].map(r=>Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.value.trim()])));return o}
+  o.sessions=[...$('f-ses').children].map(r=>({...(r._s?.by?{by:r._s.by,byId:r._s.byId}:{}),...Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.value.trim()]))}));return o}
 function fillLists(){const used=k=>cases.map(x=>x[k]);
   for(const[l,v]of[['courts',[...used('court'),...COURTS]],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...used('type'),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
     $(l).innerHTML=[...new Set(v.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
@@ -245,9 +272,11 @@ $('form').onsubmit=async e=>{e.preventDefault();
   catch{fail('لم تُحفظ القضية. تأكد من الاتصال ثم حاول مرة أخرى.')}
   $('f-save').disabled=false};
 const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-$('add-ses').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===openId);if(!c)return;
+$('add-ses').onsubmit=async e=>{e.preventDefault();const c=find(openId);if(!c)return;
   const s={date:$('a-date').value,time:$('a-time').value,note:$('a-note').value.trim(),naaba:$('a-naaba').checked};
-  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;toast('أُضيف التأجيل')}catch{toast('لم يُحفظ التأجيل. حاول مرة أخرى.')}};
+  try{if(c._owner){const d=must(await sb.rpc('add_shared_session',{p_owner:c._owner,p_case:c.id,p_date:s.date,p_time:s.time,p_note:s.note}));
+      shared=shared.map(x=>x._key===c._key?{...x,...d}:x);render()}
+    else await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;toast('أُضيف التأجيل')}catch{toast('لم يُحفظ التأجيل. حاول مرة أخرى.')}};
 let undo=null,tt;
 function toast(m,u){clearTimeout(tt);undo=u||null;$('t-msg').textContent=m;$('t-undo').hidden=!u;const t=$('toast');
   if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}else t.classList.add('on');
@@ -255,11 +284,32 @@ function toast(m,u){clearTimeout(tt);undo=u||null;$('t-msg').textContent=m;$('t-
 function hideToast(){const t=$('toast');if(t.hidePopover){if(t.matches(':popover-open'))t.hidePopover()}else t.classList.remove('on')}
 $('t-undo').onclick=async()=>{const u=undo;hideToast();try{await u?.()}catch{toast('تعذّر التراجع. حاول مرة أخرى.',u)}};
 $('v-add').onclick=()=>{$('add-ses').hidden=false;$('v-add').hidden=true;$('a-date').focus()};
-$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;
+$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;/* قضايا الزملاء لا تُحذف من هنا */
   if($('v-del').dataset.sure!==c.id){$('v-del').dataset.sure=c.id;$('v-del').textContent='هل أنت متأكد؟ اضغط مرة ثانية للحذف';return}
   try{await store.del(c.id);$('view').close();toast('حُذفت القضية',()=>store.put(c))}catch{toast('لم تُحذف القضية. حاول مرة أخرى.')}};
 
 /* ---------- بيانات تجريبية (تُضاف عند الطلب فقط) ---------- */
+/* ---------- مشاركة اليوم ---------- */
+const dayOwn=()=>hearings().filter(h=>h.s.date===sel&&!h.c._owner).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
+const byCourt=l=>{const g=[];for(const h of l){const k=h.c.court||'';let x=g.find(x=>x.k===k);if(!x)g.push(x={k,l:[]});x.l.push(h)}return g};
+function renderShare(){const l=dayOwn(),courts=byCourt(l).length;
+  $('sh-title').textContent='مشاركة جلسات '+fDay(sel);
+  $('sh-sum').textContent=count(l.length)+' في '+plural(courts,'محكمة واحدة','محكمتين','محاكم','محكمة');
+  $('sh-form').hidden=!online||!sharing;
+  $('sh-list').innerHTML=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(who(s.colleague,s.colleague_email))}</b></span><button type="button" data-unshare="${esc(s.id)}">إيقاف</button></div>`).join('')}
+$('d-share').onclick=()=>{$('sh-email').value='';$('sh-msg').hidden=true;renderShare();$('share').showModal()};
+$('sh-close').onclick=()=>$('share').close();
+$('sh-form').onsubmit=e=>{e.preventDefault();const email=$('sh-email').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email))return say('sh-msg','اكتب بريد الزميل كما سجّل به في الأجندة.');
+  busy('sh-go',async()=>{try{must(await sb.rpc('share_day',{p_email:email,p_day:sel}));await loadShares(uid,loading);$('sh-email').value='';$('sh-msg').hidden=true;render();toast('تمت المشاركة')}
+    catch(x){const m=String(x?.message||'');say('sh-msg',/no_account/.test(m)?'لا يوجد حساب بهذا البريد. اطلب من زميلك إنشاء حساب أولاً، أو استخدم الطباعة.':/self/.test(m)?'هذا بريدك أنت.':'لم تتم المشاركة. تأكد من الاتصال ثم حاول مرة أخرى.')}})};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-unshare]');if(!b)return;b.disabled=true;
+  try{must(await sb.from('shares').delete().eq('id',b.dataset.unshare));shares=shares.filter(s=>s.id!==b.dataset.unshare);render();toast('أُوقفت المشاركة')}
+  catch{b.disabled=false;toast('لم تُوقف المشاركة. حاول مرة أخرى.')}});
+$('sh-print').onclick=()=>{const l=dayOwn(),me=who(uid,'');
+  $('sheet').innerHTML=`<h1>جلسات ${esc(fFull(sel))}</h1><p class="s">${me?'من أجندة '+esc(me)+' · ':''}${count(l.length)}</p>`+byCourt(l).map(g=>`<h2>${esc(g.k||'بدون محكمة')}<span>${count(g.l.length)}</span></h2><table><tr><th>الساعة</th><th>الأطراف</th><th>رقم القضية والدعوى</th><th>القاضي / وكيل الخصم</th><th>المطلوب</th><th class="blank">الموعد القادم والمطلوب</th></tr>${g.l.map(({c,s})=>`<tr><td>${clock(s.time)}</td><td>${line(c)}</td><td>${esc([c.number,c.type].filter(Boolean).join(' · '))}</td><td>${esc(c.panel||c.judge)}${c.opponentLawyer?' / '+esc(c.opponentLawyer):''}</td><td>${esc(s.note)}</td><td class="blank">........................</td></tr>`).join('')}</table>`).join('');
+  $('share').close();setTimeout(()=>print(),50)};
+
 /* ---------- الأزرار ---------- */
 const go=t=>{tab=t;render();scrollTo(0,0)};
 const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};

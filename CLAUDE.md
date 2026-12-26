@@ -3,7 +3,7 @@
 Web app for one lawyer, used mainly on an iPhone. Arabic, right-to-left. Priorities: professional, well organized, very quick to add and find cases, never overwhelming.
 
 ## Current state
-Plain HTML, CSS and JavaScript, no build step: `index.html` (markup, styles), `app.js`, `config.js` (Supabase URL and publishable key), `schema.sql`, `vendor/supabase.js` (supabase-js, pinned copy).
+Plain HTML, CSS and JavaScript, no build step: `index.html` (markup, styles), `app.js`, `config.js` (Supabase URL and publishable key), `schema.sql`, `sharing.sql` (run after schema.sql; already run on the live project 2026-12-26), `vendor/supabase.js` (supabase-js, pinned copy).
 With `config.js` empty the app is a demo that saves on the device. Filled in, it needs an email and password.
 - Design goal from the owner: extremely tidy, not oversimplified. One card design everywhere, one main action per page, three fixed buttons at the bottom (agenda, search, new case), "رجوع" on every sheet. Styles are in `style.css`
 - Agenda: one-week strip that opens to a month when its name is tapped, with hearing counts, and the selected day's hearings grouped in one card per court (court order = first hearing time). Each hearing is two lines: time, "المدعي ضد المدعى عليه" (client in blue), then المطلوب
@@ -12,7 +12,8 @@ With `config.js` empty the app is a demo that saves on the device. Filled in, it
 - Main daily flow (asked for by the owner): case details are entered once; to postpone, open the new date, type a party name or case number, pick the case, and only the required action is typed
 - Search by case number (own box, asked for as very important) or party name; results show every matching case with all its hearings and actions. Judge, court, status and dates are under "بحث بطريقة أخرى"
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
-- Login, password reset, change password, sign out
+- Login, password reset, change password, sign out. Each account has a name and an optional اللقب (e.g. م.) in `profiles`, asked at sign-up and editable in حسابي
+- Sharing (asked for by the owner): "مشاركة اليوم" on a day shares all of that day's own hearings with another registered lawyer by email. He sees those cases with all details, marked "من أجندة …", read-only except "إضافة تأجيل" (RPC `add_shared_session`, adds `by`/`byId` to the hearing; shown as "أضافها …"). The share stays until the owner taps إيقاف. For unregistered lawyers: "طباعة أو PDF" prints a one-page sheet of the day grouped by court (print CSS, `#sheet`)
 - Sign-up screen, shown only while sign-ups are on in Supabase
 - Court suggestions: the first ten came from the owner, the rest from the 56-court guide on momanilaw.com (December 2026), not checked against the official directory
 
@@ -21,14 +22,15 @@ Tested in Chromium at 390px wide: the demo mode, the login flow against a mock o
 The public claude.ai prototype is an older single-file version kept for demos.
 
 ## Data model
-Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (اسم الدعوى), court, judge, opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
-Hearing: `date (YYYY-MM-DD), time (HH:MM, optional), note (الإجراء المطلوب), naaba (إنابة, boolean)`
+Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (اسم الدعوى), court, judge, panel (الهيئة القضائية, names of the panel's judges, optional), opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
+Hearing: `date (YYYY-MM-DD), time (HH:MM, optional), note (الإجراء المطلوب), naaba (إنابة, boolean), by/byId (only when a colleague added it)`
 Cases from the first prototype have `name, client, opponent` instead of parties; they still display and search.
-The owner is a Sharia lawyer. His paper diary line is: date, plaintiff / defendant (client underlined), judge, case name, required action, (opposing counsel); a star means إنابة.
+The owner is a Sharia lawyer. His paper diary line is: date, plaintiff / defendant (client underlined), "ق." judge, case name, required action, (opposing counsel); a star means إنابة.
 One case has many hearings. Never duplicate a case for a postponement.
 `sample: true` marks demo cases.
 
-Storage: one Supabase table, `cases (user_id, id, data jsonb)`. The whole case, hearings included, is saved in one write.
+Storage: `cases (user_id, id, data jsonb)`; the whole case, hearings included, is saved in one write. `load()` gets own rows plus rows shared with this account (kept apart in `shared`). `profiles (user_id, name, title)` and `shares (owner, colleague, day, emails)` come from `sharing.sql`; if they are missing the app works without sharing. Schema changes must only add things: real cases are stored now.
+The owner app reloads when it comes back to the foreground, so a colleague's postponement is not overwritten by a stale copy.
 
 ## Going online
 1. Create the Supabase project and run `schema.sql` once.
@@ -45,4 +47,6 @@ Storage: one Supabase table, `cases (user_id, id, data jsonb)`. The whole case, 
 - Keep the design and Arabic wording. Optional fields stay folded away.
 
 ## Later, only if asked
-More users (secretary, other lawyers), file attachments, reminders.
+Secretary accounts, file attachments, reminders.
+
+Tests (outside the repo): PGlite RLS tests for schema.sql + sharing.sql, and a two-lawyer browser test against a fake Supabase backed by PGlite.

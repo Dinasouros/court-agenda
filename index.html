@@ -36,6 +36,8 @@
 </form>
 <form id="signup" novalidate hidden>
 <h2>إنشاء حساب جديد</h2>
+<label>الاسم<input id="s-name" class="rtl" autocomplete="name"></label>
+<label>اللقب (اختياري)<input id="s-title" class="rtl" placeholder="مثال: م." autocomplete="off"></label>
 <label>البريد الإلكتروني<input id="s-email" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
 <label>كلمة المرور (10 أحرف على الأقل)<span class="pw"><input id="s-pass" type="password" name="password" autocomplete="new-password"><button type="button" data-show="s-pass">إظهار</button></span></label>
 <p id="s-msg" role="alert" hidden></p>
@@ -58,7 +60,7 @@
 <div class="bar"><button id="month" aria-expanded="false" aria-controls="grid"></button><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ar" id="next" aria-label="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
 <div class="grid" id="grid"></div>
 </div>
-<div class="page"><div class="leaf"><div><h2 id="d-name"></h2><p id="d-sum"></p></div><button class="main" id="d-add" hidden>+ إضافة جلسة</button></div><div id="d-list"></div></div>
+<div class="page"><div class="leaf"><div><h2 id="d-name"></h2><p id="d-sum"></p></div><div class="dbtns"><button class="main" id="d-add" hidden>+ إضافة جلسة</button><button class="sec" id="d-share" hidden>مشاركة اليوم</button></div></div><div id="d-shares"></div><div id="d-list"></div></div>
 </main>
 
 <main id="all-view" class="page" hidden>
@@ -66,7 +68,7 @@
 <div class="find"><label>رقم القضية<input id="q-num" type="search" placeholder="55/2026" autocomplete="off"></label>
 <label>أو اسم أحد الأطراف<input id="q" type="search" placeholder="الاسم أو جزء منه" autocomplete="off"></label></div>
 <details id="q-more"><summary>بحث بطريقة أخرى</summary><div class="filters">
-<label>البحث في<select id="q-in"><option value="">كل الحقول</option><option value="name">أسماء الأطراف</option><option value="type">اسم الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">القاضي</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
+<label>البحث في<select id="q-in"><option value="">كل الحقول</option><option value="name">أسماء الأطراف</option><option value="type">اسم الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">القاضي</option><option value="panel">الهيئة القضائية</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
 <label>الحالة<select id="q-st"><option value="">الكل</option><option>جارية</option><option>منتهية</option></select></label>
 <label>جلسة من تاريخ<input id="q-from" type="date"></label>
 <label>إلى تاريخ<input id="q-to" type="date"></label>
@@ -95,7 +97,7 @@
 <h3>كل الجلسات والإجراءات</h3><ol id="v-ses"></ol>
 <button class="main wide" id="v-add">+ إضافة تأجيل</button>
 <form id="add-ses" class="ses" hidden><label>التاريخ<input id="a-date" type="date" required></label><label>الساعة<input id="a-time" type="time"></label><label class="w">الإجراء المطلوب<input id="a-note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input id="a-naaba" type="checkbox">فيها إنابة</label><button class="main">إضافة التأجيل</button></form>
-<div class="acts"><button id="v-edit">تعديل القضية</button><button id="v-del" class="link" style="color:var(--bad)">حذف القضية</button></div></div>
+<p id="v-ro" class="ro" hidden></p><div class="acts"><button id="v-edit">تعديل القضية</button><button id="v-del" class="link" style="color:var(--bad)">حذف القضية</button></div></div>
 </dialog>
 
 <dialog id="edit" aria-labelledby="e-title">
@@ -110,6 +112,7 @@
 <label class="w">اسم الدعوى<input id="f-type" list="types" autocomplete="off"></label>
 <label>المحكمة<input id="f-court" list="courts" autocomplete="off"></label>
 <label>القاضي<input id="f-judge" list="judges" autocomplete="off"></label>
+<label class="w">الهيئة القضائية (اختياري)<input id="f-panel" placeholder="أسماء القضاة" autocomplete="off"></label>
 <label class="w">وكيل الخصم<input id="f-opponentLawyer" list="lawyers" autocomplete="off"></label>
 </div>
 <h3>الجلسات</h3><div id="f-ses"></div><button type="button" id="f-add">+ جلسة أخرى</button>
@@ -124,8 +127,17 @@
 <dialog id="account" aria-labelledby="m-title">
 <div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
 <div class="in"><p class="mut">تم الدخول بالبريد</p><p><bdi id="m-email"></bdi></p>
+<form id="prof" class="prof" novalidate><label>الاسم<input id="m-name" autocomplete="name"></label><label>اللقب (اختياري)<input id="m-titl" placeholder="مثال: م." autocomplete="off"></label><p class="mut w" style="font-size:14px">يظهر للمحامين الذين تشاركهم الجلسات.</p><p id="m-msg" class="w" hidden></p><button class="main w" id="m-save">حفظ الاسم</button></form>
 <div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div></div>
 </dialog>
+<dialog id="share" aria-labelledby="sh-title">
+<div class="top"><h2 id="sh-title"></h2><button id="sh-close">رجوع</button></div>
+<div class="in"><p class="mut" id="sh-sum"></p>
+<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تنزل جلسات هذا اليوم عنده بتفاصيلها، وأي تأجيل يكتبه يظهر عندك مباشرة. تبقى المشاركة حتى توقفها.</p><label>بريده الإلكتروني<input id="sh-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
+<div class="box"><h3>لمحامٍ غير مسجّل</h3><p>ورقة فيها جلسات اليوم مرتبة حسب المحكمة، للطباعة أو للإرسال كملف PDF.</p><button class="sec wide" id="sh-print">طباعة أو PDF</button></div>
+</div>
+</dialog>
+<section id="sheet"></section>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
 
 <nav class="tabs" aria-label="القائمة">
