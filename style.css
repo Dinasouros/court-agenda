@@ -142,3 +142,6 @@ body,button,input,select,textarea,h1,h2,h3,.party small,.tag{font-family:"Noto K
 .court .t{font-weight:700;white-space:nowrap;padding-top:3px}
 .court .n{font-size:17px;font-weight:700;line-height:1.75}.court .n i{font-style:normal;font-weight:400;font-size:14.5px;color:var(--mut)}.court .n b{color:var(--gold);font-weight:700}
 .court .do{display:block;font-size:15.5px;font-weight:600;margin-top:2px}
+#gate h1{color:var(--cal)}
+#h-list .hint{padding:6px 2px;font-size:14.5px}
+.sug{display:block;padding:12px 4px!important}.sug .n{display:block;font-size:16.5px;font-weight:700}.sug .n i{font-style:normal;font-weight:400;font-size:14px;color:var(--mut)}.sug .n b{color:var(--gold)}.sug .m{display:block;font-size:14px;color:var(--mut)}

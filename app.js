@@ -191,11 +191,12 @@ function renderPick(){
   const words=norm($('h-q').value).split(' ').filter(Boolean),done=c=>c.status==='منتهية';
   const hits=cases.filter(c=>{const t=norm([c.plaintiff,c.defendant,c.name,c.client,c.opponent,c.number].join(' '));return words.every(x=>t.includes(x))})
     .sort((a,b)=>done(a)-done(b)||title(a).localeCompare(title(b),'ar'));
-  $('h-list').innerHTML=hits.slice(0,30).map(c=>`<button class="item" data-pick="${esc(c.id)}">${top(c)}<h3>${parties(c)}</h3>${foot(c)}${done(c)?'<p class="foot">القضية منتهية</p>':''}</button>`).join('')
+  if(!words.length){$('h-list').innerHTML='<p class="mut hint">اكتب اسم المدعي أو المدعى عليه أو رقم القضية، ثم اختر القضية من الاقتراحات.</p>';return}
+  $('h-list').innerHTML=hits.slice(0,30).map(c=>`<button class="item sug" data-pick="${esc(c.id)}"><span class="n">${line(c)}</span><span class="m">${[c.number,c.court,done(c)&&'القضية منتهية'].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')
     ||'<div class="empty"><h3>لا توجد قضية بهذا الاسم</h3><p class="mut">أضفها كقضية جديدة، ومعلوماتها تُدخل مرة واحدة فقط.</p></div>';
 }
 function openHearing(){pickId=null;$('h-form').reset();$('h-q').value='';$('h-pick').hidden=false;$('h-form').hidden=true;
-  $('h-title').textContent='تأجيل إلى '+fDay(sel);renderPick();$('hearing').showModal();$('h-q').focus()}
+  $('h-title').textContent='جلسة '+fDay(sel);renderPick();$('hearing').showModal();$('h-q').focus()}
 function pick(id){const c=cases.find(x=>x.id===id);if(!c)return;pickId=id;fillLists();
   const last=ses(c).at(-1);
   $('h-case').innerHTML=`${top(c)}<h3>${parties(c)}</h3>${foot(c)}${last?'<p class="todo"><small>آخر جلسة</small><span>'+(esc(last.note)||'بدون إجراء')+'<br><small style="width:auto">'+esc(fFull(last.date))+'</small></span></p>':''}`;
@@ -210,7 +211,7 @@ $('h-form').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===p
   if(!s.date)return bad('حدّد تاريخ الجلسة.');
   if(ses(c).some(x=>x.date===s.date&&(x.time||'')===s.time))return bad('هذه القضية مسجّلة في هذا اليوم. افتحها من الأجندة لتعديلها.');
   $('h-save').disabled=true;
-  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('hearing').close();sel=s.date;month=sel.slice(0,7);render();toast('أُضيف التأجيل')}
+  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('hearing').close();sel=s.date;month=sel.slice(0,7);render();toast('أُضيفت الجلسة')}
   catch{bad('لم تُحفظ الجلسة. تأكد من الاتصال ثم حاول مرة أخرى.')}
   $('h-save').disabled=false};
 
@@ -246,7 +247,7 @@ $('form').onsubmit=async e=>{e.preventDefault();
 const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 $('add-ses').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===openId);if(!c)return;
   const s={date:$('a-date').value,time:$('a-time').value,note:$('a-note').value.trim(),naaba:$('a-naaba').checked};
-  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;toast('أُضيف التأجيل')}catch{toast('لم تُحفظ الجلسة. حاول مرة أخرى.')}};
+  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;toast('أُضيف التأجيل')}catch{toast('لم يُحفظ التأجيل. حاول مرة أخرى.')}};
 let undo=null,tt;
 function toast(m,u){clearTimeout(tt);undo=u||null;$('t-msg').textContent=m;$('t-undo').hidden=!u;const t=$('toast');
   if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}else t.classList.add('on');
