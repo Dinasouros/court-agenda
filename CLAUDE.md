@@ -10,7 +10,7 @@ With `config.js` empty the app is a demo that saves on the device. Filled in, it
 - Look (owner's choice, 2026-12-26): pale blue, Noto Kufi Arabic. The word إنابة is hidden everywhere at the owner's request; the naaba field is still saved. Wording: on the agenda day the button is "إضافة جلسة" (pick a case by typing a party name); inside a case it is "إضافة تأجيل" (next date of that case). Never mix them
 - Add, edit and delete cases (with undo); add a hearing or postponement
 - Main daily flow (asked for by the owner): case details are entered once; to postpone, open the new date, type a party name or case number, pick the case, and only the required action is typed
-- Search by case number (own box, asked for as very important) or party name; results show every matching case with all its hearings and actions. الهيئة القضائية, court, status and dates are under "بحث بطريقة أخرى"
+- Search by case number (own box, asked for as very important) or party name; results show every matching case with all its hearings and actions. الهيئة القضائية, court, status and dates are under "بحث متقدم"
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
 - Login, password reset, change password, sign out. Each account has a name and an optional اللقب (e.g. م.) in `profiles`, asked at sign-up and editable in حسابي
 - Sharing (asked for by the owner): "مشاركة جلسات اليوم" on a day shares that day's own hearings, for all courts or one chosen court (`sharing-2.sql`, run on live 2026-12-26), with another registered lawyer by email. The colleague gets a line at the top of his agenda ("شاركك … جلسات <day>", tap to open that day). He sees those cases with all details, marked "من أجندة …", read-only except "إضافة تأجيل" (RPC `add_shared_session`, adds `by`/`byId` to the hearing; shown as "أضافها …"). The share stays until the owner taps إيقاف. For unregistered lawyers: "طباعة أو PDF" prints a one-page sheet of the day grouped by court (print CSS, `#sheet`)
@@ -50,6 +50,8 @@ The owner app reloads when it comes back to the foreground, so a colleague's pos
 Secretary accounts, file attachments, reminders.
 
 Membership (`membership.sql`, run after `sharing-2.sql`; run on the live project 2026-12-26): anyone may sign up and browse (invented example cases, in memory only), only members may save cases or share days; the database enforces it. Receiving a shared day is free. The user pays by CliQ and enters the payer name, no proof needed; proof only goes to support when something went wrong. Accounts in `admins` get a "الطلبات" page to activate or decline. Price, CliQ name and support number are in `config.js` (`join`). `functions/notify-member` emails the lawyer on activation (Brevo; secrets live only in Supabase; `join.email: true` once deployed). Everyone who has an account when the SQL runs stays active for free. Never put admin emails or keys in this repo.
+
+Language: formal standard Arabic everywhere (owner's request, 2026-12-26). Requests start with "يُرجى", results with "تم" or "تعذّر"; no dialect, no casual phrasing. Keep the lawyer's own legal terms.
 
 Tests (outside the repo): PGlite RLS tests for schema.sql + sharing.sql, and a two-lawyer browser test against a fake Supabase backed by PGlite.
 

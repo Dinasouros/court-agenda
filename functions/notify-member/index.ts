@@ -25,8 +25,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         sender: { name: 'أجندة القضايا', email: Deno.env.get('MAIL_FROM')! },
         to: [{ email: u.user.email }],
-        subject: 'تفعّل حسابك في أجندة القضايا',
-        htmlContent: `<div dir="rtl" style="font:16px/1.8 Tahoma,Arial,sans-serif;color:#12304a"><p>مرحباً،</p><p>وصل المبلغ وتفعّل حسابك. تستطيع الآن إضافة قضاياك وجلساتك ومشاركتها مع زملائك.</p><p><a href="${APP}" style="color:#0b629c;font-weight:bold">افتح الأجندة</a></p></div>`,
+        subject: 'تم تفعيل حسابك في أجندة القضايا',
+        htmlContent: `<div dir="rtl" style="font:16px/1.8 Tahoma,Arial,sans-serif;color:#12304a"><p>تحية طيبة،</p><p>تم استلام المبلغ وتفعيل حسابك. يمكنك الآن إضافة القضايا والجلسات ومشاركتها مع زملائك.</p><p><a href="${APP}" style="color:#0b629c;font-weight:bold">الانتقال إلى الأجندة</a></p></div>`,
       }),
     });
     return sent.ok ? reply(200, { sent: true }) : reply(502, { error: 'mail_failed' });

@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#651327">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23651327'/%3E%3Cpath d='M8 10h16v14H8zM8 14h16M12 7v5M20 7v5' fill='none' stroke='%23ffc65c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header>
@@ -24,14 +24,14 @@
 
 <main id="gate" hidden><div>
 <h1>أجندة القضايا</h1>
-<p id="g-wait" role="status">جارٍ الفتح…</p>
+<p id="g-wait" role="status">جارٍ التحميل…</p>
 <form id="login" novalidate hidden>
 <h2>تسجيل الدخول</h2>
 <label>البريد الإلكتروني<input id="l-email" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
 <label>كلمة المرور<span class="pw"><input id="l-pass" type="password" name="password" autocomplete="current-password"><button type="button" data-show="l-pass">إظهار</button></span></label>
 <p id="l-msg" role="alert" hidden></p>
 <button class="main" id="l-go">دخول</button>
-<button type="button" class="link" id="l-forgot">نسيت كلمة المرور؟</button>
+<button type="button" class="link" id="l-forgot">هل نسيت كلمة المرور؟</button>
 <button type="button" id="l-new" hidden>إنشاء حساب جديد</button>
 </form>
 <form id="signup" novalidate hidden>
@@ -42,7 +42,7 @@
 <label>كلمة المرور (10 أحرف على الأقل)<span class="pw"><input id="s-pass" type="password" name="password" autocomplete="new-password"><button type="button" data-show="s-pass">إظهار</button></span></label>
 <p id="s-msg" role="alert" hidden></p>
 <button class="main" id="s-go">إنشاء الحساب</button>
-<button type="button" class="link" id="s-back">لدي حساب، تسجيل الدخول</button>
+<button type="button" class="link" id="s-back">لديّ حساب، تسجيل الدخول</button>
 </form>
 <form id="passform" novalidate hidden>
 <h2>كلمة مرور جديدة</h2>
@@ -54,7 +54,7 @@
 <button type="button" class="link" id="p-cancel">إلغاء</button>
 </form>
 </div></main>
-<div id="note" role="status">جارٍ فتح الأجندة…</div>
+<div id="note" role="status">جارٍ تحميل الأجندة…</div>
 <div id="joinbar" hidden></div>
 <main id="day-view"><div id="inbox"></div>
 <div class="day">
@@ -68,8 +68,8 @@
 <h2 class="ttl">البحث عن قضية</h2>
 <div class="find"><label>رقم القضية<input id="q-num" type="search" placeholder="55/2026" autocomplete="off"></label>
 <label>أو اسم أحد الأطراف<input id="q" type="search" placeholder="الاسم أو جزء منه" autocomplete="off"></label></div>
-<details id="q-more"><summary>بحث بطريقة أخرى</summary><div class="filters">
-<label>البحث في<select id="q-in"><option value="">كل الحقول</option><option value="name">أسماء الأطراف</option><option value="type">اسم الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">الهيئة القضائية</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
+<details id="q-more"><summary>بحث متقدم</summary><div class="filters">
+<label>البحث في<select id="q-in"><option value="">جميع الحقول</option><option value="name">أسماء الأطراف</option><option value="type">اسم الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">الهيئة القضائية</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
 <label>الحالة<select id="q-st"><option value="">الكل</option><option>جارية</option><option>منتهية</option></select></label>
 <label>جلسة من تاريخ<input id="q-from" type="date"></label>
 <label>إلى تاريخ<input id="q-to" type="date"></label>
@@ -80,7 +80,7 @@
 
 <main id="admin-view" class="page" hidden>
 <h2 class="ttl">طلبات العضوية</h2>
-<p class="mut">تأكد من وصول الحوالة باسم المحوِّل قبل التفعيل.</p>
+<p class="mut">يُرجى التحقق من وصول الحوالة باسم المحوِّل قبل التفعيل.</p>
 <div id="m-list"></div>
 </main>
 
@@ -101,7 +101,7 @@
 <dialog id="view" aria-labelledby="v-name">
 <div class="top"><h2 id="v-name"></h2><button id="v-close">رجوع</button></div>
 <div class="in"><dl id="v-info"></dl>
-<h3>كل الجلسات والإجراءات</h3><ol id="v-ses"></ol>
+<h3>جميع الجلسات والإجراءات</h3><ol id="v-ses"></ol>
 <button class="main wide" id="v-add">+ إضافة تأجيل</button>
 <form id="add-ses" class="ses" hidden><label>التاريخ<input id="a-date" type="date" required></label><label>الساعة<input id="a-time" type="time"></label><label class="w">الإجراء المطلوب<input id="a-note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input id="a-naaba" type="checkbox">فيها إنابة</label><button class="main">إضافة التأجيل</button></form>
 <p id="v-ro" class="ro" hidden></p><div class="acts"><button id="v-edit">تعديل القضية</button><button id="v-del" class="link" style="color:var(--bad)">حذف القضية</button></div></div>
@@ -132,32 +132,32 @@
 </dialog>
 <dialog id="account" aria-labelledby="m-title">
 <div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
-<div class="in"><p class="mut">تم الدخول بالبريد</p><p><bdi id="m-email"></bdi></p>
+<div class="in"><p class="mut">البريد الإلكتروني المسجَّل</p><p><bdi id="m-email"></bdi></p>
 <form id="prof" class="prof" novalidate><label>الاسم<input id="m-name" autocomplete="name"></label><label>اللقب (اختياري)<input id="m-titl" placeholder="مثال: م." autocomplete="off"></label><p class="mut w" style="font-size:14px">يظهر للمحامين الذين تشاركهم الجلسات.</p><p id="m-msg" class="w" hidden></p><button class="main w" id="m-save">حفظ الاسم</button></form>
 <div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div></div>
 </dialog>
 <dialog id="share" aria-labelledby="sh-title">
 <div class="top"><h2 id="sh-title"></h2><button id="sh-close">رجوع</button></div>
-<div class="in"><p class="shq">أي جلسات تريد مشاركتها؟</p><div id="sh-court" class="chips" role="radiogroup" aria-label="المحكمة"></div><p class="mut" id="sh-sum"></p>
-<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تنزل الجلسات عنده بتفاصيلها، وأي تأجيل يكتبه يظهر عندك مباشرة. تبقى المشاركة حتى توقفها.</p><label>بريده الإلكتروني<input id="sh-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
-<div class="box"><h3>لمحامٍ غير مسجّل</h3><p>ورقة فيها جلسات اليوم مرتبة حسب المحكمة، للطباعة أو للإرسال كملف PDF.</p><button class="sec wide" id="sh-print">طباعة أو PDF</button></div>
+<div class="in"><p class="shq">الجلسات المراد مشاركتها</p><div id="sh-court" class="chips" role="radiogroup" aria-label="المحكمة"></div><p class="mut" id="sh-sum"></p>
+<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تظهر الجلسات لديه بكامل تفاصيلها، ويظهر لديك مباشرةً أي تأجيل يضيفه. تستمر المشاركة إلى أن يتم إيقافها.</p><label>البريد الإلكتروني للمحامي<input id="sh-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
+<div class="box"><h3>لمحامٍ غير مسجّل</h3><p>كشف بجلسات اليوم مرتّبة حسب المحكمة، للطباعة أو الإرسال بصيغة PDF.</p><button class="sec wide" id="sh-print">طباعة أو حفظ بصيغة PDF</button></div>
 </div>
 </dialog>
 <dialog id="join" aria-labelledby="j-title">
 <div class="top"><h2 id="j-title">انضم لتصبح عضواً</h2><button id="j-close">رجوع</button></div>
 <div class="in">
-<p id="j-soon" hidden>الانضمام يُفتح قريباً. تستطيع تصفح الأجندة حتى ذلك الوقت.</p>
-<p id="j-no" class="err" hidden>لم نجد حوالة بهذا الاسم. تأكد من الاسم وأرسل الطلب مرة أخرى.</p>
+<p id="j-soon" hidden>سيُتاح الانضمام قريباً. يمكنك تصفّح الأجندة إلى ذلك الحين.</p>
+<p id="j-no" class="err" hidden>تعذّر العثور على حوالة بهذا الاسم. يُرجى التحقق من الاسم وإعادة إرسال الطلب.</p>
 <form id="j-form" novalidate>
-<p>العضوية تفتح لك إضافة القضايا والجلسات والتأجيلات، ومشاركة جلسات اليوم مع زملائك.</p>
+<p>تتيح لك العضوية إضافة القضايا والجلسات والتأجيلات، ومشاركة جلسات اليوم مع زملائك.</p>
 <dl><dt>الاشتراك</dt><dd id="j-price"></dd><dt>اسم CliQ</dt><dd class="cq"><bdi id="j-cliq"></bdi><button type="button" id="j-copy">نسخ</button></dd></dl>
-<p>حوّل المبلغ، ثم اكتب اسم صاحب الحساب الذي حوّلت منه حتى نعرف حوالتك. لا حاجة لإرسال إثبات.</p>
+<p>يُرجى تحويل المبلغ، ثم إدخال اسم صاحب الحساب المحوَّل منه للتحقق من الحوالة. لا يلزم إرسال إثبات الدفع.</p>
 <label>اسم صاحب الحساب المحوِّل<input id="j-payer" autocomplete="name" maxlength="80"></label>
 <p id="j-msg" role="alert" hidden></p>
-<button class="main wide" id="j-go">حوّلت المبلغ</button>
+<button class="main wide" id="j-go">تم تحويل المبلغ</button>
 </form>
-<div id="j-done" hidden><h3>وصلنا طلبك</h3><p>نفعّل حسابك بعد التأكد من وصول المبلغ. لا تحتاج لعمل شيء آخر.</p></div>
-<p id="j-help" class="mut">حوّلت ولم يتفعّل حسابك؟ <a id="j-sup" target="_blank" rel="noopener noreferrer">تواصل مع الدعم</a> وأرسل إثبات الحوالة لنراجع طلبك.</p>
+<div id="j-done" hidden><h3>تم استلام طلبك</h3><p>سيُفعَّل حسابك بعد التحقق من وصول المبلغ، ولا يلزمك أي إجراء آخر.</p></div>
+<p id="j-help" class="mut">إذا حوّلت المبلغ ولم يُفعَّل حسابك، يُرجى <a id="j-sup" target="_blank" rel="noopener noreferrer">التواصل مع الدعم</a> وإرفاق إثبات الحوالة لمراجعة طلبك.</p>
 </div>
 </dialog>
 <section id="sheet"></section>
@@ -171,6 +171,6 @@
 </nav>
 <script src="config.js?v=3"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
