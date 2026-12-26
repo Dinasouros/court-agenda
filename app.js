@@ -19,7 +19,8 @@ const COURTS='عمان الشرعية / القضايا|عمان الجنوبية
 const ACTIONS=['للتدقيق','الدور لنا','الدور للخصم','الدور للخصم (مهلة أخيرة)','استدعاء شهود','تدقيق شهادة الشهود','انتظار ورود بيّنة خطية','تأجيل للمصالحة'];
 const title=c=>[c.plaintiff,c.defendant].filter(Boolean).join(' / ')||c.name||'قضية بلا اسم';
 const parties=c=>c.plaintiff||c.defendant?SIDES.filter(([k])=>c[k]).map(([k,l])=>`<span class="party${c.clientSide===k?' mine':''}"><small>${l}</small> <span><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</span></span>`).join(''):esc(title(c));
-const naaba=s=>s.naaba?'<span class="tag">إنابة</span>':'';
+// الإنابة محفوظة في البيانات لكنها لا تظهر (طلب صاحب الأجندة)
+const naaba=()=>'';
 const ses=c=>[...(c.sessions||[])].filter(s=>s.date).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
 
 /* ---------- التخزين ----------
@@ -153,18 +154,20 @@ function render(){
   const list=all.filter(h=>h.s.date===sel).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
   $('d-sum').textContent=fDate(sel)+' · '+(!ready?'':list.length?count(list.length):'لا توجد جلسات');
   const near=all.map(h=>h.s.date).filter(d=>d>sel).sort()[0];
-  $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}">${top(c,s)}<h3>${parties(c)}</h3>${s.note||s.naaba?'<p class="todo"><small>المطلوب</small><span>'+esc(s.note)+naaba(s)+'</span></p>':''}${foot(c)}</button>`).join('')
+  const groups=[];for(const h of list){const k=h.c.court||'';let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,l:[]});g.l.push(h)}
+  $('d-list').innerHTML=!ready?'':groups.map(g=>`<section class="court"><h3>${esc(g.k||'بدون محكمة')}<span>${count(g.l.length)}</span></h3>${g.l.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}"><span class="t">${clock(s.time)}</span><span><span class="n">${line(c)}</span>${s.note?'<span class="do">'+esc(s.note)+'</span>':''}</span></button>`).join('')}</section>`).join('')
     ||(cases.length?(near?`<div class="empty"><p>أقرب جلسة بعد هذا اليوم:</p><button data-day="${near}">${esc(fFull(near))}</button></div>`:'')
       :`<div class="empty"><h3>أهلاً بك</h3><p>ابدأ بإضافة أول قضية. تدخل معلوماتها مرة واحدة فقط.</p><button class="main" data-new>+ قضية جديدة</button> ${sampleBtn()}</div>`);
   $('d-add').hidden=!ready||!cases.length;
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
 }
+const line=c=>{const nm=q=>c[q]?(c.clientSide===q?'<b>'+esc(c[q])+'</b>':esc(c[q])):'';if(!c.plaintiff&&!c.defendant)return title(c)?esc(title(c)):'';return [nm('plaintiff'),nm('defendant')].filter(Boolean).join(' <i>ضد</i> ')};
 const count=n=>plural(n,'جلسة واحدة','جلستان','جلسات','جلسة');
 const QS=['q','q-num','q-in','q-st','q-from','q-to'];
 function renderSearch(){
   const words=norm($('q').value).split(' ').filter(Boolean),num=norm($('q-num').value).replace(/\s/g,''),w=$('q-in').value,st=$('q-st').value,from=$('q-from').value,to=$('q-to').value,today=iso(new Date());
   const no=c=>norm(c.number).replace(/\s/g,''),rank=c=>!num?0:no(c)===num?0:no(c).startsWith(num)?1:2;
-  const inside=c=>norm((w==='name'?[c.plaintiff,c.defendant,c.name,c.client,c.opponent]:w?[c[w]]:[...SEARCH.map(k=>c[k]),...ses(c).flatMap(s=>[s.note,s.naaba&&'إنابة'])]).join(' '));
+  const inside=c=>norm((w==='name'?[c.plaintiff,c.defendant,c.name,c.client,c.opponent]:w?[c[w]]:[...SEARCH.map(k=>c[k]),...ses(c).flatMap(s=>[s.note])]).join(' '));
   const res=cases.filter(c=>{const t=inside(c);return words.every(x=>t.includes(x))&&(!num||no(c).includes(num))&&(!st||c.status===st)&&(!(from||to)||ses(c).some(s=>(!from||s.date>=from)&&(!to||s.date<=to)))})
     .map(c=>({c,next:ses(c).find(s=>s.date>=today)}))
     .sort((a,b)=>rank(a.c)-rank(b.c)||(a.next?.date||'9999').localeCompare(b.next?.date||'9999')||title(a.c).localeCompare(title(b.c),'ar'));
@@ -192,7 +195,7 @@ function renderPick(){
     ||'<div class="empty"><h3>لا توجد قضية بهذا الاسم</h3><p class="mut">أضفها كقضية جديدة، ومعلوماتها تُدخل مرة واحدة فقط.</p></div>';
 }
 function openHearing(){pickId=null;$('h-form').reset();$('h-q').value='';$('h-pick').hidden=false;$('h-form').hidden=true;
-  $('h-title').textContent='جلسة '+fDay(sel);renderPick();$('hearing').showModal();$('h-q').focus()}
+  $('h-title').textContent='تأجيل إلى '+fDay(sel);renderPick();$('hearing').showModal();$('h-q').focus()}
 function pick(id){const c=cases.find(x=>x.id===id);if(!c)return;pickId=id;fillLists();
   const last=ses(c).at(-1);
   $('h-case').innerHTML=`${top(c)}<h3>${parties(c)}</h3>${foot(c)}${last?'<p class="todo"><small>آخر جلسة</small><span>'+(esc(last.note)||'بدون إجراء')+'<br><small style="width:auto">'+esc(fFull(last.date))+'</small></span></p>':''}`;
@@ -207,13 +210,13 @@ $('h-form').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===p
   if(!s.date)return bad('حدّد تاريخ الجلسة.');
   if(ses(c).some(x=>x.date===s.date&&(x.time||'')===s.time))return bad('هذه القضية مسجّلة في هذا اليوم. افتحها من الأجندة لتعديلها.');
   $('h-save').disabled=true;
-  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('hearing').close();sel=s.date;month=sel.slice(0,7);render();toast('أُضيفت الجلسة')}
+  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('hearing').close();sel=s.date;month=sel.slice(0,7);render();toast('أُضيف التأجيل')}
   catch{bad('لم تُحفظ الجلسة. تأكد من الاتصال ثم حاول مرة أخرى.')}
   $('h-save').disabled=false};
 
 /* ---------- النموذج ---------- */
 function sesRow(s={}){const d=document.createElement('div');d.className='ses';
-  d.innerHTML='<label>التاريخ<input type="date" data-k="date"></label><label>الساعة<input type="time" data-k="time"></label><label class="w">الإجراء المطلوب<input data-k="note" list="actions" autocomplete="off"></label><label class="w chk"><input type="checkbox" data-k="naaba">فيها إنابة</label><button type="button">حذف الجلسة</button>';
+  d.innerHTML='<label>التاريخ<input type="date" data-k="date"></label><label>الساعة<input type="time" data-k="time"></label><label class="w">الإجراء المطلوب<input data-k="note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input type="checkbox" data-k="naaba">فيها إنابة</label><button type="button">حذف الجلسة</button>';
   d.querySelectorAll('[data-k]').forEach(i=>i.type==='checkbox'?i.checked=!!s[i.dataset.k]:i.value=s[i.dataset.k]||'');d.querySelector('button').onclick=()=>d.remove();$('f-ses').append(d)}
 function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim();
   o.sessions=[...$('f-ses').children].map(r=>Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.value.trim()])));return o}
@@ -243,7 +246,7 @@ $('form').onsubmit=async e=>{e.preventDefault();
 const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 $('add-ses').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===openId);if(!c)return;
   const s={date:$('a-date').value,time:$('a-time').value,note:$('a-note').value.trim(),naaba:$('a-naaba').checked};
-  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;toast('أُضيفت الجلسة')}catch{toast('لم تُحفظ الجلسة. حاول مرة أخرى.')}};
+  try{await store.put({...c,sessions:[...(c.sessions||[]),s]});$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;toast('أُضيف التأجيل')}catch{toast('لم تُحفظ الجلسة. حاول مرة أخرى.')}};
 let undo=null,tt;
 function toast(m,u){clearTimeout(tt);undo=u||null;$('t-msg').textContent=m;$('t-undo').hidden=!u;const t=$('toast');
   if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}else t.classList.add('on');
