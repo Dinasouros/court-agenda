@@ -4,7 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=o=>{const f=new Intl.DateTimeFormat('ar-JO-u-nu-latn-ca-gregory',o);return s=>f.format(typeof s==='string'?day(s):s)};
-const fMonth=fmt({month:'long',year:'numeric'}),fDay=fmt({weekday:'long',day:'numeric',month:'long'}),fWeek=fmt({weekday:'long'}),fDate=fmt({day:'numeric',month:'long'}),fMon=fmt({month:'long'}),fFull=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fMonth=fmt({month:'long',year:'numeric'}),fDay=fmt({weekday:'long',day:'numeric',month:'long'}),fWeek=fmt({weekday:'long'}),fDate=fmt({day:'numeric',month:'long'}),fFull=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const clock=t=>{if(!t)return'';const[h,m]=t.split(':');return(h%12||12)+':'+m+(h<12?' ص':' م')};
 // توحيد الحروف: البحث عن "احمد" يجد "أحمد"
 const norm=s=>String(s??'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\s+/g,' ').trim();
@@ -18,8 +18,8 @@ const TYPES=['نفقة زوجة','نفقة','شقاق ونزاع','مشاهدة'
 const COURTS='عمان الشرعية / القضايا|عمان الجنوبية الشرعية|صويلح الشرعية|وادي السير الشرعية|ناعور الشرعية|عين الباشا الشرعية|سحاب الشرعية|الزرقاء الشرعية|الرصيفة الشرعية|اربد الشرعية|عمان الشرعية / التوثيقات|عمان الشرقية الشرعية|وادي السير الشرعية / التوثيقات|الموقر الشرعية|الجيزة الشرعية|السلط الشرعية|دير علا الشرعية|الشونة الجنوبية الشرعية|زي الشرعية|ماحص الشرعية|العارضة الشرعية|الأزرق الشرعية|الهاشمية الشرعية|مادبا الشرعية|ذيبان الشرعية|الرمثا الشرعية|لواء الكورة الشرعية|بني كنانة الشرعية|الشونة الشمالية الشرعية|المزار الشمالي الشرعية|الطيبة الشرعية|الوسطية الشرعية|بني عبيد الشرعية|جرش الشرعية|عجلون الشرعية|كفرنجة الشرعية|المفرق الشرعية|الخالدية الشرعية|صبحا الشرعية|الرويشد الشرعية|بلعما الشرعية|الكرك الشرعية|القصر الشرعية|المزار الجنوبي الشرعية|غور الصافي الشرعية|عي الشرعية|الطفيلة الشرعية|بصيرا الشرعية|الحسا الشرعية|معان الشرعية|الشوبك الشرعية|الحسينية الشرعية|البتراء الشرعية|الجفر الشرعية|العقبة الشرعية|القويرة الشرعية'.split('|').map(x=>'محكمة '+x);
 const ACTIONS=['للتدقيق','الدور لنا','الدور للخصم','الدور للخصم (مهلة أخيرة)','استدعاء شهود','تدقيق شهادة الشهود','انتظار ورود بيّنة خطية','تأجيل للمصالحة'];
 const title=c=>[c.plaintiff,c.defendant].filter(Boolean).join(' / ')||c.name||'قضية بلا اسم';
-const parties=c=>c.plaintiff||c.defendant?SIDES.filter(([k])=>c[k]).map(([k,l])=>`<span class="party${c.clientSide===k?' mine':''}"><bdi>${esc(c[k])}</bdi> <small>${l}${c.clientSide===k?'، الموكّل':''}</small></span>`).join(''):`<span class="party">${esc(title(c))}</span>`;
-const naaba=s=>s.naaba?'<span class="star">إنابة</span>':'';
+const parties=c=>c.plaintiff||c.defendant?SIDES.filter(([k])=>c[k]).map(([k,l])=>`<span class="party${c.clientSide===k?' mine':''}"><small>${l}</small> <span><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</span></span>`).join(''):esc(title(c));
+const naaba=s=>s.naaba?'<span class="tag">إنابة</span>':'';
 const ses=c=>[...(c.sessions||[])].filter(s=>s.date).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
 
 /* ---------- التخزين ----------
@@ -129,11 +129,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[dat
 let calOpen=false;
 let tab='day',sel=iso(new Date()),month=sel.slice(0,7),openId=null,editId=null;
 const hearings=()=>cases.flatMap(c=>ses(c).map(s=>({c,s})));
-const foot=(c,no=true)=>{const l=[c.type,c.judge&&'القاضي '+c.judge,c.court,no&&c.number&&'رقم '+c.number].filter(Boolean);return(l.length?'<p class="foot">'+esc(l.join('، '))+'</p>':'')+(c.opponentLawyer?'<p class="vs">وكيل الخصم: '+esc(c.opponentLawyer)+'</p>':'')};
-const number=c=>c.number?'<bdi class="end">'+esc(c.number)+'</bdi>':'';
-const steps=c=>{const now=new Date(),today=iso(now);return ses(c).map(s=>`<li class="step${s.date>=today?' next':''}"><span class="when"><b>${+s.date.slice(8)}</b> ${esc(fMon(s.date))}${+s.date.slice(0,4)===now.getFullYear()?'':'<br>'+s.date.slice(0,4)}</span><span class="what"><strong>${esc(s.note)||'جلسة'}</strong>${naaba(s)}<small>${esc(fWeek(s.date))}${s.time?'، '+clock(s.time):''}${s.date>=today?'، قادمة':''}</small></span></li>`).join('')};
-const timeline=c=>'<span class="hist">'+(steps(c).replaceAll('<li','<span').replaceAll('</li>','</span>')||'<span class="mut">لا توجد جلسات</span>')+'</span>';
-const tally=n=>n>5?n:'<i></i>'.repeat(n);
+const top=(c,s)=>`<div class="head">${s?.time?'<time>'+clock(s.time)+'</time>':''}${c.type?'<span class="kind">'+esc(c.type)+'</span>':''}${c.number?'<bdi>'+esc(c.number)+'</bdi>':''}</div>`;
+const foot=c=>{const l=[c.court,c.judge&&'القاضي '+c.judge,c.opponentLawyer&&'وكيل الخصم: '+c.opponentLawyer].filter(Boolean);return l.length?'<p class="foot">'+l.map(x=>'<span>'+esc(x)+'</span>').join('')+'</p>':''};
+const steps=c=>{const today=iso(new Date());return ses(c).map(s=>`<li class="step${s.date>=today?' next':''}"><strong>${esc(s.note)||'جلسة'}${naaba(s)}</strong>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}${s.date>=today?'<span class="tag">قادمة</span>':''}</li>`).join('')};
+const timeline=c=>'<div class="hist">'+(steps(c).replaceAll('<li','<span').replaceAll('</li>','</span>')||'<p class="mut">لا توجد جلسات</p>')+'</div>';
 const sampleBtn=()=>cases.length?'':'<button data-sample>جرّب ببيانات تجريبية</button>';
 function render(){
   const all=hearings(),today=iso(new Date()),samples=cases.filter(c=>c.sample).length;
@@ -148,13 +147,13 @@ function render(){
   $('month').textContent=fMonth(first);$('month').setAttribute('aria-expanded',calOpen);$('go-today').hidden=sel===today&&month===today.slice(0,7);
   let g=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>'<span>'+x+'</span>').join('');
   for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);
-    g+=`<button data-day="${k}" aria-pressed="${k===sel}" class="${calOpen&&k.slice(0,7)!==month?'off ':''}${k===today?'today ':''}${n[k]?'has':''}" aria-label="${esc(fFull(d))}${n[k]?'، '+count(n[k]):''}">${d.getDate()}${n[k]?'<b>'+tally(n[k])+'</b>':''}</button>`}
+    g+=`<button data-day="${k}" aria-pressed="${k===sel}" class="${calOpen&&k.slice(0,7)!==month?'off ':''}${k===today?'today ':''}${n[k]?'has':''}" aria-label="${esc(fFull(d))}${n[k]?'، '+count(n[k]):''}">${d.getDate()}${n[k]?'<b>'+n[k]+'</b>':''}</button>`}
   const f=document.activeElement?.dataset?.day;$('grid').innerHTML=g;if(f)$('grid').querySelector(`[data-day="${f}"]`)?.focus();
-  $('d-name').textContent=(sel===today?'اليوم ':'')+fWeek(sel);
+  $('d-name').textContent=(sel===today?'اليوم، ':'')+fWeek(sel);
   const list=all.filter(h=>h.s.date===sel).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
-  $('d-sum').textContent=fDate(sel)+'، '+(!ready?'':list.length?count(list.length):'لا توجد جلسات');
+  $('d-sum').textContent=fDate(sel)+' · '+(!ready?'':list.length?count(list.length):'لا توجد جلسات');
   const near=all.map(h=>h.s.date).filter(d=>d>sel).sort()[0];
-  $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}">${s.time?'<time class="end">'+clock(s.time)+'</time>':''}<h3>${parties(c)}</h3>${s.note||s.naaba?'<p class="todo">'+esc(s.note)+naaba(s)+'</p>':''}${foot(c)}</button>`).join('')
+  $('d-list').innerHTML=!ready?'':list.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}">${top(c,s)}<h3>${parties(c)}</h3>${s.note||s.naaba?'<p class="todo"><small>المطلوب</small><span>'+esc(s.note)+naaba(s)+'</span></p>':''}${foot(c)}</button>`).join('')
     ||(cases.length?(near?`<div class="empty"><p>أقرب جلسة بعد هذا اليوم:</p><button data-day="${near}">${esc(fFull(near))}</button></div>`:'')
       :`<div class="empty"><h3>أهلاً بك</h3><p>ابدأ بإضافة أول قضية. تدخل معلوماتها مرة واحدة فقط.</p><button class="main" data-new>+ قضية جديدة</button> ${sampleBtn()}</div>`);
   $('d-add').hidden=!ready||!cases.length;
@@ -172,13 +171,13 @@ function renderSearch(){
   const searching=!!(words.length||num||st||from||to);
   $('q-sum').textContent=ready&&cases.length?(searching?'نتيجة البحث: ':'كل القضايا: ')+(res.length?plural(res.length,'قضية واحدة','قضيتان','قضايا','قضية'):'لا شيء'):'';
   $('q-clear').hidden=!(searching||w);
-  $('q-list').innerHTML=res.map(({c,next})=>`<button class="item" data-open="${esc(c.id)}">${number(c)}<h3>${parties(c)}</h3>${foot(c,false)}${searching?timeline(c):`<p class="todo">${c.status==='منتهية'?'القضية منتهية':next?'الجلسة القادمة '+esc(fDay(next.date)):'لا توجد جلسة قادمة'}</p>`}</button>`).join('')
+  $('q-list').innerHTML=res.map(({c,next})=>`<button class="item" data-open="${esc(c.id)}">${top(c)}<h3>${parties(c)}</h3>${foot(c)}${searching?timeline(c):`<p class="todo"><small>${c.status==='منتهية'?'الحالة':'القادمة'}</small><span>${c.status==='منتهية'?'منتهية':next?esc(fFull(next.date)):'لا توجد'}</span></p>`}</button>`).join('')
     ||(ready?`<div class="empty"><h3>${cases.length?'لم نجد قضية بهذا البحث':'لم تُضف أي قضية بعد'}</h3><p class="mut">${cases.length?'تأكد من الرقم، أو اكتب جزءاً من الاسم فقط.':'اضغط "قضية جديدة" في الأسفل.'}</p>${sampleBtn()}</div>`:'');
 }
 function renderView(){
   const c=cases.find(x=>x.id===openId);if(!c){$('view').close();return}
   const today=iso(new Date());$('v-name').textContent=title(c);
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['القاضي','judge'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<small>الموكّل</small>':''}</dd>`).join('');
+  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['القاضي','judge'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
   $('v-ses').innerHTML=steps(c)||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;$('v-del').textContent='حذف القضية';$('v-del').dataset.sure='';fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
@@ -189,14 +188,14 @@ function renderPick(){
   const words=norm($('h-q').value).split(' ').filter(Boolean),done=c=>c.status==='منتهية';
   const hits=cases.filter(c=>{const t=norm([c.plaintiff,c.defendant,c.name,c.client,c.opponent,c.number].join(' '));return words.every(x=>t.includes(x))})
     .sort((a,b)=>done(a)-done(b)||title(a).localeCompare(title(b),'ar'));
-  $('h-list').innerHTML=hits.slice(0,30).map(c=>`<button class="item" data-pick="${esc(c.id)}">${number(c)}<h3>${parties(c)}</h3>${foot(c,false)}${done(c)?'<p class="foot">القضية منتهية</p>':''}</button>`).join('')
+  $('h-list').innerHTML=hits.slice(0,30).map(c=>`<button class="item" data-pick="${esc(c.id)}">${top(c)}<h3>${parties(c)}</h3>${foot(c)}${done(c)?'<p class="foot">القضية منتهية</p>':''}</button>`).join('')
     ||'<div class="empty"><h3>لا توجد قضية بهذا الاسم</h3><p class="mut">أضفها كقضية جديدة، ومعلوماتها تُدخل مرة واحدة فقط.</p></div>';
 }
 function openHearing(){pickId=null;$('h-form').reset();$('h-q').value='';$('h-pick').hidden=false;$('h-form').hidden=true;
   $('h-title').textContent='جلسة '+fDay(sel);renderPick();$('hearing').showModal();$('h-q').focus()}
 function pick(id){const c=cases.find(x=>x.id===id);if(!c)return;pickId=id;fillLists();
   const last=ses(c).at(-1);
-  $('h-case').innerHTML=`${number(c)}<h3>${parties(c)}</h3>${foot(c,false)}${last?'<p class="todo">'+(esc(last.note)||'جلسة')+'</p><p class="foot">آخر جلسة، '+esc(fDay(last.date))+'</p>':''}`;
+  $('h-case').innerHTML=`${top(c)}<h3>${parties(c)}</h3>${foot(c)}${last?'<p class="todo"><small>آخر جلسة</small><span>'+(esc(last.note)||'بدون إجراء')+'<br><small style="width:auto">'+esc(fFull(last.date))+'</small></span></p>':''}`;
   $('h-date').value=sel;$('h-msg').hidden=true;$('h-pick').hidden=true;$('h-form').hidden=false;$('hearing').scrollTop=0;$('h-note').focus()}
 $('d-add').onclick=openHearing;$('h-close').onclick=()=>$('hearing').close();$('h-q').addEventListener('input',renderPick);
 $('h-back').onclick=()=>{$('h-pick').hidden=false;$('h-form').hidden=true;$('h-q').focus()};
