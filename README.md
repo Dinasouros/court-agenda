@@ -17,7 +17,7 @@ Plain HTML, CSS and JavaScript with no build step (`index.html`, `style.css`, `a
 
 With an empty `config.js` the app runs as a demo that saves to the device only.
 
-## Running your own copy
+## Setup
 
 1. Create a Supabase project.
 2. In its SQL editor run, in this order: `schema.sql`, `sharing.sql`, `sharing-2.sql`, `membership.sql`, `membership-2.sql`.
@@ -28,4 +28,4 @@ With an empty `config.js` the app runs as a demo that saves to the device only.
 
 ## License
 
-[MIT](LICENSE). supabase-js is also MIT ([notice](vendor/LICENSE-supabase-js)). Fonts (Noto Kufi Arabic) are loaded from Google Fonts under the SIL Open Font License.
+© 2027 Dinasouros. All rights reserved; see [LICENSE](LICENSE). supabase-js is MIT ([notice](vendor/LICENSE-supabase-js)). Fonts (Noto Kufi Arabic) are loaded from Google Fonts under the SIL Open Font License.
