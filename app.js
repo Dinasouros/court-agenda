@@ -295,18 +295,19 @@ $('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;/
 /* ---------- مشاركة اليوم ---------- */
 const dayOwn=()=>hearings().filter(h=>h.s.date===sel&&!h.c._owner).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
 const byCourt=l=>{const g=[];for(const h of l){const k=h.c.court||'';let x=g.find(x=>x.k===k);if(!x)g.push(x={k,l:[]});x.l.push(h)}return g};
-const shCourt=()=>$('sh-court').value;
+let shSel='';const shCourt=()=>shSel;
 const dayPick=()=>dayOwn().filter(h=>!shCourt()||(h.c.court||'')===shCourt());
 function renderShare(){const all=byCourt(dayOwn()),v=shCourt();
   $('sh-title').textContent='مشاركة جلسات '+fDay(sel);
-  $('sh-court').innerHTML='<option value="">كل المحاكم</option>'+all.filter(g=>g.k).map(g=>`<option value="${esc(g.k)}">${esc(g.k)} (${count(g.l.length)})</option>`).join('');
-  $('sh-court').value=all.some(g=>g.k&&g.k===v)?v:'';
+  if(!all.some(g=>g.k&&g.k===v))shSel='';
+  const n=all.reduce((a,g)=>a+g.l.length,0),chip=(k,l,c)=>`<button type="button" role="radio" aria-checked="${shSel===k}" data-court="${esc(k)}"><b>${esc(l)}</b><span>${count(c)}</span></button>`;
+  $('sh-court').innerHTML=chip('','كل المحاكم',n)+all.filter(g=>g.k).map(g=>chip(g.k,g.k,g.l.length)).join('');
   const l=dayPick(),courts=byCourt(l).length;
   $('sh-sum').textContent=count(l.length)+(shCourt()?'':' في '+plural(courts,'محكمة واحدة','محكمتين','محاكم','محكمة'));
   $('sh-form').hidden=!online||!sharing;
   $('sh-list').innerHTML=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(shLabel(s))}</b></span><button type="button" data-unshare="${esc(s.id)}">إيقاف</button></div>`).join('')}
-$('d-share').onclick=()=>{$('sh-email').value='';$('sh-msg').hidden=true;$('sh-court').value='';renderShare();$('share').showModal()};
-$('sh-court').onchange=renderShare;
+$('d-share').onclick=()=>{$('sh-email').value='';$('sh-msg').hidden=true;shSel='';renderShare();$('share').showModal()};
+$('sh-court').onclick=e=>{const b=e.target.closest('[data-court]');if(b){shSel=b.dataset.court;renderShare()}};
 $('sh-close').onclick=()=>$('share').close();
 $('sh-form').onsubmit=e=>{e.preventDefault();const email=$('sh-email').value.trim();
   if(!/^\S+@\S+\.\S+$/.test(email))return say('sh-msg','اكتب بريد الزميل كما سجّل به في الأجندة.');
