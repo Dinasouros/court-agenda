@@ -159,6 +159,7 @@ function render(){
     ||(cases.length?(near?`<div class="empty"><p>أقرب جلسة بعد هذا اليوم:</p><button data-day="${near}">${esc(fFull(near))}</button></div>`:'')
       :`<div class="empty"><h3>أهلاً بك</h3><p>ابدأ بإضافة أول قضية. تدخل معلوماتها مرة واحدة فقط.</p><button class="main" data-new>+ قضية جديدة</button> ${sampleBtn()}</div>`);
   $('d-add').hidden=!ready||!cases.length;
+  $('top-new').hidden=!ready||tab!=='day';
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
 }
 const line=c=>{const nm=q=>c[q]?(c.clientSide===q?'<b>'+esc(c[q])+'</b>':esc(c[q])):'';if(!c.plaintiff&&!c.defendant)return title(c)?esc(title(c)):'';return [nm('plaintiff'),nm('defendant')].filter(Boolean).join(' <i>ضد</i> ')};
@@ -276,7 +277,7 @@ async function addSamples(){const at=n=>{const d=new Date();d.setDate(d.getDate(
 /* ---------- الأزرار ---------- */
 const go=t=>{tab=t;render();scrollTo(0,0)};
 const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};
-$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('new').onclick=()=>openForm();
+$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('new').onclick=()=>openForm();$('top-new').onclick=()=>openForm();
 const step=n=>{if(calOpen)return move(n);const d=day(sel);d.setDate(d.getDate()+7*n);sel=iso(d);month=sel.slice(0,7);render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('month').onclick=()=>{calOpen=!calOpen;month=sel.slice(0,7);render()};
