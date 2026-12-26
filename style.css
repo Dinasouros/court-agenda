@@ -177,3 +177,8 @@ header h1{white-space:nowrap}@media(max-width:380px){header h1{font-size:19px}he
 .chips button[aria-checked=true] b::before{content:"✓ ";color:var(--cal)}
 #sh-sum{display:none}
 input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
+/* العضوية */
+#joinbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px max(14px,calc(50vw - 346px)) 10px;font-size:14px}#joinbar b{display:block;font-size:15.5px}#joinbar .main{flex:none;min-height:44px;padding:0 14px;font-size:14px}
+#join p{margin:0 0 14px}#join h3{margin:0 0 8px}#join dl{margin-bottom:16px}#join label{margin-bottom:14px}#j-help{font-size:14px;margin-top:18px!important}#join a{color:var(--act);font-weight:700;text-decoration:none}.tabs:has(#tab-admin:not([hidden])) button{font-size:12px;white-space:nowrap;padding-inline:2px}
+.cq{display:flex;align-items:center;justify-content:space-between;gap:10px}.cq button{min-height:36px;padding:0 12px;font-size:14px}
+.rq{padding:16px}.rq p{margin:0}.rq .n{font-size:17px;font-weight:700}.rq dl{margin:10px 0 14px}.rqb{display:grid;grid-template-columns:2fr 1fr;gap:10px}#admin-view>.mut{margin:0 0 14px}

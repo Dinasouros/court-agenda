@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#651327">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23651327'/%3E%3Cpath d='M8 10h16v14H8zM8 14h16M12 7v5M20 7v5' fill='none' stroke='%23ffc65c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header>
@@ -55,6 +55,7 @@
 </form>
 </div></main>
 <div id="note" role="status">جارٍ فتح الأجندة…</div>
+<div id="joinbar" hidden></div>
 <main id="day-view"><div id="inbox"></div>
 <div class="day">
 <div class="bar"><button id="month" aria-expanded="false" aria-controls="grid"></button><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ar" id="next" aria-label="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
@@ -75,6 +76,12 @@
 </div></details>
 <div class="row"><span id="q-sum" class="mut" role="status"></span><button class="link" id="q-clear">مسح البحث</button></div>
 <div id="q-list"></div>
+</main>
+
+<main id="admin-view" class="page" hidden>
+<h2 class="ttl">طلبات العضوية</h2>
+<p class="mut">تأكد من وصول الحوالة باسم المحوِّل قبل التفعيل.</p>
+<div id="m-list"></div>
 </main>
 
 <dialog id="hearing" aria-labelledby="h-title">
@@ -136,6 +143,23 @@
 <div class="box"><h3>لمحامٍ غير مسجّل</h3><p>ورقة فيها جلسات اليوم مرتبة حسب المحكمة، للطباعة أو للإرسال كملف PDF.</p><button class="sec wide" id="sh-print">طباعة أو PDF</button></div>
 </div>
 </dialog>
+<dialog id="join" aria-labelledby="j-title">
+<div class="top"><h2 id="j-title">انضم لتصبح عضواً</h2><button id="j-close">رجوع</button></div>
+<div class="in">
+<p id="j-soon" hidden>الانضمام يُفتح قريباً. تستطيع تصفح الأجندة حتى ذلك الوقت.</p>
+<p id="j-no" class="err" hidden>لم نجد حوالة بهذا الاسم. تأكد من الاسم وأرسل الطلب مرة أخرى، أو تواصل مع الدعم.</p>
+<form id="j-form" novalidate>
+<p>العضوية تفتح لك إضافة القضايا والجلسات والتأجيلات، ومشاركة جلسات اليوم مع زملائك.</p>
+<dl><dt>الاشتراك</dt><dd id="j-price"></dd><dt>اسم CliQ</dt><dd class="cq"><bdi id="j-cliq"></bdi><button type="button" id="j-copy">نسخ</button></dd></dl>
+<p>حوّل المبلغ، ثم اكتب اسم صاحب الحساب الذي حوّلت منه حتى نعرف حوالتك. لا حاجة لإرسال إثبات.</p>
+<label>اسم صاحب الحساب المحوِّل<input id="j-payer" autocomplete="name" maxlength="80"></label>
+<p id="j-msg" role="alert" hidden></p>
+<button class="main wide" id="j-go">حوّلت المبلغ</button>
+</form>
+<div id="j-done" hidden><h3>وصلنا طلبك</h3><p>نفعّل حسابك بعد التأكد من وصول المبلغ. لا تحتاج لعمل شيء آخر.</p></div>
+<p id="j-help" class="mut">حوّلت ولم يتفعّل حسابك؟ <a id="j-sup" target="_blank" rel="noopener noreferrer">تواصل مع الدعم</a> وأرسل إثبات الحوالة لنراجع طلبك.</p>
+</div>
+</dialog>
 <section id="sheet"></section>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
 
@@ -143,9 +167,10 @@
 <button id="tab-day" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>الأجندة</button>
 <button id="tab-all"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>البحث عن قضية</button>
 <button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>قضية جديدة</button>
+<button id="tab-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.5 .5 4.5 1.5M15 18l2.5 2.5L22 16"/></svg><span id="t-adm">الطلبات</span></button>
 </nav>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

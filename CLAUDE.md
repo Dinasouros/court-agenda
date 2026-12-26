@@ -49,6 +49,8 @@ The owner app reloads when it comes back to the foreground, so a colleague's pos
 ## Later, only if asked
 Secretary accounts, file attachments, reminders.
 
+Membership (`membership.sql`, run after `sharing-2.sql`; NOT yet run on the live project): anyone may sign up and browse (invented example cases, in memory only), only members may save cases or share days; the database enforces it. Receiving a shared day is free. The user pays by CliQ and enters the payer name, no proof needed; proof only goes to support when something went wrong. Accounts in `admins` get a "الطلبات" page to activate or decline. Price, CliQ name and support number are in `config.js` (`join`). `functions/notify-member` emails the lawyer on activation (Brevo; secrets live only in Supabase; `join.email: true` once deployed). Everyone who has an account when the SQL runs stays active for free. Never put admin emails or keys in this repo.
+
 Tests (outside the repo): PGlite RLS tests for schema.sql + sharing.sql, and a two-lawyer browser test against a fake Supabase backed by PGlite.
 
 Deleting: a colleague cannot delete shared cases. If the owner deletes a case or a hearing, it disappears for the colleague too (same row, no copies).

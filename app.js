@@ -54,7 +54,8 @@ async function load(){
       all.push(...rows);if(rows.length<size)break}
     cases=all.filter(r=>r.user_id===me).map(r=>({...r.data,id:r.id}));
     shared=all.filter(r=>r.user_id!==me).map(r=>({...r.data,id:r.id,_owner:r.user_id,_key:'s:'+r.user_id+':'+r.id}));
-    await loadShares(me,turn);if(me!==uid||turn!==loading)return;
+    const[m]=await Promise.all([loadMember(),loadShares(me,turn)]);if(me!==uid||turn!==loading)return;
+    mem=m;if(!mem.active&&!cases.length)cases=demo();if(!mem.admin&&tab==='admin')tab='day';loadRequests();
     store=cloudStore;ready=true;render();
   }catch{if(me!==uid||turn!==loading)return;
     if(ready)toast('تعذّر تحديث القضايا. تأكد من الاتصال.');
@@ -88,7 +89,7 @@ function onAuth(event,session){
   if(event==='PASSWORD_RECOVERY')recovering=true;
   const next=session?.user?.id||null;
   if(!next){
-    uid=null;recovering=false;cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
+    uid=null;recovering=false;mem={active:true};reqs=[];if(tab==='admin')tab='day';$('j-payer').value='';cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
     hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-email').textContent='';$('p-user').value='';
     $('note').textContent='جارٍ فتح الأجندة…';render();
@@ -146,6 +147,49 @@ $('m-out').onclick=()=>busy('m-out',async()=>{try{must(await sb.auth.signOut({sc
 document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[data-retry]');if(!b)return;
   if(b.dataset.show){const i=$(b.dataset.show),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'إخفاء':'إظهار'}else load()});
 
+/* ---------- العضوية (membership.sql) ----------
+   غير العضو يتصفح فقط، وقاعدة البيانات نفسها ترفض الحفظ. إذا لم يُشغَّل الملف بعد فالجميع أعضاء. */
+let mem={active:true};
+const JOIN=CFG.join||{};
+async function loadMember(){const{data,error}=await sb.rpc('membership');return error||!data?{active:true}:data}
+const demo=()=>{const at=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},c=(id,plaintiff,defendant,clientSide,type,court,judge,number,...s)=>({id:'demo'+id,demo:true,plaintiff,defendant,clientSide,type,court,judge,number,status:'جارية',sessions:s.map(([n,time,note])=>({date:at(n),time,note}))});return[
+  c(1,'هالة سالم','سامي ناصر','plaintiff','نفقة زوجة','محكمة صويلح الشرعية','سمير','55/2026',[-20,'','الدور للخصم'],[0,'09:30','للتدقيق']),
+  c(2,'دينا فارس','زيد فارس','defendant','مشاهدة','محكمة صويلح الشرعية','سمير','71/2026',[-9,'','استدعاء شهود'],[0,'10:15','الدور لنا']),
+  c(3,'ماجد يوسف','رنا خليل','plaintiff','شقاق ونزاع','محكمة عمان الشرعية','كمال','94/2026',[0,'12:00','تقديم مذكرة'],[2,'09:00','للتبليغ'])]};
+// true = الميزة للأعضاء فقط، وفُتحت نافذة الانضمام
+const blocked=()=>{if(mem.active)return false;openJoin();return true};
+function renderJoin(){
+  $('joinbar').hidden=!ready||mem.active||tab==='admin';
+  $('joinbar').innerHTML=mem.active?'':`<span>${mem.requested?'<b>طلبك قيد المراجعة</b> نفعّل حسابك بعد وصول المبلغ.':mem.declined?'<b>لم نجد حوالتك</b> راجع الاسم وأرسل الطلب مرة أخرى.':'<b>أنت تتصفح الأجندة</b> '+(cases.some(c=>c.demo)?'القضايا الظاهرة أمثلة فقط.':'الإضافة والتعديل للأعضاء.')}</span><button class="main" data-join>${mem.requested?'التفاصيل':'انضم لتصبح عضواً'}</button>`;
+  const open=!!JOIN.cliq;$('j-soon').hidden=open||mem.requested;$('j-form').hidden=!open||mem.requested;$('j-done').hidden=!mem.requested;$('j-no').hidden=!mem.declined;
+  $('j-title').textContent=mem.requested?'طلب العضوية':'انضم لتصبح عضواً';
+  $('j-price').textContent=[JOIN.price,JOIN.period].filter(Boolean).join('، ');$('j-cliq').textContent=JOIN.cliq||'';
+  $('j-help').hidden=!JOIN.support;if(JOIN.support)$('j-sup').href='https://wa.me/'+JOIN.support;
+  if(mem.active&&$('join').open){$('join').close();toast('تفعّل حسابك. أهلاً بك')}}
+function openJoin(){$('j-msg').hidden=true;if(!$('j-payer').value)$('j-payer').value=profiles[uid]?.name||'';renderJoin();if(!$('join').open)$('join').showModal()}
+$('j-close').onclick=()=>$('join').close();
+$('j-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JOIN.cliq);toast('نُسخ الاسم')}catch{toast('لم يُنسخ. انسخه يدوياً.')}};
+$('j-form').onsubmit=e=>{e.preventDefault();const p=$('j-payer').value.trim();
+  if(p.length<2)return say('j-msg','اكتب اسم صاحب الحساب المحوِّل.');
+  busy('j-go',async()=>{try{must(await sb.rpc('request_join',{p_payer:p}));mem={...mem,requested:true,declined:false};render()}catch{say('j-msg','لم يصل الطلب. تأكد من الاتصال ثم حاول مرة أخرى.')}})};
+// صفحة المشرف: تظهر لمن أُضيف في جدول admins فقط، وقاعدة البيانات تتحقق منه أيضاً
+let reqs=[];
+async function loadRequests(){if(!mem.admin){reqs=[];return}const me=uid;
+  try{const r=must(await sb.rpc('list_join_requests'));if(me!==uid)return;reqs=r}catch{if(me!==uid)return;reqs=null}renderAdmin()}
+function renderAdmin(){$('tab-admin').hidden=!ready||!mem.admin;$('t-adm').textContent='الطلبات'+(reqs?.length?' ('+reqs.length+')':'');
+  $('m-list').innerHTML=!mem.admin?'':!reqs?'<div class="empty"><p>تعذّر فتح الطلبات.</p><button data-reqs>إعادة المحاولة</button></div>'
+    :reqs.map(x=>`<section class="court rq"><p class="n">${esc(x.payer)}</p><p class="mut">اسم المحوِّل</p><dl>${x.name?`<dt>صاحب الحساب</dt><dd>${esc(x.name)}</dd>`:''}<dt>البريد</dt><dd><bdi>${esc(x.email)}</bdi></dd><dt>تاريخ الطلب</dt><dd>${esc(fFull(new Date(x.created_at)))}</dd></dl><div class="rqb"><button class="main" data-activate="${esc(x.user_id)}">تفعيل</button><button class="sec" data-decline="${esc(x.user_id)}">رفض</button></div></section>`).join('')||'<div class="empty"><p>لا توجد طلبات جديدة.</p></div>'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-join],[data-activate],[data-decline],[data-reqs]');if(!b)return;const d=b.dataset;
+  if('join'in d)return openJoin();if('reqs'in d)return loadRequests();
+  const yes=!!d.activate,user=d.activate||d.decline;
+  if(!d.sure){renderAdmin();const n=$('m-list').querySelector(`[data-${yes?'activate':'decline'}="${user}"]`);if(n){n.dataset.sure='1';n.textContent=yes?'وصل المبلغ، تأكيد التفعيل':'تأكيد الرفض'}return}
+  b.disabled=true;let until=null;if(JOIN.months){const t=new Date();t.setMonth(t.getMonth()+JOIN.months);until=iso(t)}
+  try{if(yes)must(await sb.rpc('activate_member',{p_user:user,p_until:until}));else must(await sb.rpc('decline_request',{p_user:user}));
+    let m=yes?'تفعّل الحساب':'رُفض الطلب';
+    if(yes&&JOIN.email){const{error}=await sb.functions.invoke('notify-member',{body:{user}});m=error?'تفعّل الحساب، لكن لم تُرسل رسالة البريد':'تفعّل الحساب وأُرسلت رسالة لصاحبه'}
+    toast(m)}
+  catch{toast('لم يكتمل الأمر. حدّثنا القائمة، حاول مرة أخرى.')}loadRequests()});
+
 /* ---------- العرض ---------- */
 let calOpen=false;
 let tab='day',sel=iso(new Date()),month=sel.slice(0,7),openId=null,editId=null;
@@ -159,8 +203,8 @@ function render(){
   const all=hearings(),today=iso(new Date()),samples=cases.filter(c=>c.sample).length;
   $('note').hidden=ready&&!samples&&store!==localStore;
   if(ready){$('note').innerHTML=(store===localStore?'<span>القضايا محفوظة على هذا الجهاز فقط.</span>':'')+(samples?'<span>القضايا الظاهرة تجريبية.</span><button class="link" data-clear>حذفها</button>':'')}
-  $('day-view').hidden=tab!=='day';$('all-view').hidden=tab!=='all';
-  for(const t of['day','all'])tab===t?$('tab-'+t).setAttribute('aria-current','page'):$('tab-'+t).removeAttribute('aria-current');
+  $('day-view').hidden=tab!=='day';$('all-view').hidden=tab!=='all';$('admin-view').hidden=tab!=='admin';
+  for(const t of['day','all','admin'])tab===t?$('tab-'+t).setAttribute('aria-current','page'):$('tab-'+t).removeAttribute('aria-current');
   const n={};for(const h of all)n[h.s.date]=(n[h.s.date]||0)+1;
   const first=day(month+'-01'),start=new Date(first);start.setDate(1-first.getDay());
   if(!calOpen){start.setTime(day(sel).getTime());start.setDate(start.getDate()-start.getDay())}
@@ -186,7 +230,7 @@ function render(){
   $('d-shares').innerHTML=ready?out.join('')+inn.join(''):'';
   const box={};for(const s of shares)if(s.colleague===uid&&s.day>=today){const k=s.owner+'|'+s.day;(box[k]=box[k]||{s,courts:[]}).courts.push(s.court)}
   $('inbox').innerHTML=!ready?'':Object.values(box).sort((a,b)=>a.s.day.localeCompare(b.s.day)).map(({s,courts})=>`<button class="shbar inb${s.day===sel?' on':''}" data-day="${s.day}"><span>شاركك <b>${esc(who(s.owner,s.owner_email))}</b> جلسات ${esc(fDay(s.day))}${courts.includes('')?'':' · '+esc(courts.join('، '))}</span><span class="go">عرض</span></button>`).join('');
-  if($('share').open)renderShare();
+  renderJoin();renderAdmin();if($('share').open)renderShare();
   $('top-new').hidden=!ready||tab!=='day';
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
 }
@@ -225,7 +269,7 @@ function renderPick(){
   $('h-list').innerHTML=hits.slice(0,30).map(c=>`<button class="item sug" data-pick="${esc(c.id)}"><span class="n">${line(c)}</span><span class="m">${[c.number,c.court,done(c)&&'القضية منتهية'].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')
     ||'<div class="empty"><h3>لا توجد قضية بهذا الاسم</h3><p class="mut">أضفها كقضية جديدة، ومعلوماتها تُدخل مرة واحدة فقط.</p></div>';
 }
-function openHearing(){pickId=null;$('h-form').reset();$('h-q').value='';$('h-pick').hidden=false;$('h-form').hidden=true;
+function openHearing(){if(blocked())return;pickId=null;$('h-form').reset();$('h-q').value='';$('h-pick').hidden=false;$('h-form').hidden=true;
   $('h-title').textContent='جلسة '+fDay(sel);renderPick();$('hearing').showModal();$('h-q').focus()}
 function pick(id){const c=cases.find(x=>x.id===id);if(!c)return;pickId=id;fillLists();
   const last=ses(c).at(-1);
@@ -254,7 +298,7 @@ function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim()
 function fillLists(){const used=k=>cases.map(x=>x[k]);
   for(const[l,v]of[['courts',[...used('court'),...COURTS]],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...used('type'),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
     $(l).innerHTML=[...new Set(v.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
-function openForm(id,draft){
+function openForm(id,draft){if(blocked())return;
   editId=id||null;const c=draft||cases.find(x=>x.id===id)||{status:'جارية',sessions:[{date:sel}]};
   $('e-title').textContent=id?'تعديل القضية':'قضية جديدة';$('f-err').hidden=true;
   for(const k of FIELDS)$('f-'+k).value=c[k]||(k==='status'?'جارية':'');
@@ -286,8 +330,8 @@ function toast(m,u){clearTimeout(tt);undo=u||null;$('t-msg').textContent=m;$('t-
   tt=setTimeout(hideToast,u?8000:3000)}
 function hideToast(){const t=$('toast');if(t.hidePopover){if(t.matches(':popover-open'))t.hidePopover()}else t.classList.remove('on')}
 $('t-undo').onclick=async()=>{const u=undo;hideToast();try{await u?.()}catch{toast('تعذّر التراجع. حاول مرة أخرى.',u)}};
-$('v-add').onclick=()=>{$('add-ses').hidden=false;$('v-add').hidden=true;$('a-date').focus()};
-$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;/* قضايا الزملاء لا تُحذف من هنا */
+$('v-add').onclick=()=>{if(!find(openId)?._owner&&blocked())return;$('add-ses').hidden=false;$('v-add').hidden=true;$('a-date').focus()};
+$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c||(c.demo&&blocked()))return;/* قضايا الزملاء لا تُحذف من هنا */
   if($('v-del').dataset.sure!==c.id){$('v-del').dataset.sure=c.id;$('v-del').textContent='هل أنت متأكد؟ اضغط مرة ثانية للحذف';return}
   try{await store.del(c.id);$('view').close();toast('حُذفت القضية',()=>store.put(c))}catch{toast('لم تُحذف القضية. حاول مرة أخرى.')}};
 
@@ -306,7 +350,7 @@ function renderShare(){const all=byCourt(dayOwn()),v=shCourt();
   $('sh-sum').textContent=count(l.length)+(shCourt()?'':' في '+plural(courts,'محكمة واحدة','محكمتين','محاكم','محكمة'));
   $('sh-form').hidden=!online||!sharing;
   $('sh-list').innerHTML=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(shLabel(s))}</b></span><button type="button" data-unshare="${esc(s.id)}">إيقاف</button></div>`).join('')}
-$('d-share').onclick=()=>{$('sh-email').value='';$('sh-msg').hidden=true;shSel='';renderShare();$('share').showModal()};
+$('d-share').onclick=()=>{if(blocked())return;$('sh-email').value='';$('sh-msg').hidden=true;shSel='';renderShare();$('share').showModal()};
 $('sh-court').onclick=e=>{const b=e.target.closest('[data-court]');if(b){shSel=b.dataset.court;renderShare()}};
 $('sh-close').onclick=()=>$('share').close();
 $('sh-form').onsubmit=e=>{e.preventDefault();const email=$('sh-email').value.trim();
@@ -323,13 +367,13 @@ $('sh-print').onclick=()=>{const l=dayPick(),me=who(uid,'');
 /* ---------- الأزرار ---------- */
 const go=t=>{tab=t;render();scrollTo(0,0)};
 const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};
-$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('new').onclick=()=>openForm();$('top-new').onclick=()=>openForm();
+$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('tab-admin').onclick=()=>{go('admin');loadRequests()};$('new').onclick=()=>openForm();$('top-new').onclick=()=>openForm();
 const step=n=>{if(calOpen)return move(n);const d=day(sel);d.setDate(d.getDate()+7*n);sel=iso(d);month=sel.slice(0,7);render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('month').onclick=()=>{calOpen=!calOpen;month=sel.slice(0,7);render()};
 $('go-today').onclick=()=>{calOpen=false;sel=iso(new Date());month=sel.slice(0,7);render()};
 $('v-close').onclick=()=>$('view').close();$('view').onclose=()=>{if(!$('view').open)openId=null};
-$('v-edit').onclick=()=>{const i=openId;$('view').close();openForm(i)};
+$('v-edit').onclick=()=>{if(blocked())return;const i=openId;$('view').close();openForm(i)};
 $('e-close').onclick=()=>$('edit').close();$('f-add').onclick=()=>sesRow();
 for(const i of QS)$(i).addEventListener('input',renderSearch);
 $('q-clear').onclick=()=>{for(const i of QS)$(i).value='';renderSearch();$('q').focus()};
