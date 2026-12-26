@@ -200,9 +200,9 @@ const foot=c=>{const l=[c.court,c.judge&&'الهيئة: '+c.judge,c.opponentLawy
 const steps=c=>{const today=iso(new Date());return ses(c).map(s=>`<li class="step${s.date>=today?' next':''}"><strong>${esc(s.note)||'جلسة'}${naaba(s)}</strong>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}${s.date>=today?'<span class="tag">قادمة</span>':''}${s.by?'<br><span class="from">أضافها '+esc(s.by)+'</span>':''}</li>`).join('')};
 const timeline=c=>'<div class="hist">'+(steps(c).replaceAll('<li','<span').replaceAll('</li>','</span>')||'<p class="mut">لا توجد جلسات</p>')+'</div>';
 function render(){
-  const all=hearings(),today=iso(new Date()),samples=cases.filter(c=>c.sample).length;
-  $('note').hidden=ready&&!samples&&store!==localStore;
-  if(ready){$('note').innerHTML=(store===localStore?'<span>القضايا محفوظة على هذا الجهاز فقط.</span>':'')+(samples?'<span>القضايا الظاهرة تجريبية.</span><button class="link" data-clear>حذفها</button>':'')}
+  const all=hearings(),today=iso(new Date());
+  $('note').hidden=ready&&store!==localStore;
+  if(ready&&store===localStore)$('note').innerHTML='<span>القضايا محفوظة على هذا الجهاز فقط.</span>';
   $('day-view').hidden=tab!=='day';$('all-view').hidden=tab!=='all';$('admin-view').hidden=tab!=='admin';
   for(const t of['day','all','admin'])tab===t?$('tab-'+t).setAttribute('aria-current','page'):$('tab-'+t).removeAttribute('aria-current');
   const n={};for(const h of all)n[h.s.date]=(n[h.s.date]||0)+1;
@@ -335,7 +335,6 @@ $('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c||(c.demo
   if($('v-del').dataset.sure!==c.id){$('v-del').dataset.sure=c.id;$('v-del').textContent='هل أنت متأكد؟ اضغط مرة ثانية للحذف';return}
   try{await store.del(c.id);$('view').close();toast('حُذفت القضية',()=>store.put(c))}catch{toast('لم تُحذف القضية. حاول مرة أخرى.')}};
 
-/* ---------- بيانات تجريبية (تُضاف عند الطلب فقط) ---------- */
 /* ---------- مشاركة اليوم ---------- */
 const dayOwn=()=>hearings().filter(h=>h.s.date===sel&&!h.c._owner).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
 const byCourt=l=>{const g=[];for(const h of l){const k=h.c.court||'';let x=g.find(x=>x.k===k);if(!x)g.push(x={k,l:[]});x.l.push(h)}return g};
@@ -377,9 +376,8 @@ $('v-edit').onclick=()=>{if(blocked())return;const i=openId;$('view').close();op
 $('e-close').onclick=()=>$('edit').close();$('f-add').onclick=()=>sesRow();
 for(const i of QS)$(i).addEventListener('input',renderSearch);
 $('q-clear').onclick=()=>{for(const i of QS)$(i).value='';renderSearch();$('q').focus()};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new],[data-clear]');if(!b)return;const d=b.dataset;
-  if(d.day){calOpen=false;sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm();
-  else{b.disabled=true;try{for(const c of cases.filter(c=>c.sample))await store.del(c.id)}catch{toast('لم يكتمل الحذف. حاول مرة أخرى.')}render()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new]');if(!b)return;const d=b.dataset;
+  if(d.day){calOpen=false;sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm()});
 if(online)gate('g-wait');
 render();connect();
 }
