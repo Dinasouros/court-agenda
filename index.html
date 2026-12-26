@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#651327">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23651327'/%3E%3Cpath d='M8 10h16v14H8zM8 14h16M12 7v5M20 7v5' fill='none' stroke='%23ffc65c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header>
@@ -151,14 +151,22 @@
 <form id="j-form" novalidate>
 <p>تتيح لك العضوية إضافة القضايا والجلسات والتأجيلات، ومشاركة جلسات اليوم مع زملائك.</p>
 <dl><dt>الاشتراك</dt><dd id="j-price"></dd><dt>اسم CliQ</dt><dd class="cq"><bdi id="j-cliq"></bdi><button type="button" id="j-copy">نسخ</button></dd></dl>
-<p>يُرجى تحويل المبلغ، ثم إدخال اسم صاحب الحساب المحوَّل منه للتحقق من الحوالة. لا يلزم إرسال إثبات الدفع.</p>
+<p>يُرجى تحويل المبلغ، ثم إدخال اسم صاحب الحساب المحوَّل منه للتحقق من الحوالة. إرفاق إثبات التحويل اختياري.</p>
 <label>اسم صاحب الحساب المحوِّل<input id="j-payer" autocomplete="name" maxlength="80"></label>
+<label class="up" for="j-proof"><b>صورة إثبات التحويل (اختياري)</b><span id="j-proof-n">اختيار صورة</span><input id="j-proof" type="file" accept="image/*"></label>
 <p id="j-msg" role="alert" hidden></p>
 <button class="main wide" id="j-go">تم تحويل المبلغ</button>
+<p class="mut j-time"></p>
 </form>
-<div id="j-done" hidden><h3>تم استلام طلبك</h3><p>سيُفعَّل حسابك بعد التحقق من وصول المبلغ، ولا يلزمك أي إجراء آخر.</p></div>
+<div id="j-done" hidden><h3>تم استلام طلبك</h3><p>سيُفعَّل حسابك بعد التحقق من وصول المبلغ، ولا يلزمك أي إجراء آخر.</p><p class="j-time"></p>
+<p id="j-has" class="ok" hidden>تم إرفاق إثبات التحويل.</p>
+<label class="up" for="j-later"><b>إرفاق صورة إثبات التحويل (اختياري)</b><span id="j-later-n">اختيار صورة</span><input id="j-later" type="file" accept="image/*"></label><p id="j-msg2" role="alert" hidden></p></div>
 <p id="j-help" class="mut">إذا حوّلت المبلغ ولم يُفعَّل حسابك، يُرجى <a id="j-sup" target="_blank" rel="noopener noreferrer">التواصل مع الدعم</a> وإرفاق إثبات الحوالة لمراجعة طلبك.</p>
 </div>
+</dialog>
+<dialog id="proof" aria-labelledby="pr-title">
+<div class="top"><h2 id="pr-title">إثبات التحويل</h2><button id="pr-close">رجوع</button></div>
+<div class="in"><img id="pr-img" alt="صورة إثبات التحويل"></div>
 </dialog>
 <section id="sheet"></section>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
@@ -171,6 +179,6 @@
 </nav>
 <script src="config.js?v=4"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

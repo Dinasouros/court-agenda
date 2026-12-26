@@ -89,7 +89,7 @@ function onAuth(event,session){
   if(event==='PASSWORD_RECOVERY')recovering=true;
   const next=session?.user?.id||null;
   if(!next){
-    uid=null;recovering=false;mem={active:true};reqs=[];if(tab==='admin')tab='day';$('j-payer').value='';cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
+    uid=null;recovering=false;mem={active:true};reqs=[];if(tab==='admin')tab='day';$('j-payer').value='';clearProof();cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
     hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-email').textContent='';$('p-user').value='';
     $('note').textContent='جارٍ تحميل الأجندة…';render();
@@ -164,29 +164,48 @@ function renderJoin(){
   const open=!!JOIN.cliq;$('j-soon').hidden=open||mem.requested;$('j-form').hidden=!open||mem.requested;$('j-done').hidden=!mem.requested;$('j-no').hidden=!mem.declined;
   $('j-title').textContent=mem.requested?'طلب العضوية':'انضم لتصبح عضواً';
   $('j-price').textContent=[JOIN.price,JOIN.period].filter(Boolean).join('، ');$('j-cliq').textContent=JOIN.cliq||'';
+  $('j-has').hidden=!mem.proof;$('j-later').parentElement.querySelector('b').textContent=mem.proof?'استبدال الصورة':'إرفاق صورة إثبات التحويل (اختياري)';
+  // وعد البريد يظهر فقط بعد تشغيل إرسال الرسائل فعلاً
+  for(const x of document.querySelectorAll('.j-time'))x.textContent='قد تستغرق مراجعة الطلب مدة تصل إلى 24 ساعة. '+(JOIN.email?'سيصلك إشعار بالبريد الإلكتروني فور البتّ فيه.':'ستظهر النتيجة هنا عند فتح الأجندة.');
   $('j-help').hidden=!JOIN.support;if(JOIN.support)$('j-sup').href='https://wa.me/'+JOIN.support;
   if(mem.active&&$('join').open){$('join').close();toast('تم تفعيل حسابك. أهلاً بك')}}
+// تُصغَّر الصورة على الجهاز وتُحفظ JPEG، فلا تنتقل معها بيانات الموقع أو الجهاز
+async function shrink(file){const b=await createImageBitmap(file);
+  for(const[max,q]of[[1600,.8],[1200,.7],[900,.6]]){const k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<880000)return u}
+  throw Error('big')}
+let proof=null;
+function clearProof(){proof=null;for(const i of['j-proof','j-later']){$(i).value='';$(i+'-n').textContent='اختيار صورة'}$('j-msg2').hidden=true}
+const BADPIC='تعذّر فتح الصورة. يُرجى اختيار صورة أخرى.';
+$('j-proof').onchange=async()=>{const f=$('j-proof').files[0];proof=null;$('j-msg').hidden=true;$('j-proof-n').textContent='اختيار صورة';if(!f)return;
+  try{proof=await shrink(f);$('j-proof-n').textContent='تم اختيار الصورة'}catch{$('j-proof').value='';say('j-msg',BADPIC)}};
+$('j-later').onchange=async()=>{const f=$('j-later').files[0];$('j-msg2').hidden=true;if(!f)return;let p;
+  try{p=await shrink(f)}catch{$('j-later').value='';return say('j-msg2',BADPIC)}
+  busy('j-later',async()=>{try{must(await sb.rpc('add_proof',{p_proof:p}));mem={...mem,proof:true};clearProof();render()}catch{$('j-later').value='';say('j-msg2','تعذّر إرفاق الصورة. يُرجى المحاولة مرة أخرى.')}})};
+$('pr-close').onclick=()=>$('proof').close();$('proof').onclose=()=>$('pr-img').removeAttribute('src');
 function openJoin(){$('j-msg').hidden=true;if(!$('j-payer').value)$('j-payer').value=profiles[uid]?.name||'';renderJoin();if(!$('join').open)$('join').showModal()}
 $('j-close').onclick=()=>$('join').close();
 $('j-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JOIN.cliq);toast('تم نسخ الاسم')}catch{toast('تعذّر النسخ. يُرجى نسخ الاسم يدوياً.')}};
 $('j-form').onsubmit=e=>{e.preventDefault();const p=$('j-payer').value.trim();
   if(p.length<2)return say('j-msg','يُرجى إدخال اسم صاحب الحساب المحوِّل.');
-  busy('j-go',async()=>{try{must(await sb.rpc('request_join',{p_payer:p}));mem={...mem,requested:true,declined:false};render()}catch{say('j-msg','تعذّر إرسال الطلب. يُرجى التحقق من الاتصال بالإنترنت ثم المحاولة مرة أخرى.')}})};
+  busy('j-go',async()=>{try{must(await sb.rpc('request_join',{p_payer:p}));let has=false,lost=false;if(proof){const{error}=await sb.rpc('add_proof',{p_proof:proof});has=!error;lost=!!error}
+    mem={...mem,requested:true,declined:false,proof:has};clearProof();render();if(lost)say('j-msg2','تم استلام الطلب، وتعذّر إرفاق الصورة. يُرجى إرفاقها من جديد.')}catch{say('j-msg','تعذّر إرسال الطلب. يُرجى التحقق من الاتصال بالإنترنت ثم المحاولة مرة أخرى.')}})};
 // صفحة المشرف: تظهر لمن أُضيف في جدول admins فقط، وقاعدة البيانات تتحقق منه أيضاً
 let reqs=[];
 async function loadRequests(){if(!mem.admin){reqs=[];return}const me=uid;
   try{const r=must(await sb.rpc('list_join_requests'));if(me!==uid)return;reqs=r}catch{if(me!==uid)return;reqs=null}renderAdmin()}
 function renderAdmin(){$('tab-admin').hidden=!ready||!mem.admin;$('t-adm').textContent='الطلبات'+(reqs?.length?' ('+reqs.length+')':'');
   $('m-list').innerHTML=!mem.admin?'':!reqs?'<div class="empty"><p>تعذّر تحميل الطلبات.</p><button data-reqs>إعادة المحاولة</button></div>'
-    :reqs.map(x=>`<section class="court rq"><p class="n">${esc(x.payer)}</p><p class="mut">اسم المحوِّل</p><dl>${x.name?`<dt>صاحب الحساب</dt><dd>${esc(x.name)}</dd>`:''}<dt>البريد</dt><dd><bdi>${esc(x.email)}</bdi></dd><dt>تاريخ الطلب</dt><dd>${esc(fFull(new Date(x.created_at)))}</dd></dl><div class="rqb"><button class="main" data-activate="${esc(x.user_id)}">تفعيل</button><button class="sec" data-decline="${esc(x.user_id)}">رفض</button></div></section>`).join('')||'<div class="empty"><p>لا توجد طلبات جديدة.</p></div>'}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-join],[data-activate],[data-decline],[data-reqs]');if(!b)return;const d=b.dataset;
+    :reqs.map(x=>`<section class="court rq"><p class="n">${esc(x.payer)}</p><p class="mut">اسم المحوِّل</p><dl>${x.name?`<dt>صاحب الحساب</dt><dd>${esc(x.name)}</dd>`:''}<dt>البريد</dt><dd><bdi>${esc(x.email)}</bdi></dd><dt>تاريخ الطلب</dt><dd>${esc(fFull(new Date(x.created_at)))}</dd></dl>${x.has_proof?`<button class="sec wide pv" data-proof="${esc(x.user_id)}">عرض إثبات التحويل</button>`:'<p class="mut pv">لم يُرفق إثبات تحويل.</p>'}<div class="rqb"><button class="main" data-activate="${esc(x.user_id)}">تفعيل</button><button class="sec" data-decline="${esc(x.user_id)}">رفض</button></div></section>`).join('')||'<div class="empty"><p>لا توجد طلبات جديدة.</p></div>'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-join],[data-activate],[data-decline],[data-reqs],[data-proof]');if(!b)return;const d=b.dataset;
   if('join'in d)return openJoin();if('reqs'in d)return loadRequests();
+  if(d.proof){b.disabled=true;try{const u=must(await sb.rpc('get_proof',{p_user:d.proof}));if(!/^data:image\/jpeg;base64,/.test(u||''))throw 0;$('pr-img').src=u;$('proof').showModal()}catch{toast('تعذّر تحميل الصورة. يُرجى المحاولة مرة أخرى.')}b.disabled=false;return}
   const yes=!!d.activate,user=d.activate||d.decline;
   if(!d.sure){renderAdmin();const n=$('m-list').querySelector(`[data-${yes?'activate':'decline'}="${user}"]`);if(n){n.dataset.sure='1';n.textContent=yes?'تأكيد استلام المبلغ':'تأكيد الرفض'}return}
   b.disabled=true;let until=null;if(JOIN.months){const t=new Date();t.setMonth(t.getMonth()+JOIN.months);until=iso(t)}
   try{if(yes)must(await sb.rpc('activate_member',{p_user:user,p_until:until}));else must(await sb.rpc('decline_request',{p_user:user}));
     let m=yes?'تم تفعيل الحساب':'تم رفض الطلب';
-    if(yes&&JOIN.email){const{error}=await sb.functions.invoke('notify-member',{body:{user}});m=error?'تم تفعيل الحساب، وتعذّر إرسال رسالة البريد الإلكتروني':'تم تفعيل الحساب وإشعار صاحبه بالبريد الإلكتروني'}
+    if(JOIN.email){const{error}=await sb.functions.invoke('notify-member',{body:{user}});m+=error?'، وتعذّر إرسال رسالة البريد الإلكتروني':'، وتم إشعار صاحبه بالبريد الإلكتروني'}
     toast(m)}
   catch{toast('تعذّر إتمام العملية. تم تحديث القائمة، يُرجى المحاولة مرة أخرى.')}loadRequests()});
 
