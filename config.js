@@ -4,4 +4,4 @@ window.AGENDA_CONFIG = { url: 'https://lluecttfxwrrfojonxpn.supabase.co', key: '
   // Membership. months: 0 = one payment, no end date. support: WhatsApp number, digits only with country code.
   // email: true once the notify-member function is deployed.
   // Until cliq is filled in, the join window says that joining opens soon.
-  join: { price: '', period: 'مرة واحدة', months: 0, cliq: '', support: '', email: false } };
+  join: { price: '10 دنانير', period: 'مرة واحدة', months: 0, cliq: 'AJENDA96', support: '', email: false } };
