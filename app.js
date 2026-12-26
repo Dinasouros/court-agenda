@@ -134,7 +134,6 @@ const top=(c,s)=>`<div class="head">${s?.time?'<time>'+clock(s.time)+'</time>':'
 const foot=c=>{const l=[c.court,c.judge&&'القاضي '+c.judge,c.opponentLawyer&&'وكيل الخصم: '+c.opponentLawyer].filter(Boolean);return l.length?'<p class="foot">'+l.map(x=>'<span>'+esc(x)+'</span>').join('')+'</p>':''};
 const steps=c=>{const today=iso(new Date());return ses(c).map(s=>`<li class="step${s.date>=today?' next':''}"><strong>${esc(s.note)||'جلسة'}${naaba(s)}</strong>${esc(fFull(s.date))}${s.time?'، '+clock(s.time):''}${s.date>=today?'<span class="tag">قادمة</span>':''}</li>`).join('')};
 const timeline=c=>'<div class="hist">'+(steps(c).replaceAll('<li','<span').replaceAll('</li>','</span>')||'<p class="mut">لا توجد جلسات</p>')+'</div>';
-const sampleBtn=()=>cases.length?'':'<button data-sample>جرّب ببيانات تجريبية</button>';
 function render(){
   const all=hearings(),today=iso(new Date()),samples=cases.filter(c=>c.sample).length;
   $('note').hidden=ready&&!samples&&store!==localStore;
@@ -157,7 +156,7 @@ function render(){
   const groups=[];for(const h of list){const k=h.c.court||'';let g=groups.find(g=>g.k===k);if(!g)groups.push(g={k,l:[]});g.l.push(h)}
   $('d-list').innerHTML=!ready?'':groups.map(g=>`<section class="court"><h3>${esc(g.k||'بدون محكمة')}<span>${count(g.l.length)}</span></h3>${g.l.map(({c,s})=>`<button class="item" data-open="${esc(c.id)}"><span class="t">${clock(s.time)}</span><span><span class="n">${line(c)}</span>${s.note?'<span class="do">'+esc(s.note)+'</span>':''}</span></button>`).join('')}</section>`).join('')
     ||(cases.length?(near?`<div class="empty"><p>أقرب جلسة بعد هذا اليوم:</p><button data-day="${near}">${esc(fFull(near))}</button></div>`:'')
-      :`<div class="empty"><h3>أهلاً بك</h3><p>ابدأ بإضافة أول قضية. تدخل معلوماتها مرة واحدة فقط.</p><button class="main" data-new>+ قضية جديدة</button> ${sampleBtn()}</div>`);
+      :`<div class="empty"><h3>أهلاً بك</h3><p>ابدأ بإضافة أول قضية. تدخل معلوماتها مرة واحدة فقط.</p><button class="main" data-new>+ قضية جديدة</button></div>`);
   $('d-add').hidden=!ready||!cases.length;
   $('top-new').hidden=!ready||tab!=='day';
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
@@ -176,7 +175,7 @@ function renderSearch(){
   $('q-sum').textContent=ready&&cases.length?(searching?'نتيجة البحث: ':'كل القضايا: ')+(res.length?plural(res.length,'قضية واحدة','قضيتان','قضايا','قضية'):'لا شيء'):'';
   $('q-clear').hidden=!(searching||w);
   $('q-list').innerHTML=res.map(({c,next})=>`<button class="item" data-open="${esc(c.id)}">${top(c)}<h3>${parties(c)}</h3>${foot(c)}${searching?timeline(c):`<p class="todo"><small>${c.status==='منتهية'?'الحالة':'القادمة'}</small><span>${c.status==='منتهية'?'منتهية':next?esc(fFull(next.date)):'لا توجد'}</span></p>`}</button>`).join('')
-    ||(ready?`<div class="empty"><h3>${cases.length?'لم نجد قضية بهذا البحث':'لم تُضف أي قضية بعد'}</h3><p class="mut">${cases.length?'تأكد من الرقم، أو اكتب جزءاً من الاسم فقط.':'اضغط "قضية جديدة" في الأسفل.'}</p>${sampleBtn()}</div>`:'');
+    ||(ready?`<div class="empty"><h3>${cases.length?'لم نجد قضية بهذا البحث':'لم تُضف أي قضية بعد'}</h3><p class="mut">${cases.length?'تأكد من الرقم، أو اكتب جزءاً من الاسم فقط.':'اضغط "قضية جديدة" في الأسفل.'}</p></div>`:'');
 }
 function renderView(){
   const c=cases.find(x=>x.id===openId);if(!c){$('view').close();return}
@@ -261,19 +260,6 @@ $('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;
   try{await store.del(c.id);$('view').close();toast('حُذفت القضية',()=>store.put(c))}catch{toast('لم تُحذف القضية. حاول مرة أخرى.')}};
 
 /* ---------- بيانات تجريبية (تُضاف عند الطلب فقط) ---------- */
-async function addSamples(){const at=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
-  // أسماء وهمية للتجربة فقط
-  const mk=(plaintiff,defendant,clientSide,type,court,judge,opponentLawyer,number,...s)=>({id:newId(),created:Date.now(),sample:true,status:'جارية',plaintiff,defendant,clientSide,type,court,judge,opponentLawyer,number,notes:'',sessions:s.map(([d,time,note,naaba=false])=>({date:at(d),time,note,naaba}))});
-  const a=[mk('هالة سالم','سامي ناصر','plaintiff','نفقة زوجة','محكمة صويلح الشرعية','سمير','رامي حداد','55/2026',[-21,'10:00','الدور للخصم'],[0,'09:30','للتدقيق']),
-    mk('دينا فارس','زيد فارس','defendant','مشاهدة','محكمة سحاب الشرعية','نبيل','','71/2026',[-14,'','تبليغ المدعى عليه'],[0,'10:15','الدور لنا']),
-    mk('ليلى عمر','فادي عمر','plaintiff','حضانة','محكمة صويلح الشرعية','سمير','هاني زيدان','80/2026',[0,'11:00','استدعاء شهود'],[14,'09:00','سماع الشهود']),
-    mk('ماجد يوسف','رنا خليل','plaintiff','شقاق ونزاع','محكمة عمان الشرعية','كمال','','94/2026',[-7,'','تقديم لائحة'],[0,'12:00','تقديم مذكرة']),
-    mk('سعاد كريم','باسل كريم','defendant','نفقة صغار','محكمة عمان الشرعية','كمال','عمر الخطيب','102/2026',[0,'08:30','بينة دفاعية']),
-    mk('منى حسن','خالد حسن','plaintiff','تعليم','محكمة الجبيهة الشرعية','ياسر','','117/2026',[1,'09:00','الدور للخصم']),
-    mk('نور الدين صالح','أمل صالح','defendant','حجر','محكمة عمان الشرعية','كمال','سناء عيسى','123/2026',[2,'10:30','انتظار ورود بيّنة خطية']),
-    mk('رهف منصور','طارق منصور','plaintiff','نفقة','محكمة صويلح الشرعية','سمير','','131/2026',[-30,'','تقديم الدعوى'],[5,'11:30','للتدقيق'])];
-  try{for(const c of a)await store.put(c)}catch{toast('لم تُضف البيانات التجريبية. حاول مرة أخرى.')}}
-
 /* ---------- الأزرار ---------- */
 const go=t=>{tab=t;render();scrollTo(0,0)};
 const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};
@@ -287,9 +273,9 @@ $('v-edit').onclick=()=>{const i=openId;$('view').close();openForm(i)};
 $('e-close').onclick=()=>$('edit').close();$('f-add').onclick=()=>sesRow();
 for(const i of QS)$(i).addEventListener('input',renderSearch);
 $('q-clear').onclick=()=>{for(const i of QS)$(i).value='';renderSearch();$('q').focus()};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new],[data-sample],[data-clear]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-day],[data-open],[data-new],[data-clear]');if(!b)return;const d=b.dataset;
   if(d.day){calOpen=false;sel=d.day;month=sel.slice(0,7);render()}else if(d.open)openCase(d.open);else if('new'in d)openForm();
-  else{b.disabled=true;if('sample'in d)await addSamples();else try{for(const c of cases.filter(c=>c.sample))await store.del(c.id)}catch{toast('لم يكتمل الحذف. حاول مرة أخرى.')}render()}});
+  else{b.disabled=true;try{for(const c of cases.filter(c=>c.sample))await store.del(c.id)}catch{toast('لم يكتمل الحذف. حاول مرة أخرى.')}render()}});
 if(online)gate('g-wait');
 render();connect();
 }
