@@ -63,10 +63,11 @@ async function load(){
 
 // جداول المشاركة (sharing.sql). إذا لم تُنشأ بعد، تعمل الأجندة بدونها.
 async function loadShares(me,turn){
-  try{const[s,p]=await Promise.all([sb.from('shares').select('id,owner,colleague,owner_email,colleague_email,day'),sb.from('profiles').select('user_id,name,title')]);
+  try{const[s,p]=await Promise.all([sb.from('shares').select('id,owner,colleague,owner_email,colleague_email,day,court'),sb.from('profiles').select('user_id,name,title')]);
     if(me!==uid||turn!==loading)return;shares=must(s);profiles=Object.fromEntries(must(p).map(x=>[x.user_id,x]));sharing=true}
   catch{shares=[];profiles={};sharing=false}}
 const who=(id,mail)=>{const p=profiles[id];return(p&&[p.title,p.name].filter(Boolean).join(' '))||mail||'زميل'};
+const shLabel=s=>who(s.colleague,s.colleague_email)+(s.court?' · '+s.court:'');
 const ownerName=c=>{const s=shares.find(x=>x.owner===c._owner);return who(c._owner,s?.owner_email)};
 
 /* ---------- الدخول ---------- */
@@ -179,10 +180,12 @@ function render(){
       :`<div class="empty"><h3>أهلاً بك</h3><p>ابدأ بإضافة أول قضية. تدخل معلوماتها مرة واحدة فقط.</p><button class="main" data-new>+ قضية جديدة</button></div>`);
   $('d-add').hidden=!ready||!cases.length;
   const mine=list.filter(h=>!h.c._owner).length;$('d-share').hidden=!ready||!mine;
-  const out=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(who(s.colleague,s.colleague_email))}</b></span><button data-unshare="${esc(s.id)}">إيقاف</button></div>`);
+  const out=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(shLabel(s))}</b></span><button data-unshare="${esc(s.id)}">إيقاف</button></div>`);
   const from={};for(const h of list)if(h.c._owner)(from[h.c._owner]=from[h.c._owner]||[]).push(h);
   const inn=Object.values(from).map(l=>`<div class="shbar"><span>${count(l.length)} من <b>${esc(ownerName(l[0].c))}</b></span></div>`);
   $('d-shares').innerHTML=ready?out.join('')+inn.join(''):'';
+  const box={};for(const s of shares)if(s.colleague===uid&&s.day>=today){const k=s.owner+'|'+s.day;(box[k]=box[k]||{s,courts:[]}).courts.push(s.court)}
+  $('inbox').innerHTML=!ready?'':Object.values(box).sort((a,b)=>a.s.day.localeCompare(b.s.day)).map(({s,courts})=>`<button class="shbar inb${s.day===sel?' on':''}" data-day="${s.day}"><span>شاركك <b>${esc(who(s.owner,s.owner_email))}</b> جلسات ${esc(fDay(s.day))}${courts.includes('')?'':' · '+esc(courts.join('، '))}</span><span class="go">عرض</span></button>`).join('');
   if($('share').open)renderShare();
   $('top-new').hidden=!ready||tab!=='day';
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
@@ -207,7 +210,7 @@ function renderView(){
   const c=find(openId);if(!c){$('view').close();return}
   const today=iso(new Date());$('v-name').textContent=title(c);
   $('v-edit').parentElement.hidden=!!c._owner;$('v-ro').hidden=!c._owner;if(c._owner)$('v-ro').textContent='قضية من أجندة '+ownerName(c)+'. تستطيع إضافة تأجيل فقط.';
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['الهيئة القضائية','judge'],['الهيئة القضائية','panel'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
+  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
   $('v-ses').innerHTML=steps(c)||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;$('v-del').textContent='حذف القضية';$('v-del').dataset.sure='';fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
@@ -292,21 +295,27 @@ $('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;/
 /* ---------- مشاركة اليوم ---------- */
 const dayOwn=()=>hearings().filter(h=>h.s.date===sel&&!h.c._owner).sort((a,b)=>(a.s.time||'99').localeCompare(b.s.time||'99'));
 const byCourt=l=>{const g=[];for(const h of l){const k=h.c.court||'';let x=g.find(x=>x.k===k);if(!x)g.push(x={k,l:[]});x.l.push(h)}return g};
-function renderShare(){const l=dayOwn(),courts=byCourt(l).length;
+const shCourt=()=>$('sh-court').value;
+const dayPick=()=>dayOwn().filter(h=>!shCourt()||(h.c.court||'')===shCourt());
+function renderShare(){const all=byCourt(dayOwn()),v=shCourt();
   $('sh-title').textContent='مشاركة جلسات '+fDay(sel);
-  $('sh-sum').textContent=count(l.length)+' في '+plural(courts,'محكمة واحدة','محكمتين','محاكم','محكمة');
+  $('sh-court').innerHTML='<option value="">كل المحاكم</option>'+all.filter(g=>g.k).map(g=>`<option value="${esc(g.k)}">${esc(g.k)} (${count(g.l.length)})</option>`).join('');
+  $('sh-court').value=all.some(g=>g.k&&g.k===v)?v:'';
+  const l=dayPick(),courts=byCourt(l).length;
+  $('sh-sum').textContent=count(l.length)+(shCourt()?'':' في '+plural(courts,'محكمة واحدة','محكمتين','محاكم','محكمة'));
   $('sh-form').hidden=!online||!sharing;
-  $('sh-list').innerHTML=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(who(s.colleague,s.colleague_email))}</b></span><button type="button" data-unshare="${esc(s.id)}">إيقاف</button></div>`).join('')}
-$('d-share').onclick=()=>{$('sh-email').value='';$('sh-msg').hidden=true;renderShare();$('share').showModal()};
+  $('sh-list').innerHTML=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(shLabel(s))}</b></span><button type="button" data-unshare="${esc(s.id)}">إيقاف</button></div>`).join('')}
+$('d-share').onclick=()=>{$('sh-email').value='';$('sh-msg').hidden=true;$('sh-court').value='';renderShare();$('share').showModal()};
+$('sh-court').onchange=renderShare;
 $('sh-close').onclick=()=>$('share').close();
 $('sh-form').onsubmit=e=>{e.preventDefault();const email=$('sh-email').value.trim();
   if(!/^\S+@\S+\.\S+$/.test(email))return say('sh-msg','اكتب بريد الزميل كما سجّل به في الأجندة.');
-  busy('sh-go',async()=>{try{must(await sb.rpc('share_day',{p_email:email,p_day:sel}));await loadShares(uid,loading);$('sh-email').value='';$('sh-msg').hidden=true;render();toast('تمت المشاركة')}
+  busy('sh-go',async()=>{try{must(await sb.rpc('share_day',{p_email:email,p_day:sel,p_court:shCourt()}));await loadShares(uid,loading);$('sh-email').value='';$('sh-msg').hidden=true;render();toast('تمت المشاركة')}
     catch(x){const m=String(x?.message||'');say('sh-msg',/no_account/.test(m)?'لا يوجد حساب بهذا البريد. اطلب من زميلك إنشاء حساب أولاً، أو استخدم الطباعة.':/self/.test(m)?'هذا بريدك أنت.':'لم تتم المشاركة. تأكد من الاتصال ثم حاول مرة أخرى.')}})};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-unshare]');if(!b)return;b.disabled=true;
   try{must(await sb.from('shares').delete().eq('id',b.dataset.unshare));shares=shares.filter(s=>s.id!==b.dataset.unshare);render();toast('أُوقفت المشاركة')}
   catch{b.disabled=false;toast('لم تُوقف المشاركة. حاول مرة أخرى.')}});
-$('sh-print').onclick=()=>{const l=dayOwn(),me=who(uid,'');
+$('sh-print').onclick=()=>{const l=dayPick(),me=who(uid,'');
   $('sheet').innerHTML=`<h1>جلسات ${esc(fFull(sel))}</h1><p class="s">${me?'من أجندة '+esc(me)+' · ':''}${count(l.length)}</p>`+byCourt(l).map(g=>`<h2>${esc(g.k||'بدون محكمة')}<span>${count(g.l.length)}</span></h2><table><tr><th>الساعة</th><th>الأطراف</th><th>رقم القضية والدعوى</th><th>الهيئة القضائية / وكيل الخصم</th><th>المطلوب</th><th class="blank">الموعد القادم والمطلوب</th></tr>${g.l.map(({c,s})=>`<tr><td>${clock(s.time)}</td><td>${line(c)}</td><td>${esc([c.number,c.type].filter(Boolean).join(' · '))}</td><td>${esc(c.judge||c.panel)}${c.opponentLawyer?' / '+esc(c.opponentLawyer):''}</td><td>${esc(s.note)}</td><td class="blank">........................</td></tr>`).join('')}</table>`).join('');
   $('share').close();setTimeout(()=>print(),50)};
 

@@ -3,7 +3,7 @@
 Web app for one lawyer, used mainly on an iPhone. Arabic, right-to-left. Priorities: professional, well organized, very quick to add and find cases, never overwhelming.
 
 ## Current state
-Plain HTML, CSS and JavaScript, no build step: `index.html` (markup, styles), `app.js`, `config.js` (Supabase URL and publishable key), `schema.sql`, `sharing.sql` (run after schema.sql; already run on the live project 2026-12-26), `vendor/supabase.js` (supabase-js, pinned copy).
+Plain HTML, CSS and JavaScript, no build step: `index.html` (markup, styles), `app.js`, `config.js` (Supabase URL and publishable key), `schema.sql`, `sharing.sql` + `sharing-2.sql` (run in that order after schema.sql; both already run on the live project 2026-12-26), `vendor/supabase.js` (supabase-js, pinned copy).
 With `config.js` empty the app is a demo that saves on the device. Filled in, it needs an email and password.
 - Design goal from the owner: extremely tidy, not oversimplified. One card design everywhere, one main action per page, three fixed buttons at the bottom (agenda, search, new case), "رجوع" on every sheet. Styles are in `style.css`
 - Agenda: one-week strip that opens to a month when its name is tapped, with hearing counts, and the selected day's hearings grouped in one card per court (court order = first hearing time). Each hearing is two lines: time, "المدعي ضد المدعى عليه" (client in blue), then المطلوب
@@ -13,7 +13,7 @@ With `config.js` empty the app is a demo that saves on the device. Filled in, it
 - Search by case number (own box, asked for as very important) or party name; results show every matching case with all its hearings and actions. الهيئة القضائية, court, status and dates are under "بحث بطريقة أخرى"
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
 - Login, password reset, change password, sign out. Each account has a name and an optional اللقب (e.g. م.) in `profiles`, asked at sign-up and editable in حسابي
-- Sharing (asked for by the owner): "مشاركة اليوم" on a day shares all of that day's own hearings with another registered lawyer by email. He sees those cases with all details, marked "من أجندة …", read-only except "إضافة تأجيل" (RPC `add_shared_session`, adds `by`/`byId` to the hearing; shown as "أضافها …"). The share stays until the owner taps إيقاف. For unregistered lawyers: "طباعة أو PDF" prints a one-page sheet of the day grouped by court (print CSS, `#sheet`)
+- Sharing (asked for by the owner): "مشاركة جلسات اليوم" on a day shares that day's own hearings, for all courts or one chosen court (`sharing-2.sql`, run on live 2026-12-26), with another registered lawyer by email. The colleague gets a line at the top of his agenda ("شاركك … جلسات <day>", tap to open that day). He sees those cases with all details, marked "من أجندة …", read-only except "إضافة تأجيل" (RPC `add_shared_session`, adds `by`/`byId` to the hearing; shown as "أضافها …"). The share stays until the owner taps إيقاف. For unregistered lawyers: "طباعة أو PDF" prints a one-page sheet of the day grouped by court (print CSS, `#sheet`)
 - Sign-up screen, shown only while sign-ups are on in Supabase
 - Court suggestions: the first ten came from the owner, the rest from the 56-court guide on momanilaw.com (December 2026), not checked against the official directory
 
@@ -50,3 +50,5 @@ The owner app reloads when it comes back to the foreground, so a colleague's pos
 Secretary accounts, file attachments, reminders.
 
 Tests (outside the repo): PGlite RLS tests for schema.sql + sharing.sql, and a two-lawyer browser test against a fake Supabase backed by PGlite.
+
+Deleting: a colleague cannot delete shared cases. If the owner deletes a case or a hearing, it disappears for the colleague too (same row, no copies).

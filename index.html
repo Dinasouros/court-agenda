@@ -55,12 +55,12 @@
 </form>
 </div></main>
 <div id="note" role="status">جارٍ فتح الأجندة…</div>
-<main id="day-view">
+<main id="day-view"><div id="inbox"></div>
 <div class="day">
 <div class="bar"><button id="month" aria-expanded="false" aria-controls="grid"></button><button id="go-today">اليوم</button><button class="ar" id="prev" aria-label="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ar" id="next" aria-label="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
 <div class="grid" id="grid"></div>
 </div>
-<div class="page"><div class="leaf"><div><h2 id="d-name"></h2><p id="d-sum"></p></div><div class="dbtns"><button class="main" id="d-add" hidden>+ إضافة جلسة</button><button class="sec" id="d-share" hidden>مشاركة اليوم</button></div></div><div id="d-shares"></div><div id="d-list"></div></div>
+<div class="page"><div class="leaf"><div><h2 id="d-name"></h2><p id="d-sum"></p></div><div class="dbtns"><button class="main" id="d-add" hidden>+ إضافة جلسة</button><button class="sec" id="d-share" hidden>مشاركة جلسات اليوم</button></div></div><div id="d-shares"></div><div id="d-list"></div></div>
 </main>
 
 <main id="all-view" class="page" hidden>
@@ -131,8 +131,8 @@
 </dialog>
 <dialog id="share" aria-labelledby="sh-title">
 <div class="top"><h2 id="sh-title"></h2><button id="sh-close">رجوع</button></div>
-<div class="in"><p class="mut" id="sh-sum"></p>
-<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تنزل جلسات هذا اليوم عنده بتفاصيلها، وأي تأجيل يكتبه يظهر عندك مباشرة. تبقى المشاركة حتى توقفها.</p><label>بريده الإلكتروني<input id="sh-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
+<div class="in"><label class="shc">المحكمة<select id="sh-court"></select></label><p class="mut" id="sh-sum"></p>
+<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تنزل الجلسات عنده بتفاصيلها، وأي تأجيل يكتبه يظهر عندك مباشرة. تبقى المشاركة حتى توقفها.</p><label>بريده الإلكتروني<input id="sh-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
 <div class="box"><h3>لمحامٍ غير مسجّل</h3><p>ورقة فيها جلسات اليوم مرتبة حسب المحكمة، للطباعة أو للإرسال كملف PDF.</p><button class="sec wide" id="sh-print">طباعة أو PDF</button></div>
 </div>
 </dialog>
