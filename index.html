@@ -68,7 +68,7 @@
 <div class="find"><label>رقم القضية<input id="q-num" type="search" placeholder="55/2026" autocomplete="off"></label>
 <label>أو اسم أحد الأطراف<input id="q" type="search" placeholder="الاسم أو جزء منه" autocomplete="off"></label></div>
 <details id="q-more"><summary>بحث بطريقة أخرى</summary><div class="filters">
-<label>البحث في<select id="q-in"><option value="">كل الحقول</option><option value="name">أسماء الأطراف</option><option value="type">اسم الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">القاضي</option><option value="panel">الهيئة القضائية</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
+<label>البحث في<select id="q-in"><option value="">كل الحقول</option><option value="name">أسماء الأطراف</option><option value="type">اسم الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">الهيئة القضائية</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
 <label>الحالة<select id="q-st"><option value="">الكل</option><option>جارية</option><option>منتهية</option></select></label>
 <label>جلسة من تاريخ<input id="q-from" type="date"></label>
 <label>إلى تاريخ<input id="q-to" type="date"></label>
@@ -111,8 +111,7 @@
 <label class="w">رقم القضية<input id="f-number" placeholder="مثال: 55/2026" autocomplete="off"></label>
 <label class="w">اسم الدعوى<input id="f-type" list="types" autocomplete="off"></label>
 <label>المحكمة<input id="f-court" list="courts" autocomplete="off"></label>
-<label>القاضي<input id="f-judge" list="judges" autocomplete="off"></label>
-<label class="w">الهيئة القضائية (اختياري)<input id="f-panel" placeholder="أسماء القضاة" autocomplete="off"></label>
+<label>الهيئة القضائية<input id="f-judge" list="judges" placeholder="أسماء القضاة" autocomplete="off"></label>
 <label class="w">وكيل الخصم<input id="f-opponentLawyer" list="lawyers" autocomplete="off"></label>
 </div>
 <h3>الجلسات</h3><div id="f-ses"></div><button type="button" id="f-add">+ جلسة أخرى</button>

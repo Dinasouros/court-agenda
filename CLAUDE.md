@@ -10,7 +10,7 @@ With `config.js` empty the app is a demo that saves on the device. Filled in, it
 - Look (owner's choice, 2026-12-26): pale blue, Noto Kufi Arabic. The word إنابة is hidden everywhere at the owner's request; the naaba field is still saved. Wording: on the agenda day the button is "إضافة جلسة" (pick a case by typing a party name); inside a case it is "إضافة تأجيل" (next date of that case). Never mix them
 - Add, edit and delete cases (with undo); add a hearing or postponement
 - Main daily flow (asked for by the owner): case details are entered once; to postpone, open the new date, type a party name or case number, pick the case, and only the required action is typed
-- Search by case number (own box, asked for as very important) or party name; results show every matching case with all its hearings and actions. Judge, court, status and dates are under "بحث بطريقة أخرى"
+- Search by case number (own box, asked for as very important) or party name; results show every matching case with all its hearings and actions. الهيئة القضائية, court, status and dates are under "بحث بطريقة أخرى"
 - Arabic search normalization (أ/ا, ة/ه, ى/ي, Arabic digits) in `norm()`
 - Login, password reset, change password, sign out. Each account has a name and an optional اللقب (e.g. م.) in `profiles`, asked at sign-up and editable in حسابي
 - Sharing (asked for by the owner): "مشاركة اليوم" on a day shares all of that day's own hearings with another registered lawyer by email. He sees those cases with all details, marked "من أجندة …", read-only except "إضافة تأجيل" (RPC `add_shared_session`, adds `by`/`byId` to the hearing; shown as "أضافها …"). The share stays until the owner taps إيقاف. For unregistered lawyers: "طباعة أو PDF" prints a one-page sheet of the day grouped by court (print CSS, `#sheet`)
@@ -22,12 +22,12 @@ Tested in Chromium at 390px wide: the demo mode, the login flow against a mock o
 The public claude.ai prototype is an older single-file version kept for demos.
 
 ## Data model
-Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (اسم الدعوى), court, judge, panel (الهيئة القضائية, names of the panel's judges, optional), opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
+Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (اسم الدعوى), court, judge (labelled "الهيئة القضائية": the owner says it is the same as the judge; may hold several names), opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
 Hearing: `date (YYYY-MM-DD), time (HH:MM, optional), note (الإجراء المطلوب), naaba (إنابة, boolean), by/byId (only when a colleague added it)`
 Cases from the first prototype have `name, client, opponent` instead of parties; they still display and search.
-The owner is a Sharia lawyer. His paper diary line is: date, plaintiff / defendant (client underlined), "ق." judge, case name, required action, (opposing counsel); a star means إنابة.
+The owner is a Sharia lawyer. His paper diary line is: date, plaintiff / defendant (client underlined), "ق." judge (= الهيئة القضائية), case name, required action, (opposing counsel); a star means إنابة.
 One case has many hearings. Never duplicate a case for a postponement.
-`sample: true` marks demo cases.
+`sample: true` marks demo cases. `panel` existed for a few minutes on 2026-12-26; it is still shown and searched if present.
 
 Storage: `cases (user_id, id, data jsonb)`; the whole case, hearings included, is saved in one write. `load()` gets own rows plus rows shared with this account (kept apart in `shared`). `profiles (user_id, name, title)` and `shares (owner, colleague, day, emails)` come from `sharing.sql`; if they are missing the app works without sharing. Schema changes must only add things: real cases are stored now.
 The owner app reloads when it comes back to the foreground, so a colleague's postponement is not overwritten by a stale copy.
