@@ -195,3 +195,4 @@ header{gap:10px}@media(max-width:400px){h1.brand b{font-size:16.5px}h1.brand img
 .stay{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}#gate .stay input{flex:none;width:22px;height:22px;min-height:0;margin:2px 0 0;padding:0;accent-color:var(--act)}.stay small{color:var(--mut);margin-top:2px}
 header #me:not([hidden]){flex:none;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--act);background:var(--bg);color:var(--act);display:grid;place-items:center;overflow:hidden}#me svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 label small{display:block;margin-top:6px;font-size:14px}#s-keep{font-size:14px;margin:-6px 0 0}#sh-user{direction:ltr;text-align:left}
+input[type=tel]{direction:ltr!important;text-align:left!important}.rq a{color:var(--act);text-decoration:none}

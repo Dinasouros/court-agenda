@@ -46,6 +46,7 @@
 <p class="mut" id="s-keep">يُرجى حفظ اسم المستخدم وكلمة المرور في مكان آمن.</p>
 <fieldset class="four"><legend>الاسم الرباعي (باللغة العربية)</legend><label>الاسم الأول<input id="s-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="s-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="s-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="s-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></fieldset>
 <label>اللقب (اختياري)<input id="s-title" class="rtl" placeholder="مثال: م." autocomplete="off"></label>
+<label>رقم الهاتف (اختياري)<input id="s-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"><small>للتواصل معك عند نسيان كلمة المرور. لا يظهر للمحامين الآخرين.</small></label>
 <p id="s-msg" role="alert" hidden></p>
 <button class="main" id="s-go">إنشاء الحساب</button>
 <button type="button" class="link" id="s-back">لديّ حساب، تسجيل الدخول</button>
@@ -140,7 +141,7 @@
 <dialog id="account" aria-labelledby="m-title">
 <div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
 <div class="in"><p class="mut">اسم المستخدم</p><p><bdi id="m-user"></bdi></p>
-<form id="prof" class="prof" novalidate><label>الاسم<input id="m-name" autocomplete="name"></label><label>اللقب (اختياري)<input id="m-titl" placeholder="مثال: م." autocomplete="off"></label><p class="mut w" style="font-size:14px">يظهر للمحامين الذين تشاركهم الجلسات.</p><p id="m-msg" class="w" hidden></p><button class="main w" id="m-save">حفظ الاسم</button></form>
+<form id="prof" class="prof" novalidate><label>الاسم<input id="m-name" autocomplete="name"></label><label>اللقب (اختياري)<input id="m-titl" placeholder="مثال: م." autocomplete="off"></label><p class="mut w" style="font-size:14px">يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات.</p><label class="w">رقم الهاتف (اختياري)<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"><small>للتواصل معك عند نسيان كلمة المرور. لا يظهر للمحامين الآخرين.</small></label><p id="m-msg" class="w" hidden></p><button class="main w" id="m-save">حفظ</button></form>
 <button class="sec wide" data-install>تثبيت التطبيق على الهاتف</button>
 <div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div></div>
 </dialog>

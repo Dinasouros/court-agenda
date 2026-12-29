@@ -71,6 +71,11 @@ async function loadShares(me,turn){
 const INNER='@agenda.invalid';
 const loginId=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+INNER};
 const showId=v=>String(v||'').replace(INNER,'');
+// رقم هاتف أردني اختياري للتواصل فقط (غير مؤكَّد)، يُحفظ في بيانات الحساب الخاصة لا في profiles
+const digits=v=>String(v).replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/[۰-۹]/g,x=>x.charCodeAt(0)-1776).replace(/\D/g,'');
+const goodPhone=v=>!v||/^07[789]\d{7}$/.test(v),BADPHONE='يُرجى إدخال رقم هاتف أردني صحيح من 10 أرقام، أو ترك الخانة فارغة.';
+document.addEventListener('input',e=>{const i=e.target;if(!('phone'in i.dataset))return;
+  const v=digits(i.value).replace(/^(00)?962(?=.)/,'0').replace(/^00/,'0').slice(0,10);if(v!==i.value)i.value=v});
 const goodUser=v=>/^[a-z0-9](?:[a-z0-9]|[._-](?=[a-z0-9])){2,29}$/i.test(v);
 const who=(id,mail)=>{const p=profiles[id];return(p&&[p.title,p.name].filter(Boolean).join(' '))||showId(mail)||'زميل'};
 const shLabel=s=>who(s.colleague,s.colleague_email)+(s.court?' · '+s.court:'');
@@ -95,17 +100,17 @@ const why=e=>({invalid_credentials:'اسم المستخدم أو كلمة الم
   same_password:'يُرجى اختيار كلمة مرور مختلفة عن الحالية.',weak_password:'كلمة المرور ضعيفة. يُرجى اختيار كلمة مرور أطول وأكثر تعقيداً.'})[e?.code]
   ||(e?.status===429?'تم تجاوز عدد المحاولات المسموح به. يُرجى الانتظار قليلاً ثم المحاولة مرة أخرى.':'تعذّر الاتصال. يُرجى المحاولة مرة أخرى.');
 function openPass(){gate('passform');$('p-old-l').hidden=recovering;$('p-cancel').hidden=recovering}
-let myId='';
+let myId='',myPhone='';
 function onAuth(event,session){
   if(event==='PASSWORD_RECOVERY')recovering=true;
   const next=session?.user?.id||null;
   if(!next){
     uid=null;recovering=false;mem={active:true};reqs=[];if(tab==='admin')tab='day';$('j-payer').value='';clearProof();cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
-    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title',...NAMES])$(i).value='';
+    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title','s-phone','m-phone',...NAMES])$(i).value='';
     $('note').textContent='جارٍ تحميل الأجندة…';render();
     if($('login').hidden)gate('login');return}
-  const fresh=next!==uid;uid=next;myId=session.user.email||'';$('m-user').textContent=$('p-user').value=showId(myId);$('me').hidden=false;
+  const fresh=next!==uid;uid=next;myId=session.user.email||'';myPhone=String(session.user.user_metadata?.phone||'');$('m-user').textContent=$('p-user').value=showId(myId);$('me').hidden=false;
   if(recovering)openPass();else if(fresh)gate(null);
   if(fresh){cases=[];ready=false;store=null;render();load()}
 }
@@ -140,7 +145,9 @@ $('signup').onsubmit=e=>{e.preventDefault();const user=$('s-user').value.trim(),
   const four=NAMES.map(i=>$(i).value.trim().replace(/\s+/g,' ')),name=four.join(' '),titl=$('s-title').value.trim();
   if(four.some(x=>!x))return say('s-msg','يُرجى إدخال الاسم الرباعي كاملاً.');
   if(four.some(x=>!/^[\u0621-\u0652\u0671][\u0621-\u0652\u0671 -]+$/.test(x)))return say('s-msg','يُرجى كتابة الاسم باللغة العربية.');
-  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password}));
+  const phone=$('s-phone').value;
+  if(!goodPhone(phone))return say('s-msg',BADPHONE);
+  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password,...(phone&&{options:{data:{phone}}})}));
     if(session)await sb.from('profiles').upsert({user_id:session.user.id,name:name.slice(0,80),title:titl.slice(0,20)}).then(()=>{},()=>{});
     if(!session)say('s-msg','إنشاء الحسابات غير متاح حالياً. يُرجى المحاولة لاحقاً.')}catch(x){say('s-msg',why(x))}})};
 $('l-forgot').onclick=()=>{const email=$('l-user').value.trim();
@@ -158,10 +165,12 @@ $('passform').onsubmit=e=>{e.preventDefault();const old=$('p-old').value,passwor
     sb.auth.signOut({scope:'others'}).catch(()=>{});
   }catch(x){say('p-msg',x?.code==='invalid_credentials'?'كلمة المرور الحالية غير صحيحة.':why(x))}})};
 $('p-cancel').onclick=()=>gate(null);
-$('me').onclick=()=>{const p=profiles[uid]||{};$('m-name').value=p.name||'';$('m-titl').value=p.title||'';$('m-msg').hidden=true;$('prof').hidden=!sharing;$('account').showModal()};
+$('me').onclick=()=>{const p=profiles[uid]||{};$('m-name').value=p.name||'';$('m-titl').value=p.title||'';$('m-phone').value=myPhone;$('m-msg').hidden=true;$('prof').hidden=!sharing;$('account').showModal()};
 $('prof').onsubmit=e=>{e.preventDefault();const name=$('m-name').value.trim().slice(0,80),title=$('m-titl').value.trim().slice(0,20);
+  const phone=$('m-phone').value;
   if(!name)return say('m-msg','يُرجى إدخال الاسم.');
-  busy('m-save',async()=>{try{must(await sb.from('profiles').upsert({user_id:uid,name,title,updated_at:new Date().toISOString()}));profiles[uid]={user_id:uid,name,title};say('m-msg','تم حفظ الاسم.',true)}catch{say('m-msg','تعذّر حفظ الاسم. يُرجى التحقق من الاتصال بالإنترنت.')}})};$('m-close').onclick=()=>$('account').close();
+  if(!goodPhone(phone))return say('m-msg',BADPHONE);
+  busy('m-save',async()=>{try{must(await sb.from('profiles').upsert({user_id:uid,name,title,updated_at:new Date().toISOString()}));profiles[uid]={user_id:uid,name,title};if(phone!==myPhone){must(await sb.auth.updateUser({data:{phone}}));myPhone=phone}say('m-msg','تم الحفظ.',true)}catch{say('m-msg','تعذّر الحفظ. يُرجى التحقق من الاتصال بالإنترنت.')}})};$('m-close').onclick=()=>$('account').close();
 $('m-pass').onclick=()=>{$('account').close();openPass()};
 $('m-out').onclick=()=>busy('m-out',async()=>{try{must(await sb.auth.signOut({scope:'local'}))}catch{toast('تعذّر تسجيل الخروج. يُرجى التحقق من الاتصال بالإنترنت.')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[data-retry]');if(!b)return;
@@ -216,7 +225,7 @@ async function loadRequests(){if(!mem.admin){reqs=[];return}const me=uid;
   try{const r=must(await sb.rpc('list_join_requests'));if(me!==uid)return;reqs=r}catch{if(me!==uid)return;reqs=null}renderAdmin()}
 function renderAdmin(){$('tab-admin').hidden=!ready||!mem.admin;$('t-adm').textContent='الطلبات'+(reqs?.length?' ('+reqs.length+')':'');
   $('m-list').innerHTML=!mem.admin?'':!reqs?'<div class="empty"><p>تعذّر تحميل الطلبات.</p><button data-reqs>إعادة المحاولة</button></div>'
-    :reqs.map(x=>`<section class="court rq"><p class="n">${esc(x.payer)}</p><p class="mut">اسم المحوِّل</p><dl>${x.name?`<dt>صاحب الحساب</dt><dd>${esc(x.name)}</dd>`:''}<dt>اسم المستخدم</dt><dd><bdi>${esc(showId(x.email))}</bdi></dd><dt>تاريخ الطلب</dt><dd>${esc(fFull(new Date(x.created_at)))}</dd></dl>${x.has_proof?`<button class="sec wide pv" data-proof="${esc(x.user_id)}">عرض إثبات التحويل</button>`:'<p class="mut pv">لم يُرفق إثبات تحويل.</p>'}<div class="rqb"><button class="main" data-activate="${esc(x.user_id)}">تفعيل</button><button class="sec" data-decline="${esc(x.user_id)}">رفض</button></div></section>`).join('')||'<div class="empty"><p>لا توجد طلبات جديدة.</p></div>'}
+    :reqs.map(x=>`<section class="court rq"><p class="n">${esc(x.payer)}</p><p class="mut">اسم المحوِّل</p><dl>${x.name?`<dt>صاحب الحساب</dt><dd>${esc(x.name)}</dd>`:''}<dt>اسم المستخدم</dt><dd><bdi>${esc(showId(x.email))}</bdi></dd>${/^07\d{8}$/.test(x.phone||'')?`<dt>رقم الهاتف</dt><dd><a href="tel:${x.phone}"><bdi>${x.phone}</bdi></a></dd>`:''}<dt>تاريخ الطلب</dt><dd>${esc(fFull(new Date(x.created_at)))}</dd></dl>${x.has_proof?`<button class="sec wide pv" data-proof="${esc(x.user_id)}">عرض إثبات التحويل</button>`:'<p class="mut pv">لم يُرفق إثبات تحويل.</p>'}<div class="rqb"><button class="main" data-activate="${esc(x.user_id)}">تفعيل</button><button class="sec" data-decline="${esc(x.user_id)}">رفض</button></div></section>`).join('')||'<div class="empty"><p>لا توجد طلبات جديدة.</p></div>'}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-join],[data-activate],[data-decline],[data-reqs],[data-proof]');if(!b)return;const d=b.dataset;
   if('join'in d)return openJoin();if('reqs'in d)return loadRequests();
   if(d.proof){b.disabled=true;try{const u=must(await sb.rpc('get_proof',{p_user:d.proof}));if(!/^data:image\/jpeg;base64,/.test(u||''))throw 0;$('pr-img').src=u;$('proof').showModal()}catch{toast('تعذّر تحميل الصورة. يُرجى المحاولة مرة أخرى.')}b.disabled=false;return}
