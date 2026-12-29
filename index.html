@@ -74,10 +74,10 @@
 
 <main id="all-view" class="page" hidden>
 <h2 class="ttl">البحث عن قضية</h2>
-<div class="find"><label>رقم القضية<input id="q-num" type="search" placeholder="55/2026" autocomplete="off"></label>
+<div class="find"><label>رقم الدعوى<input id="q-num" type="search" placeholder="55/2026" autocomplete="off"></label>
 <label>أو اسم أحد الأطراف<input id="q" type="search" placeholder="الاسم أو جزء منه" autocomplete="off"></label></div>
 <details id="q-more"><summary>بحث متقدم</summary><div class="filters">
-<label>البحث في<select id="q-in"><option value="">جميع الحقول</option><option value="name">أسماء الأطراف</option><option value="type">نوع الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">الهيئة القضائية</option><option value="court">المحكمة</option><option value="number">رقم القضية</option></select></label>
+<label>البحث في<select id="q-in"><option value="">جميع الحقول</option><option value="name">أسماء الأطراف</option><option value="type">نوع الدعوى</option><option value="opponentLawyer">وكيل الخصم</option><option value="judge">الهيئة القضائية</option><option value="court">المحكمة</option><option value="number">رقم الدعوى</option></select></label>
 <label>الحالة<select id="q-st"><option value="">الكل</option><option>جارية</option><option>منتهية</option></select></label>
 <label>جلسة من تاريخ<input id="q-from" type="date"></label>
 <label>إلى تاريخ<input id="q-to" type="date"></label>
@@ -100,7 +100,7 @@
 <dialog id="hearing" aria-labelledby="h-title">
 <div class="top"><h2 id="h-title" tabindex="-1" autofocus></h2><button id="h-close">رجوع</button></div>
 <div class="in">
-<div id="h-pick"><label>اسم أحد الأطراف أو رقم القضية<input id="h-q" type="search" autocomplete="off"></label>
+<div id="h-pick"><label>اسم أحد الأطراف أو رقم الدعوى<input id="h-q" type="search" autocomplete="off"></label>
 <div id="h-list"></div>
 <div class="acts"><button id="h-new">+ قضية جديدة</button></div></div>
 <form id="h-form" novalidate hidden>
@@ -128,7 +128,7 @@
 <label>المدعى عليه<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-defendant" autocomplete="off"></label>
 <p id="f-err" class="err w" role="alert" hidden></p>
 <label class="w">الموكّل<i class="star" aria-hidden="true">*</i><select aria-required="true" id="f-clientSide"><option value="">يُرجى الاختيار</option><option value="plaintiff">المدعي</option><option value="defendant">المدعى عليه</option></select></label>
-<label class="w">رقم القضية<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-number" placeholder="مثال: 55/2026" autocomplete="off"></label>
+<label class="w">رقم الدعوى<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-number" placeholder="مثال: 55/2026" autocomplete="off"></label>
 <label class="w">نوع الدعوى<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-type" list="types" autocomplete="off"></label>
 <label>المحكمة<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-court" list="courts" autocomplete="off"></label>
 <label>الهيئة القضائية<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-judge" placeholder="أسماء القضاة" autocomplete="off"></label>
@@ -208,6 +208,6 @@
 </nav>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

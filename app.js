@@ -344,7 +344,7 @@ function renderView(){
   const c=find(openId);if(!c){$('view').close();return}
   const today=iso(new Date());$('v-name').textContent=title(c);
   $('v-edit').parentElement.hidden=!!c._owner;$('v-ro').hidden=!c._owner;if(c._owner)$('v-ro').textContent='قضية من أجندة '+ownerName(c)+'. يمكنك إضافة تأجيل فقط.';
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['نوع الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
+  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['نوع الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم الدعوى','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
   $('v-ses').innerHTML=steps(c)||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;$('v-del').textContent='حذف القضية';$('v-del').dataset.sure='';fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
@@ -355,7 +355,7 @@ function renderPick(){
   const words=norm($('h-q').value).split(' ').filter(Boolean),done=c=>c.status==='منتهية';
   const hits=cases.filter(c=>{const t=norm([c.plaintiff,c.defendant,c.name,c.client,c.opponent,c.number].join(' '));return words.every(x=>t.includes(x))})
     .sort((a,b)=>done(a)-done(b)||title(a).localeCompare(title(b),'ar'));
-  if(!words.length){$('h-list').innerHTML='<p class="mut hint">يُرجى إدخال اسم المدعي أو المدعى عليه أو رقم القضية، ثم اختيار القضية من النتائج.</p>';return}
+  if(!words.length){$('h-list').innerHTML='<p class="mut hint">يُرجى إدخال اسم المدعي أو المدعى عليه أو رقم الدعوى، ثم اختيار القضية من النتائج.</p>';return}
   $('h-list').innerHTML=hits.slice(0,30).map(c=>`<button class="item sug" data-pick="${esc(c.id)}"><span class="n">${line(c)}</span><span class="m">${[c.number,c.court,done(c)&&'القضية منتهية'].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')
     ||'<div class="empty"><h3>لا توجد قضية بهذا الاسم</h3><p class="mut">يمكنك إضافتها بوصفها قضية جديدة، وتُدخَل بياناتها مرة واحدة فقط.</p></div>';
 }
@@ -460,7 +460,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-unsh
   try{must(await sb.rpc('stop_share',{p_id:b.dataset.unshare}));await loadShares(uid,loading);render();toast('تم إيقاف المشاركة')}
   catch{b.disabled=false;toast('تعذّر إيقاف المشاركة. يُرجى المحاولة مرة أخرى.')}});
 $('sh-print').onclick=()=>{const l=dayPick(),me=who(uid,'');
-  $('sheet').innerHTML=`<h1>جلسات ${esc(fFull(sel))}</h1><p class="s">${me?'من أجندة '+esc(me)+' · ':''}${count(l.length)}</p>`+byCourt(l).map(g=>`<h2>${esc(g.k||'محكمة غير محددة')}<span>${count(g.l.length)}</span></h2><table><tr><th>الساعة</th><th>الأطراف</th><th>رقم القضية والدعوى</th><th>الهيئة القضائية / وكيل الخصم</th><th>المطلوب</th><th class="blank">الموعد القادم والمطلوب</th></tr>${g.l.map(({c,s})=>`<tr><td>${clock(s.time)}</td><td>${line(c)}</td><td>${esc([c.number,c.type].filter(Boolean).join(' · '))}</td><td>${esc(c.judge||c.panel)}${c.opponentLawyer?' / '+esc(c.opponentLawyer):''}</td><td>${esc(s.note)}</td><td class="blank">........................</td></tr>`).join('')}</table>`).join('');
+  $('sheet').innerHTML=`<h1>جلسات ${esc(fFull(sel))}</h1><p class="s">${me?'من أجندة '+esc(me)+' · ':''}${count(l.length)}</p>`+byCourt(l).map(g=>`<h2>${esc(g.k||'محكمة غير محددة')}<span>${count(g.l.length)}</span></h2><table><tr><th>الساعة</th><th>الأطراف</th><th>رقم الدعوى ونوعها</th><th>الهيئة القضائية / وكيل الخصم</th><th>المطلوب</th><th class="blank">الموعد القادم والمطلوب</th></tr>${g.l.map(({c,s})=>`<tr><td>${clock(s.time)}</td><td>${line(c)}</td><td>${esc([c.number,c.type].filter(Boolean).join(' · '))}</td><td>${esc(c.judge||c.panel)}${c.opponentLawyer?' / '+esc(c.opponentLawyer):''}</td><td>${esc(s.note)}</td><td class="blank">........................</td></tr>`).join('')}</table>`).join('');
   $('share').close();setTimeout(()=>print(),50)};
 
 /* ---------- الأزرار ---------- */
