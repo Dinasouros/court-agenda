@@ -98,7 +98,7 @@
 </main>
 
 <dialog id="hearing" aria-labelledby="h-title">
-<div class="top"><h2 id="h-title"></h2><button id="h-close">رجوع</button></div>
+<div class="top"><h2 id="h-title" tabindex="-1" autofocus></h2><button id="h-close">رجوع</button></div>
 <div class="in">
 <div id="h-pick"><label>اسم أحد الأطراف أو رقم القضية<input id="h-q" type="search" autocomplete="off"></label>
 <div id="h-list"></div>
@@ -112,7 +112,7 @@
 </dialog>
 
 <dialog id="view" aria-labelledby="v-name">
-<div class="top"><h2 id="v-name"></h2><button id="v-close">رجوع</button></div>
+<div class="top"><h2 id="v-name" tabindex="-1" autofocus></h2><button id="v-close">رجوع</button></div>
 <div class="in"><dl id="v-info"></dl>
 <h3>جميع الجلسات والإجراءات</h3><ol id="v-ses"></ol>
 <button class="main wide" id="v-add">+ إضافة تأجيل</button>
@@ -122,7 +122,7 @@
 
 <dialog id="edit" aria-labelledby="e-title">
 <form id="form" novalidate>
-<div class="top"><h2 id="e-title">قضية جديدة</h2><button type="button" id="e-close">رجوع</button></div>
+<div class="top"><h2 id="e-title" tabindex="-1" autofocus>قضية جديدة</h2><button type="button" id="e-close">رجوع</button></div>
 <div class="in"><div class="form">
 <label>المدعي<input id="f-plaintiff" autocomplete="off"></label>
 <label>المدعى عليه<input id="f-defendant" autocomplete="off"></label>
@@ -134,36 +134,36 @@
 <label>الهيئة القضائية<input id="f-judge" placeholder="أسماء القضاة" autocomplete="off"></label>
 <label class="w">وكيل الخصم<input id="f-opponentLawyer" list="lawyers" autocomplete="off"></label>
 </div>
-<h3>الجلسات</h3><div id="f-ses"></div><button type="button" id="f-add">+ جلسة أخرى</button>
+<h3 id="f-sh">الجلسة</h3><div id="f-ses"></div>
 <details id="f-more"><summary>تفاصيل إضافية (اختياري)</summary><div class="form">
 <label class="w">الحالة<select id="f-status"><option>جارية</option><option>منتهية</option></select></label>
 <label class="w">تفاصيل وملاحظات<textarea id="f-notes" rows="4"></textarea></label>
 </div></details>
-<div class="acts"><button class="main wide" id="f-save">حفظ القضية</button></div></div>
+<div class="acts"><button class="main wide" id="f-save">حفظ القضية</button><button type="button" class="wide" id="f-clear">مسح الحقول</button></div></div>
 </form>
 <datalist id="types"></datalist><datalist id="lawyers"></datalist><datalist id="actions"></datalist><datalist id="courts"></datalist><datalist id="judges"></datalist>
 </dialog>
 <dialog id="person" aria-labelledby="n-title">
-<div class="top"><h2 id="n-title"></h2><button id="n-close">رجوع</button></div>
+<div class="top"><h2 id="n-title" tabindex="-1" autofocus></h2><button id="n-close">رجوع</button></div>
 <div class="in" id="n-list"></div>
 </dialog>
 
 <dialog id="account" aria-labelledby="m-title">
-<div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
+<div class="top"><h2 id="m-title" tabindex="-1" autofocus>حسابي</h2><button id="m-close">رجوع</button></div>
 <div class="in"><form id="prof" class="box" novalidate><h3>بياناتي</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p><div class="four"><label>الاسم الأول<input id="m-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="m-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="m-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="m-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div><label>اللقب (اختياري)<input id="m-titl" class="rtl" placeholder="مثال: م." autocomplete="off"></label><label>رقم الهاتف (اختياري)<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label><p id="m-msg" hidden></p><button class="main" id="m-save">حفظ</button></form>
 <div class="box"><h3>الدخول</h3><p>اسم المستخدم: <bdi id="m-user"></bdi></p><div class="two"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out">تسجيل الخروج</button></div></div>
 <button class="sec wide" data-install>تثبيت التطبيق على الهاتف</button>
 <div class="contact" hidden><b>تواصل معنا</b><a data-call>اتصال</a><a data-wa target="_blank" rel="noopener noreferrer">واتساب</a></div></div>
 </dialog>
 <dialog id="share" aria-labelledby="sh-title">
-<div class="top"><h2 id="sh-title"></h2><button id="sh-close">رجوع</button></div>
+<div class="top"><h2 id="sh-title" tabindex="-1" autofocus></h2><button id="sh-close">رجوع</button></div>
 <div class="in"><p class="shq">الجلسات المراد مشاركتها</p><div id="sh-court" class="chips" role="radiogroup" aria-label="المحكمة"></div><p class="mut" id="sh-sum"></p>
 <form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>بعد قبول الطلب، تظهر الجلسات لديه بكامل تفاصيلها، ويظهر لديك أي تأجيل يضيفه. تستمر المشاركة إلى أن يتم إيقافها.</p><label>اسم المستخدم للمحامي<input id="sh-user" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
 <div class="box"><h3>لمحامٍ غير مسجّل</h3><p>كشف بجلسات اليوم مرتّبة حسب المحكمة، للطباعة أو الإرسال بصيغة PDF.</p><button class="sec wide" id="sh-print">طباعة أو حفظ بصيغة PDF</button></div>
 </div>
 </dialog>
 <dialog id="join" aria-labelledby="j-title">
-<div class="top"><h2 id="j-title">انضم لتصبح عضواً</h2><button id="j-close">رجوع</button></div>
+<div class="top"><h2 id="j-title" tabindex="-1" autofocus>انضم لتصبح عضواً</h2><button id="j-close">رجوع</button></div>
 <div class="in">
 <p id="j-soon" hidden>سيُتاح الانضمام قريباً. يمكنك تصفّح الأجندة إلى ذلك الحين.</p>
 <p id="j-no" class="err" hidden>تعذّر العثور على حوالة بهذا الاسم. يُرجى التحقق من الاسم وإعادة إرسال الطلب.</p>
@@ -185,11 +185,11 @@
 </div>
 </dialog>
 <dialog id="proof" aria-labelledby="pr-title">
-<div class="top"><h2 id="pr-title">إثبات التحويل</h2><button id="pr-close">رجوع</button></div>
+<div class="top"><h2 id="pr-title" tabindex="-1" autofocus>إثبات التحويل</h2><button id="pr-close">رجوع</button></div>
 <div class="in"><img id="pr-img" alt="صورة إثبات التحويل"></div>
 </dialog>
 <dialog id="install" aria-labelledby="i-title">
-<div class="top"><h2 id="i-title">تثبيت التطبيق</h2><button id="i-close">رجوع</button></div>
+<div class="top"><h2 id="i-title" tabindex="-1" autofocus>تثبيت التطبيق</h2><button id="i-close">رجوع</button></div>
 <div class="in"><p>تظهر الأجندة بأيقونة مستقلة على الشاشة الرئيسية، وتُفتح كأي تطبيق.</p>
 <div id="i-ios" hidden><h3>على iPhone</h3><ol><li>يُرجى فتح الأجندة في متصفح Safari.</li><li>اختيار زر المشاركة <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li><li>اختيار "إضافة إلى الشاشة الرئيسية"، ثم "إضافة".</li></ol></div>
 <div id="i-and" hidden><h3>على Android</h3><ol><li>يُرجى فتح الأجندة في متصفح Chrome.</li><li>فتح قائمة المتصفح <b>⋮</b></li><li>اختيار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".</li></ol></div>
