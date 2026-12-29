@@ -93,7 +93,12 @@ function gate(name){ // null = الأجندة مفتوحة
   for(const i of['l-msg','s-msg','p-msg'])$(i).hidden=true}
 const say=(i,m,good)=>{$(i).textContent=m;$(i).className=good?'ok':'err';$(i).hidden=false};
 const TAKEN='اسم المستخدم محجوز. يُرجى اختيار اسم آخر، أو تسجيل الدخول إذا كان هذا حسابك.',BADUSER='يُرجى إدخال اسم مستخدم من 3 أحرف إنجليزية أو أرقام على الأقل، من دون مسافات.',NOMATCH='كلمتا المرور غير متطابقتين.';
-const NAMES=['s-n1','s-n2','s-n3','s-n4'];
+const NAMES=['s-n1','s-n2','s-n3','s-n4'],MINE=['m-n1','m-n2','m-n3','m-n4'];
+const readName=ids=>ids.map(i=>$(i).value.trim().replace(/\s+/g,' '));
+const badName=four=>four.some(x=>!x)?'يُرجى إدخال الاسم الرباعي كاملاً.':four.some(x=>!/^[\u0621-\u0652\u0671][\u0621-\u0652\u0671 -]+$/.test(x))?'يُرجى كتابة الاسم باللغة العربية.':'';
+// الاسم محفوظ نصاً واحداً؛ يُوزَّع على الخانات الأربع مع إبقاء الأسماء المركبة معاً (عبد الرحمن، نور الدين، أبو زيد)
+const splitName=s=>{const w=[];for(const x of String(s||'').split(/\s+/).filter(Boolean)){if(w.length&&(/(^|\s)(عبد|[أا]بو|[آا]ل|بن|ابن)$/.test(w.at(-1))||/^(الدين|الله)$/.test(x)))w[w.length-1]+=' '+x;else w.push(x)}
+  return w.length>3?[...w.slice(0,3),w.slice(3).join(' ')]:[w[0]||'',w.length>2?w[1]:'','',w.length>1?w.at(-1):'']};
 const why=e=>({invalid_credentials:'اسم المستخدم أو كلمة المرور غير صحيحة.',email_not_confirmed:'لم يُفعَّل هذا الحساب بعد.',user_banned:'هذا الحساب موقوف.',
   user_already_exists:TAKEN,email_exists:TAKEN,signup_disabled:'إنشاء الحسابات غير متاح حالياً.',
   email_address_invalid:BADUSER,validation_failed:BADUSER,
@@ -107,7 +112,7 @@ function onAuth(event,session){
   if(!next){
     uid=null;recovering=false;mem={active:true};reqs=[];if(tab==='admin')tab='day';$('j-payer').value='';clearProof();cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
-    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title','s-phone','m-phone',...NAMES])$(i).value='';
+    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title','s-phone','m-phone','m-titl',...NAMES,...MINE])$(i).value='';
     $('note').textContent='جارٍ تحميل الأجندة…';render();
     if($('login').hidden)gate('login');return}
   const fresh=next!==uid;uid=next;myId=session.user.email||'';myPhone=String(session.user.user_metadata?.phone||'');$('m-user').textContent=$('p-user').value=showId(myId);$('me').hidden=false;
@@ -142,9 +147,8 @@ $('signup').onsubmit=e=>{e.preventDefault();const user=$('s-user').value.trim(),
   if(!goodUser(user))return say('s-msg',BADUSER);
   if(password.length<10)return say('s-msg','يجب ألا تقل كلمة المرور عن 10 أحرف.');
   if(password!==$('s-pass2').value)return say('s-msg',NOMATCH);
-  const four=NAMES.map(i=>$(i).value.trim().replace(/\s+/g,' ')),name=four.join(' '),titl=$('s-title').value.trim();
-  if(four.some(x=>!x))return say('s-msg','يُرجى إدخال الاسم الرباعي كاملاً.');
-  if(four.some(x=>!/^[\u0621-\u0652\u0671][\u0621-\u0652\u0671 -]+$/.test(x)))return say('s-msg','يُرجى كتابة الاسم باللغة العربية.');
+  const four=readName(NAMES),name=four.join(' '),titl=$('s-title').value.trim(),wrong=badName(four);
+  if(wrong)return say('s-msg',wrong);
   const phone=$('s-phone').value;
   if(!goodPhone(phone))return say('s-msg',BADPHONE);
   busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password,...(phone&&{options:{data:{phone}}})}));
@@ -165,10 +169,12 @@ $('passform').onsubmit=e=>{e.preventDefault();const old=$('p-old').value,passwor
     sb.auth.signOut({scope:'others'}).catch(()=>{});
   }catch(x){say('p-msg',x?.code==='invalid_credentials'?'كلمة المرور الحالية غير صحيحة.':why(x))}})};
 $('p-cancel').onclick=()=>gate(null);
-$('me').onclick=()=>{const p=profiles[uid]||{};$('m-name').value=p.name||'';$('m-titl').value=p.title||'';$('m-phone').value=myPhone;$('m-msg').hidden=true;$('prof').hidden=!sharing;$('account').showModal()};
-$('prof').onsubmit=e=>{e.preventDefault();const name=$('m-name').value.trim().slice(0,80),title=$('m-titl').value.trim().slice(0,20);
+$('me').onclick=()=>{const p=profiles[uid]||{};splitName(p.name).forEach((x,i)=>$(MINE[i]).value=x);$('m-titl').value=p.title||'';$('m-phone').value=myPhone;$('m-msg').hidden=true;$('prof').hidden=!sharing;$('account').showModal()};
+$('prof').onsubmit=e=>{e.preventDefault();const four=readName(MINE),name=four.filter(Boolean).join(' '),title=$('m-titl').value.trim().slice(0,20);
   const phone=$('m-phone').value;
-  if(!name)return say('m-msg','يُرجى إدخال الاسم.');
+  // الحسابات القديمة: لا يُطلب إكمال الاسم إلا عند تعديله
+  const old=(profiles[uid]?.name||'').trim().replace(/\s+/g,' '),wrong=name&&name===old?'':badName(four);
+  if(wrong)return say('m-msg',wrong);
   if(!goodPhone(phone))return say('m-msg',BADPHONE);
   busy('m-save',async()=>{try{must(await sb.from('profiles').upsert({user_id:uid,name,title,updated_at:new Date().toISOString()}));profiles[uid]={user_id:uid,name,title};if(phone!==myPhone){must(await sb.auth.updateUser({data:{phone}}));myPhone=phone}say('m-msg','تم الحفظ.',true)}catch{say('m-msg','تعذّر الحفظ. يُرجى التحقق من الاتصال بالإنترنت.')}})};$('m-close').onclick=()=>$('account').close();
 $('m-pass').onclick=()=>{$('account').close();openPass()};

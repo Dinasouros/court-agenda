@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header>
@@ -39,13 +39,14 @@
 </form>
 <form id="signup" novalidate hidden>
 <h2>إنشاء حساب جديد</h2>
-<label>اسم المستخدم<input id="s-user" name="username" autocomplete="username" maxlength="30" autocapitalize="none" spellcheck="false"><small>بالأحرف الإنجليزية أو الأرقام، مثال: ahmad.ali</small></label>
+<div class="sect"><h3>بيانات الدخول</h3><p>يُرجى حفظها في مكان آمن.</p></div>
+<label>اسم المستخدم (بالأحرف الإنجليزية)<input id="s-user" name="username" autocomplete="username" maxlength="30" autocapitalize="none" spellcheck="false" placeholder="ahmad.ali"></label>
 <label>كلمة المرور (10 أحرف على الأقل)<span class="pw"><input id="s-pass" type="password" name="password" autocomplete="new-password"><button type="button" data-show="s-pass" aria-label="إظهار كلمة المرور"></button></span></label>
 <label>تأكيد كلمة المرور<span class="pw"><input id="s-pass2" type="password" autocomplete="new-password"><button type="button" data-show="s-pass2" aria-label="إظهار كلمة المرور"></button></span></label>
-<p class="mut" id="s-keep">يُرجى حفظ اسم المستخدم وكلمة المرور في مكان آمن.</p>
-<fieldset class="four"><legend>الاسم الرباعي (باللغة العربية)</legend><label>الاسم الأول<input id="s-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="s-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="s-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="s-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></fieldset>
+<div class="sect line"><h3>الاسم الرباعي (باللغة العربية)</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p></div>
+<div class="four"><label>الاسم الأول<input id="s-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="s-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="s-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="s-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div>
 <label>اللقب (اختياري)<input id="s-title" class="rtl" placeholder="مثال: م." autocomplete="off"></label>
-<label>رقم الهاتف (اختياري)<input id="s-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"><small>للتواصل معك عند نسيان كلمة المرور. لا يظهر للمحامين الآخرين.</small></label>
+<label>رقم الهاتف (اختياري)<input id="s-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label>
 <p id="s-msg" role="alert" hidden></p>
 <button class="main" id="s-go">إنشاء الحساب</button>
 <button type="button" class="link" id="s-back">لديّ حساب، تسجيل الدخول</button>
@@ -139,10 +140,9 @@
 </dialog>
 <dialog id="account" aria-labelledby="m-title">
 <div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
-<div class="in"><p class="mut">اسم المستخدم</p><p><bdi id="m-user"></bdi></p>
-<form id="prof" class="prof" novalidate><label>الاسم<input id="m-name" autocomplete="name"></label><label>اللقب (اختياري)<input id="m-titl" placeholder="مثال: م." autocomplete="off"></label><p class="mut w" style="font-size:14px">يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات.</p><label class="w">رقم الهاتف (اختياري)<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"><small>للتواصل معك عند نسيان كلمة المرور. لا يظهر للمحامين الآخرين.</small></label><p id="m-msg" class="w" hidden></p><button class="main w" id="m-save">حفظ</button></form>
+<div class="in"><form id="prof" class="box" novalidate><h3>بياناتي</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p><div class="four"><label>الاسم الأول<input id="m-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="m-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="m-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="m-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div><label>اللقب (اختياري)<input id="m-titl" class="rtl" placeholder="مثال: م." autocomplete="off"></label><label>رقم الهاتف (اختياري)<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label><p id="m-msg" hidden></p><button class="main" id="m-save">حفظ</button></form>
+<div class="box"><h3>الدخول</h3><p>اسم المستخدم: <bdi id="m-user"></bdi></p><div class="two"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out">تسجيل الخروج</button></div></div>
 <button class="sec wide" data-install>تثبيت التطبيق على الهاتف</button>
-<div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div>
 <div class="contact" hidden><b>تواصل معنا</b><a data-call>اتصال</a><a data-wa target="_blank" rel="noopener noreferrer">واتساب</a></div></div>
 </dialog>
 <dialog id="share" aria-labelledby="sh-title">
@@ -197,6 +197,6 @@
 </nav>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

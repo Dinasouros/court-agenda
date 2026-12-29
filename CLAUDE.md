@@ -64,3 +64,5 @@ Accounts (owner's choice, 2026-12-29): username and password only, no email or S
 The bottom bar holds الأجندة, البحث, قضية جديدة, (الطلبات for admins) and حسابي. "تواصل معنا" (call and WhatsApp) on login, حسابي and the membership window uses `join.support`. The login page has a navy top with a gold pattern (`pattern.svg`) and the form in a card (customer's choice); the diary itself stays plain.
 
 Updates: an installed app stays open on old code, so `freshen()` in app.js compares the `?v=` numbers with the server each time the app is shown and reloads once if they differ (never while a dialog is open or something is typed). Bumping `?v=` on every release is what triggers it.
+
+Form notes: one short note under each section heading, never under single fields (owner found scattered notes messy). حسابي uses the same four name boxes as sign-up; `splitName()` spreads the stored single name over them, and an old shorter name only has to be completed when it is edited.
