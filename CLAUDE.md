@@ -22,7 +22,7 @@ Tested in Chromium at 390px wide: the demo mode, the login flow against a mock o
 The public claude.ai prototype is an older single-file version kept for demos.
 
 ## Data model
-Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (اسم الدعوى), court, judge (labelled "الهيئة القضائية": the owner says it is the same as the judge; may hold several names), opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
+Case: `id, created, plaintiff, defendant, clientSide (plaintiff | defendant | ''), type (نوع الدعوى), court, judge (labelled "الهيئة القضائية": the owner says it is the same as the judge; may hold several names), opponentLawyer (وكيل الخصم), number, status (جارية | منتهية), notes, sessions[]`. At least one party is required.
 Hearing: `date (YYYY-MM-DD), time (HH:MM, optional), note (الإجراء المطلوب), naaba (إنابة, boolean), by/byId (only when a colleague added it)`
 Cases from the first prototype have `name, client, opponent` instead of parties; they still display and search.
 The owner is a Sharia lawyer. His paper diary line is: date, plaintiff / defendant (client underlined), "ق." judge (= الهيئة القضائية), case name, required action, (opposing counsel); a star means إنابة.

@@ -344,7 +344,7 @@ function renderView(){
   const c=find(openId);if(!c){$('view').close();return}
   const today=iso(new Date());$('v-name').textContent=title(c);
   $('v-edit').parentElement.hidden=!!c._owner;$('v-ro').hidden=!c._owner;if(c._owner)$('v-ro').textContent='قضية من أجندة '+ownerName(c)+'. يمكنك إضافة تأجيل فقط.';
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['اسم الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
+  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['نوع الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم القضية','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
   $('v-ses').innerHTML=steps(c)||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;$('v-del').textContent='حذف القضية';$('v-del').dataset.sure='';fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
@@ -399,16 +399,17 @@ function openForm(id,draft){if(blocked())return;
   fillLists();
   $('edit').showModal();$('edit').scrollTop=0}
 // الحقول المطلوبة. القضايا المحفوظة سابقاً من دونها يبقى تعديلها ممكناً، ولا يُقبل إفراغ حقل كان معبّأً
-const REQ={plaintiff:'المدعي',defendant:'المدعى عليه',clientSide:'الموكّل',number:'رقم القضية',type:'اسم الدعوى',court:'المحكمة',judge:'الهيئة القضائية'};
+const REQ=['plaintiff','defendant','clientSide','number','type','court','judge'];
 const unmark=()=>$('form').querySelectorAll('.miss').forEach(x=>x.classList.remove('miss'));
 $('form').addEventListener('input',e=>e.target.classList.remove('miss'));
 const fail=m=>{$('f-err').textContent=m;$('f-err').hidden=false;$('f-err').scrollIntoView({block:'center'})};
 $('form').onsubmit=async e=>{e.preventDefault();
   if(!store)return fail('لا تزال الأجندة قيد التحميل. يُرجى المحاولة بعد لحظات.');
   const o=readForm(),old=cases.find(x=>x.id===editId);
-  unmark();const miss=Object.keys(REQ).filter(k=>!o[k]&&(!old||old[k])),names=miss.map(k=>REQ[k]);miss.forEach(k=>$('f-'+k).classList.add('miss'));
-  if(!old&&!o.sessions[0]?.date){names.push('تاريخ الجلسة');$('f-ses').querySelector('[data-k=date]')?.classList.add('miss')}
-  if(names.length)return fail('يُرجى تعبئة الحقول المطلوبة: '+names.join('، ')+'.');
+  unmark();const miss=REQ.filter(k=>!o[k]&&(!old||old[k])).map(k=>$('f-'+k));
+  if(!old&&!o.sessions[0]?.date)miss.push($('f-ses').querySelector('[data-k=date]'));
+  miss.forEach(x=>x?.classList.add('miss'));
+  if(miss.length)return fail('يُرجى تعبئة الحقول المطلوبة.');
   if(o.clientSide&&!o[o.clientSide])return fail('يُرجى إدخال اسم الموكّل، أو تغيير صفته.');
   if(o.sessions.some(s=>!s.date&&(s.time||s.note||s.naaba)))return fail('توجد جلسة دون تاريخ. يُرجى تحديد تاريخها'+(old?' أو حذفها.':'.'));
   o.sessions=o.sessions.filter(s=>s.date);
