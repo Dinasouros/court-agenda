@@ -180,6 +180,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[dat
    غير العضو يتصفح فقط، وقاعدة البيانات نفسها ترفض الحفظ. إذا لم يُشغَّل الملف بعد فالجميع أعضاء. */
 let mem={active:true};
 const JOIN=CFG.join||{};
+// "تواصل معنا": يظهر في الدخول والحساب والعضوية عند وضع رقم في config.js
+if(/^\d{8,15}$/.test(JOIN.support||''))for(const x of document.querySelectorAll('.contact')){x.hidden=false;x.querySelector('[data-call]').href='tel:+'+JOIN.support;x.querySelector('[data-wa]').href='https://wa.me/'+JOIN.support}
 async function loadMember(){const{data,error}=await sb.rpc('membership');return error||!data?{active:true}:data}
 const demo=()=>{const at=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},c=(id,plaintiff,defendant,clientSide,type,court,judge,number,...s)=>({id:'demo'+id,demo:true,plaintiff,defendant,clientSide,type,court,judge,number,status:'جارية',sessions:s.map(([n,time,note])=>({date:at(n),time,note}))});return[
   c(1,'هالة سالم','سامي ناصر','plaintiff','نفقة زوجة','محكمة صويلح الشرعية','سمير','55/2026',[-20,'','الدور للخصم'],[0,'09:30','للتدقيق']),
@@ -196,7 +198,7 @@ function renderJoin(){
   $('j-has').hidden=!mem.proof;$('j-later').parentElement.querySelector('b').textContent=mem.proof?'استبدال الصورة':'إرفاق صورة إثبات التحويل (اختياري)';
   // وعد البريد يظهر فقط بعد تشغيل إرسال الرسائل فعلاً
   for(const x of document.querySelectorAll('.j-time'))x.textContent='قد تستغرق مراجعة الطلب مدة تصل إلى 24 ساعة. '+(JOIN.email&&!myId.endsWith(INNER)?'سيصلك إشعار بالبريد الإلكتروني فور البتّ فيه.':'ستظهر النتيجة هنا عند فتح الأجندة.');
-  $('j-help').hidden=!JOIN.support;if(JOIN.support)$('j-sup').href='https://wa.me/'+JOIN.support;
+  $('j-help').hidden=!JOIN.support;
   if(mem.active&&$('join').open){$('join').close();toast('تم تفعيل حسابك. أهلاً بك')}}
 // تُصغَّر الصورة على الجهاز وتُحفظ JPEG، فلا تنتقل معها بيانات الموقع أو الجهاز
 async function shrink(file){const b=await createImageBitmap(file);
