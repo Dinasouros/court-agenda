@@ -195,9 +195,9 @@ header{gap:10px}@media(max-width:400px){h1.brand b{font-size:16.5px}h1.brand img
 label small{display:block;margin-top:6px;font-size:14px}#sh-user{direction:ltr;text-align:left}
 input[type=tel]{direction:ltr!important;text-align:left!important}.rq a{color:var(--act);text-decoration:none}
 .contact:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.contact b{grid-column:1/-1;font-size:16px}.contact a{min-height:46px;display:grid;place-items:center;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--act)!important;font-weight:700;text-decoration:none}
-/* صفحة الدخول: أعلى كحلي بزخرفة ذهبية والنموذج في بطاقة */
-#gate{background:linear-gradient(var(--cal),var(--cal)) top/100% 300px no-repeat,var(--page);place-items:start center;position:relative}#gate::before{content:'';position:absolute;inset:0 0 auto;height:300px;background:url(pattern.svg) center top}#gate>div{position:relative;padding-top:26px}
-#gate h1.brand{margin-bottom:26px}#gate h1.brand b{color:#fff}#gate h1.brand small{color:#f2c974}#gate h1.brand img{background:#fff;border-radius:22px;padding:8px}
+/* صفحة الدخول: خلفية كحلية وميزان ذهبي والنموذج في بطاقة */
+#gate{background:#143c5a;place-items:start center}#gate>div{padding-top:4px}
+#gate h1.brand{margin-bottom:20px;gap:6px}#gate h1.brand b{color:#fff}#gate h1.brand small{color:#e8c06a}#gate h1.brand img{width:auto;height:clamp(84px,calc(30vh - 62px),210px)}
 #gate form,#g-wait{background:var(--bg);border-radius:18px;padding:22px 18px;box-shadow:0 6px 24px #1a4a6e30}#g-wait{text-align:center}
 #l-new{background:var(--page);border:1px solid var(--line);color:var(--act);font-weight:700}
 /* ملاحظة واحدة تحت عنوان كل قسم، لا تحت الحقول */
@@ -214,3 +214,6 @@ input[type=tel]{direction:ltr!important;text-align:left!important}.rq a{color:va
 .ses label,.form label,input{min-width:0}input[type=date],input[type=time]{max-width:100%}
 @supports(-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;direction:ltr}input::-webkit-date-and-time-value{text-align:right;margin:0}}
 .top h2:focus{outline:none}#f-clear{background:none;border:1px solid var(--line);color:var(--bad)}
+/* ميزان خافت خلف صفحات الأجندة؛ القضايا على بطاقات فتبقى مقروءة */
+html{background:var(--page)}body{background:none}body:not(.locked)::before{content:'';position:fixed;inset:0;z-index:-1;opacity:.09;background:url(scales.svg) center 78%/300px no-repeat;pointer-events:none}@media print{body::before{display:none!important}}
+body:has(#all-view:not([hidden]) #q-list .item)::before{display:none}
