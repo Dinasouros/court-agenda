@@ -86,6 +86,11 @@
 <div id="q-list"></div>
 </main>
 
+<main id="people-view" class="page" hidden>
+<h2 class="ttl">الزملاء</h2>
+<div id="p-list"></div>
+</main>
+
 <main id="admin-view" class="page" hidden>
 <h2 class="ttl">طلبات العضوية</h2>
 <p class="mut">يُرجى التحقق من وصول الحوالة باسم المحوِّل قبل التفعيل.</p>
@@ -138,6 +143,11 @@
 </form>
 <datalist id="types"></datalist><datalist id="lawyers"></datalist><datalist id="actions"></datalist><datalist id="courts"></datalist><datalist id="judges"></datalist>
 </dialog>
+<dialog id="person" aria-labelledby="n-title">
+<div class="top"><h2 id="n-title"></h2><button id="n-close">رجوع</button></div>
+<div class="in" id="n-list"></div>
+</dialog>
+
 <dialog id="account" aria-labelledby="m-title">
 <div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
 <div class="in"><form id="prof" class="box" novalidate><h3>بياناتي</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p><div class="four"><label>الاسم الأول<input id="m-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="m-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="m-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="m-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div><label>اللقب (اختياري)<input id="m-titl" class="rtl" placeholder="مثال: م." autocomplete="off"></label><label>رقم الهاتف (اختياري)<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label><p id="m-msg" hidden></p><button class="main" id="m-save">حفظ</button></form>
@@ -148,7 +158,7 @@
 <dialog id="share" aria-labelledby="sh-title">
 <div class="top"><h2 id="sh-title"></h2><button id="sh-close">رجوع</button></div>
 <div class="in"><p class="shq">الجلسات المراد مشاركتها</p><div id="sh-court" class="chips" role="radiogroup" aria-label="المحكمة"></div><p class="mut" id="sh-sum"></p>
-<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تظهر الجلسات لديه بكامل تفاصيلها، ويظهر لديك مباشرةً أي تأجيل يضيفه. تستمر المشاركة إلى أن يتم إيقافها.</p><label>اسم المستخدم للمحامي<input id="sh-user" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
+<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>بعد قبول الطلب، تظهر الجلسات لديه بكامل تفاصيلها، ويظهر لديك أي تأجيل يضيفه. تستمر المشاركة إلى أن يتم إيقافها.</p><label>اسم المستخدم للمحامي<input id="sh-user" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
 <div class="box"><h3>لمحامٍ غير مسجّل</h3><p>كشف بجلسات اليوم مرتّبة حسب المحكمة، للطباعة أو الإرسال بصيغة PDF.</p><button class="sec wide" id="sh-print">طباعة أو حفظ بصيغة PDF</button></div>
 </div>
 </dialog>
@@ -191,7 +201,8 @@
 <nav class="tabs" aria-label="القائمة">
 <button id="tab-day" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>الأجندة</button>
 <button id="tab-all"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>البحث</button>
-<button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>قضية جديدة</button>
+<button id="new" aria-label="قضية جديدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>قضية</button>
+<button id="tab-people" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c0-3.500 2.800-5.500 6.500-5.500s6.500 2 6.500 5.500zM15.500 4.800a3.500 3.500 0 010 6.400M18 14.500c2.200.7 3.500 2.400 3.500 5"/></svg>الزملاء</button>
 <button id="tab-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.5 .5 4.5 1.5M15 18l2.5 2.5L22 16"/></svg><span id="t-adm">الطلبات</span></button>
 <button id="me" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4 3.300-6 7.500-6s7.500 2 7.500 6z"/></svg>حسابي</button>
 </nav>

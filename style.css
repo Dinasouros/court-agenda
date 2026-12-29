@@ -204,3 +204,8 @@ input[type=tel]{direction:ltr!important;text-align:left!important}.rq a{color:va
 .sect h3{font-size:16px;margin:0}.sect p{font-size:14px;color:var(--mut);margin:4px 0 0}.sect.line{border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
 #account .box{gap:14px}#account .box h3+p{margin-top:-8px}#account .box input{width:100%}#account .box #m-msg.err{color:var(--bad)}#account .box #m-msg.ok{color:var(--act)}#m-user{color:var(--ink);font-weight:600}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{min-height:46px;padding:0 6px;border:1px solid var(--line);background:var(--page);color:var(--act);font-weight:700}
+/* قبول المشاركة والزملاء */
+.ask{display:grid;border:1.5px solid var(--act)}.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ans button,.shbar .ans button{min-height:44px;font-size:15px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--page);color:var(--bad)}.ans .main,.shbar .ans .main{background:var(--cal);color:#fff;border-color:var(--cal)}
+.who h3{display:flex;justify-content:space-between;align-items:center;gap:10px}.who p{margin:4px 0 0;font-size:14.5px}#people-view .ttl{margin-bottom:12px}
+.pt{font-size:16px;margin:18px 0 10px}.pt:first-child{margin-top:0}.pc{margin:0;padding:10px 16px;font-size:14px;color:var(--mut)}
+.item.who{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}.who .go{grid-row:1/3;grid-column:2;color:var(--act);font-weight:700;font-size:14px}.who p{grid-column:1}
