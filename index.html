@@ -15,13 +15,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header>
 <h1 class="brand"><img src="logo.svg" alt="" width="44" height="44"><span><b>أجندة القضايا</b><small>الشرعية</small></span></h1>
 <button class="main" id="top-new" hidden>+ قضية جديدة</button>
-<button id="me" hidden>حسابي</button>
+<button id="me" aria-label="حسابي" title="حسابي" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5 20.2c.8-3.7 3.6-5.6 7-5.6s6.200 1.900 7 5.600"/></svg></button>
 </header>
 
 <main id="gate" hidden><div>
@@ -29,8 +29,9 @@
 <p id="g-wait" role="status">جارٍ التحميل…</p>
 <form id="login" novalidate hidden>
 <h2>تسجيل الدخول</h2>
-<label>البريد الإلكتروني<input id="l-email" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
-<label>كلمة المرور<span class="pw"><input id="l-pass" type="password" name="password" autocomplete="current-password"><button type="button" data-show="l-pass">إظهار</button></span></label>
+<label>اسم المستخدم<input id="l-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>كلمة المرور<span class="pw"><input id="l-pass" type="password" name="password" autocomplete="current-password"><button type="button" data-show="l-pass" aria-label="إظهار كلمة المرور"></button></span></label>
+<label class="stay"><input id="l-stay" type="checkbox" checked><span>البقاء مسجَّل الدخول<small>يُرجى إلغاء الاختيار على الأجهزة المشتركة.</small></span></label>
 <p id="l-msg" role="alert" hidden></p>
 <button class="main" id="l-go">دخول</button>
 <button type="button" class="link" id="l-forgot">هل نسيت كلمة المرور؟</button>
@@ -39,19 +40,22 @@
 </form>
 <form id="signup" novalidate hidden>
 <h2>إنشاء حساب جديد</h2>
-<label>الاسم<input id="s-name" class="rtl" autocomplete="name"></label>
+<label>اسم المستخدم<input id="s-user" name="username" autocomplete="username" maxlength="30" autocapitalize="none" spellcheck="false"><small>بالأحرف الإنجليزية أو الأرقام، مثال: ahmad.ali</small></label>
+<label>كلمة المرور (10 أحرف على الأقل)<span class="pw"><input id="s-pass" type="password" name="password" autocomplete="new-password"><button type="button" data-show="s-pass" aria-label="إظهار كلمة المرور"></button></span></label>
+<label>تأكيد كلمة المرور<span class="pw"><input id="s-pass2" type="password" autocomplete="new-password"><button type="button" data-show="s-pass2" aria-label="إظهار كلمة المرور"></button></span></label>
+<p class="mut" id="s-keep">يُرجى حفظ اسم المستخدم وكلمة المرور في مكان آمن.</p>
+<fieldset class="four"><legend>الاسم الرباعي (باللغة العربية)</legend><label>الاسم الأول<input id="s-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="s-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="s-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="s-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></fieldset>
 <label>اللقب (اختياري)<input id="s-title" class="rtl" placeholder="مثال: م." autocomplete="off"></label>
-<label>البريد الإلكتروني<input id="s-email" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
-<label>كلمة المرور (10 أحرف على الأقل)<span class="pw"><input id="s-pass" type="password" name="password" autocomplete="new-password"><button type="button" data-show="s-pass">إظهار</button></span></label>
 <p id="s-msg" role="alert" hidden></p>
 <button class="main" id="s-go">إنشاء الحساب</button>
 <button type="button" class="link" id="s-back">لديّ حساب، تسجيل الدخول</button>
 </form>
 <form id="passform" novalidate hidden>
 <h2>كلمة مرور جديدة</h2>
-<input id="p-user" type="email" name="email" autocomplete="username" readonly aria-label="البريد الإلكتروني">
+<input id="p-user" name="username" autocomplete="username" readonly aria-label="اسم المستخدم">
 <label id="p-old-l">كلمة المرور الحالية<input id="p-old" type="password" autocomplete="current-password"></label>
-<label>كلمة المرور الجديدة (10 أحرف على الأقل)<span class="pw"><input id="p-new" type="password" autocomplete="new-password"><button type="button" data-show="p-new">إظهار</button></span></label>
+<label>كلمة المرور الجديدة (10 أحرف على الأقل)<span class="pw"><input id="p-new" type="password" autocomplete="new-password"><button type="button" data-show="p-new" aria-label="إظهار كلمة المرور"></button></span></label>
+<label>تأكيد كلمة المرور الجديدة<span class="pw"><input id="p-new2" type="password" autocomplete="new-password"><button type="button" data-show="p-new2" aria-label="إظهار كلمة المرور"></button></span></label>
 <p id="p-msg" class="err" role="alert" hidden></p>
 <button class="main" id="p-go">حفظ كلمة المرور</button>
 <button type="button" class="link" id="p-cancel">إلغاء</button>
@@ -135,7 +139,7 @@
 </dialog>
 <dialog id="account" aria-labelledby="m-title">
 <div class="top"><h2 id="m-title">حسابي</h2><button id="m-close">رجوع</button></div>
-<div class="in"><p class="mut">البريد الإلكتروني المسجَّل</p><p><bdi id="m-email"></bdi></p>
+<div class="in"><p class="mut">اسم المستخدم</p><p><bdi id="m-user"></bdi></p>
 <form id="prof" class="prof" novalidate><label>الاسم<input id="m-name" autocomplete="name"></label><label>اللقب (اختياري)<input id="m-titl" placeholder="مثال: م." autocomplete="off"></label><p class="mut w" style="font-size:14px">يظهر للمحامين الذين تشاركهم الجلسات.</p><p id="m-msg" class="w" hidden></p><button class="main w" id="m-save">حفظ الاسم</button></form>
 <button class="sec wide" data-install>تثبيت التطبيق على الهاتف</button>
 <div class="acts"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out" class="link">تسجيل الخروج</button></div></div>
@@ -143,7 +147,7 @@
 <dialog id="share" aria-labelledby="sh-title">
 <div class="top"><h2 id="sh-title"></h2><button id="sh-close">رجوع</button></div>
 <div class="in"><p class="shq">الجلسات المراد مشاركتها</p><div id="sh-court" class="chips" role="radiogroup" aria-label="المحكمة"></div><p class="mut" id="sh-sum"></p>
-<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تظهر الجلسات لديه بكامل تفاصيلها، ويظهر لديك مباشرةً أي تأجيل يضيفه. تستمر المشاركة إلى أن يتم إيقافها.</p><label>البريد الإلكتروني للمحامي<input id="sh-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
+<form id="sh-form" class="box" novalidate><h3>مع محامٍ مسجّل في الأجندة</h3><p>تظهر الجلسات لديه بكامل تفاصيلها، ويظهر لديك مباشرةً أي تأجيل يضيفه. تستمر المشاركة إلى أن يتم إيقافها.</p><label>اسم المستخدم للمحامي<input id="sh-user" autocapitalize="none" spellcheck="false" autocomplete="off"></label><p id="sh-msg" hidden></p><button class="main" id="sh-go">مشاركة</button><div id="sh-list"></div></form>
 <div class="box"><h3>لمحامٍ غير مسجّل</h3><p>كشف بجلسات اليوم مرتّبة حسب المحكمة، للطباعة أو الإرسال بصيغة PDF.</p><button class="sec wide" id="sh-print">طباعة أو حفظ بصيغة PDF</button></div>
 </div>
 </dialog>
@@ -188,8 +192,8 @@
 <button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>قضية جديدة</button>
 <button id="tab-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.5 .5 4.5 1.5M15 18l2.5 2.5L22 16"/></svg><span id="t-adm">الطلبات</span></button>
 </nav>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

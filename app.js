@@ -67,42 +67,59 @@ async function loadShares(me,turn){
   try{const[s,p]=await Promise.all([sb.from('shares').select('id,owner,colleague,owner_email,colleague_email,day,court'),sb.from('profiles').select('user_id,name,title')]);
     if(me!==uid||turn!==loading)return;shares=must(s);profiles=Object.fromEntries(must(p).map(x=>[x.user_id,x]));sharing=true}
   catch{shares=[];profiles={};sharing=false}}
-const who=(id,mail)=>{const p=profiles[id];return(p&&[p.title,p.name].filter(Boolean).join(' '))||mail||'زميل'};
+// اسم المستخدم يُحفظ في Supabase بصيغة بريد داخلي لا يستقبل رسائل (.invalid نطاق محجوز). الحسابات القديمة تدخل ببريدها
+const INNER='@agenda.invalid';
+const loginId=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+INNER};
+const showId=v=>String(v||'').replace(INNER,'');
+const goodUser=v=>/^[a-z0-9](?:[a-z0-9]|[._-](?=[a-z0-9])){2,29}$/i.test(v);
+const who=(id,mail)=>{const p=profiles[id];return(p&&[p.title,p.name].filter(Boolean).join(' '))||showId(mail)||'زميل'};
 const shLabel=s=>who(s.colleague,s.colleague_email)+(s.court?' · '+s.court:'');
 const ownerName=c=>{const s=shares.find(x=>x.owner===c._owner);return who(c._owner,s?.owner_email)};
 
 /* ---------- الدخول ---------- */
+// عين مفتوحة = كلمة المرور ظاهرة، وعين مشطوبة = مخفية
+function eye(b,on){b.setAttribute('aria-label',on?'إخفاء كلمة المرور':'إظهار كلمة المرور');b.setAttribute('aria-pressed',on);
+  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?'':'<path d="M4 3l16 18"/>'}</svg>`}
 function gate(name){ // null = الأجندة مفتوحة
   document.body.classList.toggle('locked',!!name);$('gate').hidden=!name;
   for(const i of['g-wait','login','signup','passform'])$(i).hidden=i!==name;
-  for(const i of['l-pass','s-pass','p-old','p-new']){$(i).value='';$(i).type='password'}
-  document.querySelectorAll('[data-show]').forEach(b=>b.textContent='إظهار');
+  for(const i of['l-pass','s-pass','s-pass2','p-old','p-new','p-new2']){$(i).value='';$(i).type='password'}
+  document.querySelectorAll('[data-show]').forEach(b=>eye(b,false));
   for(const i of['l-msg','s-msg','p-msg'])$(i).hidden=true}
 const say=(i,m,good)=>{$(i).textContent=m;$(i).className=good?'ok':'err';$(i).hidden=false};
-const why=e=>({invalid_credentials:'البريد الإلكتروني أو كلمة المرور غير صحيحة.',email_not_confirmed:'لم يُفعَّل هذا الحساب بعد.',user_banned:'هذا الحساب موقوف.',
-  user_already_exists:'يوجد حساب مسجَّل بهذا البريد الإلكتروني. يُرجى تسجيل الدخول.',email_exists:'يوجد حساب مسجَّل بهذا البريد الإلكتروني. يُرجى تسجيل الدخول.',signup_disabled:'إنشاء الحسابات غير متاح حالياً.',
-  email_address_invalid:'يُرجى إدخال بريد إلكتروني صحيح.',validation_failed:'يُرجى إدخال بريد إلكتروني صحيح.',
+const TAKEN='اسم المستخدم محجوز. يُرجى اختيار اسم آخر، أو تسجيل الدخول إذا كان هذا حسابك.',BADUSER='يُرجى إدخال اسم مستخدم من 3 أحرف إنجليزية أو أرقام على الأقل، من دون مسافات.',NOMATCH='كلمتا المرور غير متطابقتين.';
+const NAMES=['s-n1','s-n2','s-n3','s-n4'];
+const why=e=>({invalid_credentials:'اسم المستخدم أو كلمة المرور غير صحيحة.',email_not_confirmed:'لم يُفعَّل هذا الحساب بعد.',user_banned:'هذا الحساب موقوف.',
+  user_already_exists:TAKEN,email_exists:TAKEN,signup_disabled:'إنشاء الحسابات غير متاح حالياً.',
+  email_address_invalid:BADUSER,validation_failed:BADUSER,
   same_password:'يُرجى اختيار كلمة مرور مختلفة عن الحالية.',weak_password:'كلمة المرور ضعيفة. يُرجى اختيار كلمة مرور أطول وأكثر تعقيداً.'})[e?.code]
   ||(e?.status===429?'تم تجاوز عدد المحاولات المسموح به. يُرجى الانتظار قليلاً ثم المحاولة مرة أخرى.':'تعذّر الاتصال. يُرجى المحاولة مرة أخرى.');
 function openPass(){gate('passform');$('p-old-l').hidden=recovering;$('p-cancel').hidden=recovering}
+let myId='';
 function onAuth(event,session){
   if(event==='PASSWORD_RECOVERY')recovering=true;
   const next=session?.user?.id||null;
   if(!next){
     uid=null;recovering=false;mem={active:true};reqs=[];if(tab==='admin')tab='day';$('j-payer').value='';clearProof();cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
-    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-email').textContent='';$('p-user').value='';
+    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title',...NAMES])$(i).value='';
     $('note').textContent='جارٍ تحميل الأجندة…';render();
     if($('login').hidden)gate('login');return}
-  const fresh=next!==uid;uid=next;$('m-email').textContent=$('p-user').value=session.user.email||'';$('me').hidden=false;
+  const fresh=next!==uid;uid=next;myId=session.user.email||'';$('m-user').textContent=$('p-user').value=showId(myId);$('me').hidden=false;
   if(recovering)openPass();else if(fresh)gate(null);
   if(fresh){cases=[];ready=false;store=null;render();load()}
 }
+// "البقاء مسجَّل الدخول": عند إلغائه تُحفظ الجلسة في sessionStorage فتنتهي بإغلاق المتصفح
+let stay=true;try{stay=localStorage.getItem('stay')!=='0'}catch{}
+$('l-stay').checked=stay;$('l-stay').onchange=()=>{stay=$('l-stay').checked;try{localStorage.setItem('stay',stay?'1':'0')}catch{}};
+const vault={getItem:k=>sessionStorage.getItem(k)??localStorage.getItem(k),
+  setItem:(k,v)=>{(stay?sessionStorage:localStorage).removeItem(k);(stay?localStorage:sessionStorage).setItem(k,v)},
+  removeItem:k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)}};
 function connect(){
   if(!online)return useLocal();
   if(window.top!==window.self){$('g-wait').textContent='يُرجى فتح الأجندة في نافذة مستقلة.';return}
   const badLink=/error(_code)?=/.test(location.hash);
-  sb=supabase.createClient(CFG.url,CFG.key);
+  sb=supabase.createClient(CFG.url,CFG.key,{auth:{storage:vault}});
   // setTimeout: لا يجوز استدعاء Supabase من داخل هذا الحدث مباشرة
   sb.auth.onAuthStateChange((e,s)=>setTimeout(()=>{onAuth(e,s);
     if(badLink&&e==='INITIAL_SESSION'&&!s){history.replaceState(null,'',location.pathname);say('l-msg','انتهت صلاحية الرابط. يُرجى طلب رابط جديد.')}},0));
@@ -111,28 +128,31 @@ function connect(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&ready)load()});
 }
 async function busy(btn,f){$(btn).disabled=true;try{await f()}finally{$(btn).disabled=false}}
-$('login').onsubmit=e=>{e.preventDefault();const email=$('l-email').value.trim(),password=$('l-pass').value;
-  if(!email||!password)return say('l-msg','يُرجى إدخال البريد الإلكتروني وكلمة المرور.');
-  busy('l-go',async()=>{try{must(await sb.auth.signInWithPassword({email,password}))}catch(x){say('l-msg',why(x))}})};
-$('l-new').onclick=()=>{$('s-email').value=$('l-email').value;gate('signup');$('s-email').focus()};
+$('login').onsubmit=e=>{e.preventDefault();const user=$('l-user').value.trim(),password=$('l-pass').value;
+  if(!user||!password)return say('l-msg','يُرجى إدخال اسم المستخدم وكلمة المرور.');
+  busy('l-go',async()=>{try{must(await sb.auth.signInWithPassword({email:loginId(user),password}))}catch(x){say('l-msg',why(x))}})};
+$('l-new').onclick=()=>{gate('signup');$('s-user').focus()};
 $('s-back').onclick=()=>gate('login');
-$('signup').onsubmit=e=>{e.preventDefault();const email=$('s-email').value.trim(),password=$('s-pass').value;
-  if(!/^\S+@\S+\.\S+$/.test(email))return say('s-msg','يُرجى إدخال بريد إلكتروني صحيح.');
+$('signup').onsubmit=e=>{e.preventDefault();const user=$('s-user').value.trim(),password=$('s-pass').value;
+  if(!goodUser(user))return say('s-msg',BADUSER);
   if(password.length<10)return say('s-msg','يجب ألا تقل كلمة المرور عن 10 أحرف.');
-  const name=$('s-name').value.trim(),titl=$('s-title').value.trim();
-  if(!name)return say('s-msg','يُرجى إدخال الاسم.');
-  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}));
+  if(password!==$('s-pass2').value)return say('s-msg',NOMATCH);
+  const four=NAMES.map(i=>$(i).value.trim().replace(/\s+/g,' ')),name=four.join(' '),titl=$('s-title').value.trim();
+  if(four.some(x=>!x))return say('s-msg','يُرجى إدخال الاسم الرباعي كاملاً.');
+  if(four.some(x=>!/^[\u0621-\u0652\u0671][\u0621-\u0652\u0671 -]+$/.test(x)))return say('s-msg','يُرجى كتابة الاسم باللغة العربية.');
+  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password}));
     if(session)await sb.from('profiles').upsert({user_id:session.user.id,name:name.slice(0,80),title:titl.slice(0,20)}).then(()=>{},()=>{});
-    if(!session)say('s-msg','تم استلام الطلب. يُرجى فتح رسالة التفعيل المرسلة إلى بريدك الإلكتروني، ثم تسجيل الدخول.',true)}catch(x){say('s-msg',why(x))}})};
-$('l-forgot').onclick=()=>{const email=$('l-email').value.trim();
-  if(!email){say('l-msg','يُرجى إدخال البريد الإلكتروني أولاً، ثم الضغط على هذا الخيار.');return $('l-email').focus()}
+    if(!session)say('s-msg','إنشاء الحسابات غير متاح حالياً. يُرجى المحاولة لاحقاً.')}catch(x){say('s-msg',why(x))}})};
+$('l-forgot').onclick=()=>{const email=$('l-user').value.trim();
+  if(!email.includes('@'))return say('l-msg','لإعادة تعيين كلمة المرور، يُرجى التواصل مع إدارة الأجندة وتزويدها باسم المستخدم.');
   busy('l-forgot',async()=>{try{must(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));
     say('l-msg','إذا كان البريد الإلكتروني مسجَّلاً، فستصلك رسالة تتضمن رابطاً لتعيين كلمة مرور جديدة.',true)}catch(x){say('l-msg',why(x))}})};
 $('passform').onsubmit=e=>{e.preventDefault();const old=$('p-old').value,password=$('p-new').value;
   if(!recovering&&!old)return say('p-msg','يُرجى إدخال كلمة المرور الحالية.');
   if(password.length<10)return say('p-msg','يجب ألا تقل كلمة المرور عن 10 أحرف.');
+  if(password!==$('p-new2').value)return say('p-msg',NOMATCH);
   busy('p-go',async()=>{try{
-    if(!recovering)must(await sb.auth.signInWithPassword({email:$('p-user').value,password:old}));
+    if(!recovering)must(await sb.auth.signInWithPassword({email:myId,password:old}));
     must(await sb.auth.updateUser({password}));
     recovering=false;gate(null);toast('تم تغيير كلمة المرور');
     sb.auth.signOut({scope:'others'}).catch(()=>{});
@@ -145,7 +165,7 @@ $('prof').onsubmit=e=>{e.preventDefault();const name=$('m-name').value.trim().sl
 $('m-pass').onclick=()=>{$('account').close();openPass()};
 $('m-out').onclick=()=>busy('m-out',async()=>{try{must(await sb.auth.signOut({scope:'local'}))}catch{toast('تعذّر تسجيل الخروج. يُرجى التحقق من الاتصال بالإنترنت.')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[data-retry]');if(!b)return;
-  if(b.dataset.show){const i=$(b.dataset.show),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'إخفاء':'إظهار'}else load()});
+  if(b.dataset.show){const i=$(b.dataset.show),on=i.type==='password';i.type=on?'text':'password';eye(b,on)}else load()});
 
 /* ---------- العضوية (membership.sql) ----------
    غير العضو يتصفح فقط، وقاعدة البيانات نفسها ترفض الحفظ. إذا لم يُشغَّل الملف بعد فالجميع أعضاء. */
@@ -166,7 +186,7 @@ function renderJoin(){
   $('j-price').textContent=[JOIN.price,JOIN.period].filter(Boolean).join('، ');$('j-cliq').textContent=JOIN.cliq||'';
   $('j-has').hidden=!mem.proof;$('j-later').parentElement.querySelector('b').textContent=mem.proof?'استبدال الصورة':'إرفاق صورة إثبات التحويل (اختياري)';
   // وعد البريد يظهر فقط بعد تشغيل إرسال الرسائل فعلاً
-  for(const x of document.querySelectorAll('.j-time'))x.textContent='قد تستغرق مراجعة الطلب مدة تصل إلى 24 ساعة. '+(JOIN.email?'سيصلك إشعار بالبريد الإلكتروني فور البتّ فيه.':'ستظهر النتيجة هنا عند فتح الأجندة.');
+  for(const x of document.querySelectorAll('.j-time'))x.textContent='قد تستغرق مراجعة الطلب مدة تصل إلى 24 ساعة. '+(JOIN.email&&!myId.endsWith(INNER)?'سيصلك إشعار بالبريد الإلكتروني فور البتّ فيه.':'ستظهر النتيجة هنا عند فتح الأجندة.');
   $('j-help').hidden=!JOIN.support;if(JOIN.support)$('j-sup').href='https://wa.me/'+JOIN.support;
   if(mem.active&&$('join').open){$('join').close();toast('تم تفعيل حسابك. أهلاً بك')}}
 // تُصغَّر الصورة على الجهاز وتُحفظ JPEG، فلا تنتقل معها بيانات الموقع أو الجهاز
@@ -196,16 +216,16 @@ async function loadRequests(){if(!mem.admin){reqs=[];return}const me=uid;
   try{const r=must(await sb.rpc('list_join_requests'));if(me!==uid)return;reqs=r}catch{if(me!==uid)return;reqs=null}renderAdmin()}
 function renderAdmin(){$('tab-admin').hidden=!ready||!mem.admin;$('t-adm').textContent='الطلبات'+(reqs?.length?' ('+reqs.length+')':'');
   $('m-list').innerHTML=!mem.admin?'':!reqs?'<div class="empty"><p>تعذّر تحميل الطلبات.</p><button data-reqs>إعادة المحاولة</button></div>'
-    :reqs.map(x=>`<section class="court rq"><p class="n">${esc(x.payer)}</p><p class="mut">اسم المحوِّل</p><dl>${x.name?`<dt>صاحب الحساب</dt><dd>${esc(x.name)}</dd>`:''}<dt>البريد</dt><dd><bdi>${esc(x.email)}</bdi></dd><dt>تاريخ الطلب</dt><dd>${esc(fFull(new Date(x.created_at)))}</dd></dl>${x.has_proof?`<button class="sec wide pv" data-proof="${esc(x.user_id)}">عرض إثبات التحويل</button>`:'<p class="mut pv">لم يُرفق إثبات تحويل.</p>'}<div class="rqb"><button class="main" data-activate="${esc(x.user_id)}">تفعيل</button><button class="sec" data-decline="${esc(x.user_id)}">رفض</button></div></section>`).join('')||'<div class="empty"><p>لا توجد طلبات جديدة.</p></div>'}
+    :reqs.map(x=>`<section class="court rq"><p class="n">${esc(x.payer)}</p><p class="mut">اسم المحوِّل</p><dl>${x.name?`<dt>صاحب الحساب</dt><dd>${esc(x.name)}</dd>`:''}<dt>اسم المستخدم</dt><dd><bdi>${esc(showId(x.email))}</bdi></dd><dt>تاريخ الطلب</dt><dd>${esc(fFull(new Date(x.created_at)))}</dd></dl>${x.has_proof?`<button class="sec wide pv" data-proof="${esc(x.user_id)}">عرض إثبات التحويل</button>`:'<p class="mut pv">لم يُرفق إثبات تحويل.</p>'}<div class="rqb"><button class="main" data-activate="${esc(x.user_id)}">تفعيل</button><button class="sec" data-decline="${esc(x.user_id)}">رفض</button></div></section>`).join('')||'<div class="empty"><p>لا توجد طلبات جديدة.</p></div>'}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-join],[data-activate],[data-decline],[data-reqs],[data-proof]');if(!b)return;const d=b.dataset;
   if('join'in d)return openJoin();if('reqs'in d)return loadRequests();
   if(d.proof){b.disabled=true;try{const u=must(await sb.rpc('get_proof',{p_user:d.proof}));if(!/^data:image\/jpeg;base64,/.test(u||''))throw 0;$('pr-img').src=u;$('proof').showModal()}catch{toast('تعذّر تحميل الصورة. يُرجى المحاولة مرة أخرى.')}b.disabled=false;return}
-  const yes=!!d.activate,user=d.activate||d.decline;
+  const yes=!!d.activate,user=d.activate||d.decline,mail=reqs?.find(x=>x.user_id===user)?.email||'';
   if(!d.sure){renderAdmin();const n=$('m-list').querySelector(`[data-${yes?'activate':'decline'}="${user}"]`);if(n){n.dataset.sure='1';n.textContent=yes?'تأكيد استلام المبلغ':'تأكيد الرفض'}return}
   b.disabled=true;let until=null;if(JOIN.months){const t=new Date();t.setMonth(t.getMonth()+JOIN.months);until=iso(t)}
   try{if(yes)must(await sb.rpc('activate_member',{p_user:user,p_until:until}));else must(await sb.rpc('decline_request',{p_user:user}));
     let m=yes?'تم تفعيل الحساب':'تم رفض الطلب';
-    if(JOIN.email){const{error}=await sb.functions.invoke('notify-member',{body:{user}});m+=error?'، وتعذّر إرسال رسالة البريد الإلكتروني':'، وتم إشعار صاحبه بالبريد الإلكتروني'}
+    if(JOIN.email&&!mail.endsWith(INNER)){const{error}=await sb.functions.invoke('notify-member',{body:{user}});m+=error?'، وتعذّر إرسال رسالة البريد الإلكتروني':'، وتم إشعار صاحبه بالبريد الإلكتروني'}
     toast(m)}
   catch{toast('تعذّر إتمام العملية. تم تحديث القائمة، يُرجى المحاولة مرة أخرى.')}loadRequests()});
 
@@ -368,13 +388,13 @@ function renderShare(){const all=byCourt(dayOwn()),v=shCourt();
   $('sh-sum').textContent=count(l.length)+(shCourt()?'':' في '+plural(courts,'محكمة واحدة','محكمتين','محاكم','محكمة'));
   $('sh-form').hidden=!online||!sharing;
   $('sh-list').innerHTML=shares.filter(s=>s.owner===uid&&s.day===sel).map(s=>`<div class="shbar"><span>مشاركة مع <b>${esc(shLabel(s))}</b></span><button type="button" data-unshare="${esc(s.id)}">إيقاف</button></div>`).join('')}
-$('d-share').onclick=()=>{if(blocked())return;$('sh-email').value='';$('sh-msg').hidden=true;shSel='';renderShare();$('share').showModal()};
+$('d-share').onclick=()=>{if(blocked())return;$('sh-user').value='';$('sh-msg').hidden=true;shSel='';renderShare();$('share').showModal()};
 $('sh-court').onclick=e=>{const b=e.target.closest('[data-court]');if(b){shSel=b.dataset.court;renderShare()}};
 $('sh-close').onclick=()=>$('share').close();
-$('sh-form').onsubmit=e=>{e.preventDefault();const email=$('sh-email').value.trim();
-  if(!/^\S+@\S+\.\S+$/.test(email))return say('sh-msg','يُرجى إدخال البريد الإلكتروني الذي سجّل به المحامي في الأجندة.');
-  busy('sh-go',async()=>{try{must(await sb.rpc('share_day',{p_email:email,p_day:sel,p_court:shCourt()}));await loadShares(uid,loading);$('sh-email').value='';$('sh-msg').hidden=true;render();toast('تمت المشاركة')}
-    catch(x){const m=String(x?.message||'');say('sh-msg',/no_account/.test(m)?'لا يوجد حساب مسجَّل بهذا البريد الإلكتروني. يمكن للمحامي إنشاء حساب أولاً، أو يمكنك استخدام الطباعة.':/self/.test(m)?'لا يمكن المشاركة مع حسابك نفسه.':'تعذّرت المشاركة. يُرجى التحقق من الاتصال بالإنترنت ثم المحاولة مرة أخرى.')}})};
+$('sh-form').onsubmit=e=>{e.preventDefault();const user=$('sh-user').value.trim();
+  if(!user)return say('sh-msg','يُرجى إدخال اسم المستخدم الخاص بالمحامي في الأجندة.');
+  busy('sh-go',async()=>{try{must(await sb.rpc('share_day',{p_email:loginId(user),p_day:sel,p_court:shCourt()}));await loadShares(uid,loading);$('sh-user').value='';$('sh-msg').hidden=true;render();toast('تمت المشاركة')}
+    catch(x){const m=String(x?.message||'');say('sh-msg',/no_account/.test(m)?'لا يوجد حساب بهذا الاسم. يمكن للمحامي إنشاء حساب أولاً، أو يمكنك استخدام الطباعة.':/self/.test(m)?'لا يمكن المشاركة مع حسابك نفسه.':'تعذّرت المشاركة. يُرجى التحقق من الاتصال بالإنترنت ثم المحاولة مرة أخرى.')}})};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-unshare]');if(!b)return;b.disabled=true;
   try{must(await sb.from('shares').delete().eq('id',b.dataset.unshare));shares=shares.filter(s=>s.id!==b.dataset.unshare);render();toast('تم إيقاف المشاركة')}
   catch{b.disabled=false;toast('تعذّر إيقاف المشاركة. يُرجى المحاولة مرة أخرى.')}});

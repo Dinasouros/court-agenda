@@ -58,3 +58,5 @@ Installable (PWA): `manifest.webmanifest`, `icon*.png`, install button on the lo
 Tests (outside the repo): PGlite RLS tests for schema.sql + sharing.sql, and a two-lawyer browser test against a fake Supabase backed by PGlite.
 
 Deleting: a colleague cannot delete shared cases. If the owner deletes a case or a hearing, it disappears for the colleague too (same row, no copies).
+
+Accounts (owner's choice, 2026-12-29): username and password only, no email or SMS, so nothing is verified. A username is stored in Supabase as `<username>@agenda.invalid` (reserved domain, can never receive mail), so "Confirm email" must stay OFF in Supabase. Accounts from before keep signing in with their email, typed in the same field. Sharing is by username. Sign-up asks for the four-part Arabic name and the password twice. There is no self-service reset for username accounts: the project owner resets the password in Supabase. Login has "البقاء مسجَّل الدخول" (on by default; off = the session is in sessionStorage only, `vault` in app.js). An earlier phone/email version with codes is on the local branch `phone-email-backup`.
