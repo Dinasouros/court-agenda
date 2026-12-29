@@ -306,9 +306,9 @@ function renderPeople(){
   const all={};for(const s of shares){const out=s.owner===uid,id=out?s.colleague:s.owner;(all[id]=all[id]||{id,mail:out?s.colleague_email:s.owner_email,l:[]}).l.push(s)}
   const list=Object.values(all);for(const p of list){p.l.sort((a,b)=>b.day.localeCompare(a.day));p.name=who(p.id,p.mail);p.ask=p.l.some(s=>s.colleague===uid&&stat(s)==='pending')}
   list.sort((a,b)=>b.ask-a.ask||b.l[0].day.localeCompare(a.l[0].day));
-  const days=n=>plural(n,'يوم واحد','يومان','أيام','يوماً');
+  const days=n=>plural(n,'يوم واحد','يومين','أيام','يوماً');
   $('p-list').innerHTML=!ready?'':list.map(p=>{const out=p.l.filter(s=>s.owner===uid).length,inn=p.l.length-out;
-    return `<button class="item who" data-person="${esc(p.id)}"><h3>${esc(p.name)}${p.ask?'<span class="tag">طلب جديد</span>':''}</h3><span class="go">عرض</span><p class="mut">${[out&&'منك: '+days(out),inn&&'إليك: '+days(inn)].filter(Boolean).join(' · ')}</p></button>`}).join('')
+    return `<button class="item who" data-person="${esc(p.id)}"><h3>${esc(p.name)}</h3><span class="go${p.ask?' new':''}">${p.ask?'طلب جديد':'عرض'}</span><p class="mut">${[inn&&'وصلتك جلسات '+days(inn),out&&'شاركتَ جلسات '+days(out)].filter(Boolean).join(' · ')}</p></button>`}).join('')
     ||'<div class="empty"><h3>لا توجد مشاركات بعد</h3><p>يظهر هنا كل محامٍ تتبادل معه الجلسات. للمشاركة، يُرجى فتح يوم فيه جلسات واختيار "مشاركة جلسات اليوم".</p></div>';
   if(!$('person').open)return;const p=all[person];if(!p){$('person').close();return}
   $('n-title').textContent=p.name;
