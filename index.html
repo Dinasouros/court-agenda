@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>أجندة القضايا الشرعية</title>
@@ -15,12 +15,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <header>
 <h1 class="brand"><img src="logo.svg" alt="" width="44" height="44"><span><b>أجندة القضايا</b><small>الشرعية</small></span></h1>
-<button class="main" id="top-new" hidden>+ قضية جديدة</button>
 </header>
 
 <main id="gate" hidden><div>
@@ -30,7 +29,7 @@
 <h2>تسجيل الدخول</h2>
 <label>اسم المستخدم<input id="l-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
 <label>كلمة المرور<span class="pw"><input id="l-pass" type="password" name="password" autocomplete="current-password"><button type="button" data-show="l-pass" aria-label="إظهار كلمة المرور"></button></span></label>
-<label class="stay"><input id="l-stay" type="checkbox" checked><span>البقاء مسجَّل الدخول<small>يُرجى إلغاء الاختيار على الأجهزة المشتركة.</small></span></label>
+<label class="stay"><input id="l-stay" type="checkbox" checked><span>البقاء مسجَّل الدخول</span></label>
 <p id="l-msg" role="alert" hidden></p>
 <button class="main" id="l-go">دخول</button>
 <button type="button" class="link" id="l-forgot">هل نسيت كلمة المرور؟</button>
@@ -198,6 +197,6 @@
 </nav>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

@@ -281,7 +281,6 @@ function render(){
   const box={};for(const s of shares)if(s.colleague===uid&&s.day>=today){const k=s.owner+'|'+s.day;(box[k]=box[k]||{s,courts:[]}).courts.push(s.court)}
   $('inbox').innerHTML=!ready?'':Object.values(box).sort((a,b)=>a.s.day.localeCompare(b.s.day)).map(({s,courts})=>`<button class="shbar inb${s.day===sel?' on':''}" data-day="${s.day}"><span>شاركك <b>${esc(who(s.owner,s.owner_email))}</b> جلسات ${esc(fDay(s.day))}${courts.includes('')?'':' · '+esc(courts.join('، '))}</span><span class="go">عرض</span></button>`).join('');
   renderJoin();renderAdmin();if($('share').open)renderShare();
-  $('top-new').hidden=!ready||tab!=='day';
   renderSearch();if(openId)renderView();if($('hearing').open)renderPick();
 }
 const line=c=>{const nm=q=>c[q]?(c.clientSide===q?'<b>'+esc(c[q])+'</b>':esc(c[q])):'';if(!c.plaintiff&&!c.defendant)return title(c)?esc(title(c)):'';return [nm('plaintiff'),nm('defendant')].filter(Boolean).join(' <i>ضد</i> ')};
@@ -416,7 +415,7 @@ $('sh-print').onclick=()=>{const l=dayPick(),me=who(uid,'');
 /* ---------- الأزرار ---------- */
 const go=t=>{tab=t;render();scrollTo(0,0)};
 const move=n=>{const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);render()};
-$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('tab-admin').onclick=()=>{go('admin');loadRequests()};$('new').onclick=()=>openForm();$('top-new').onclick=()=>openForm();
+$('tab-day').onclick=()=>go('day');$('tab-all').onclick=()=>go('all');$('tab-admin').onclick=()=>{go('admin');loadRequests()};$('new').onclick=()=>openForm();
 const step=n=>{if(calOpen)return move(n);const d=day(sel);d.setDate(d.getDate()+7*n);sel=iso(d);month=sel.slice(0,7);render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('month').onclick=()=>{calOpen=!calOpen;month=sel.slice(0,7);render()};
@@ -444,3 +443,10 @@ $('i-close').onclick=()=>$('install').close();
 if(online)gate('g-wait');
 render();connect();
 }
+/* التطبيق المثبَّت على الهاتف يبقى مفتوحاً على نسخة قديمة: عند كل فتح نقارن أرقام النسخ ?v= ونعيد التحميل إن تغيّرت.
+   لا إعادة تحميل أثناء الكتابة أو عند فتح نافذة، ومرة واحدة فقط لكل نسخة حتى لا تتكرر. */
+const versions=h=>(h.match(/[\w.]+\?v=\d+/g)||[]).join(),mine=versions(document.documentElement.outerHTML);
+const busy=()=>!!document.querySelector('dialog[open]')||[...document.querySelectorAll('input:not([type=checkbox]),textarea')].some(e=>e.offsetParent&&e.value);
+async function freshen(){if(document.hidden||busy())return;try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const v=versions(await r.text());
+  if(v&&v!==mine&&!document.hidden&&!busy()&&sessionStorage.getItem('agenda-v')!==v){sessionStorage.setItem('agenda-v',v);location.reload()}}catch{}}
+if(location.protocol.startsWith('http')){document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen)}
