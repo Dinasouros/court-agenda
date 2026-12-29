@@ -217,3 +217,4 @@ input[type=tel]{direction:ltr!important;text-align:left!important}.rq a{color:va
 /* ميزان خافت خلف صفحات الأجندة؛ القضايا على بطاقات فتبقى مقروءة */
 html{background:var(--page)}body{background:none}body:not(.locked)::before{content:'';position:fixed;inset:0;z-index:-1;opacity:.09;background:url(scales.svg) center 78%/300px no-repeat;pointer-events:none}@media print{body::before{display:none!important}}
 body:has(#all-view:not([hidden]) #q-list .item)::before{display:none}
+.star{color:var(--bad);font-style:normal;font-weight:700;margin-inline-start:4px}.req{margin:0 0 12px;font-size:14px}.req .star{margin:0}.miss{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}

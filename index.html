@@ -123,15 +123,15 @@
 <dialog id="edit" aria-labelledby="e-title">
 <form id="form" novalidate>
 <div class="top"><h2 id="e-title" tabindex="-1" autofocus>قضية جديدة</h2><button type="button" id="e-close">رجوع</button></div>
-<div class="in"><div class="form">
-<label>المدعي<input id="f-plaintiff" autocomplete="off"></label>
-<label>المدعى عليه<input id="f-defendant" autocomplete="off"></label>
+<div class="in"><p class="mut req"><i class="star" aria-hidden="true">*</i> حقل مطلوب</p><div class="form">
+<label>المدعي<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-plaintiff" autocomplete="off"></label>
+<label>المدعى عليه<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-defendant" autocomplete="off"></label>
 <p id="f-err" class="err w" role="alert" hidden></p>
-<label class="w">الموكّل<select id="f-clientSide"><option value="">غير محدد</option><option value="plaintiff">المدعي</option><option value="defendant">المدعى عليه</option></select></label>
-<label class="w">رقم القضية<input id="f-number" placeholder="مثال: 55/2026" autocomplete="off"></label>
-<label class="w">اسم الدعوى<input id="f-type" list="types" autocomplete="off"></label>
-<label>المحكمة<input id="f-court" list="courts" autocomplete="off"></label>
-<label>الهيئة القضائية<input id="f-judge" placeholder="أسماء القضاة" autocomplete="off"></label>
+<label class="w">الموكّل<i class="star" aria-hidden="true">*</i><select aria-required="true" id="f-clientSide"><option value="">يُرجى الاختيار</option><option value="plaintiff">المدعي</option><option value="defendant">المدعى عليه</option></select></label>
+<label class="w">رقم القضية<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-number" placeholder="مثال: 55/2026" autocomplete="off"></label>
+<label class="w">اسم الدعوى<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-type" list="types" autocomplete="off"></label>
+<label>المحكمة<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-court" list="courts" autocomplete="off"></label>
+<label>الهيئة القضائية<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-judge" placeholder="أسماء القضاة" autocomplete="off"></label>
 <label class="w">وكيل الخصم<input id="f-opponentLawyer" list="lawyers" autocomplete="off"></label>
 </div>
 <h3 id="f-sh">الجلسة</h3><div id="f-ses"></div>

@@ -381,14 +381,14 @@ $('h-form').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===p
 
 /* ---------- النموذج ---------- */
 function sesRow(s={}){const d=document.createElement('div');d.className='ses';
-  d.innerHTML='<label>التاريخ<input type="date" data-k="date"></label><label>الساعة<input type="time" data-k="time"></label><label class="w">الإجراء المطلوب<input data-k="note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input type="checkbox" data-k="naaba">فيها إنابة</label><button type="button">حذف الجلسة</button>';
+  d.innerHTML='<label>التاريخ<i class="star" aria-hidden="true">*</i><input type="date" data-k="date" aria-required="true"></label><label>الساعة<input type="time" data-k="time"></label><label class="w">الإجراء المطلوب<input data-k="note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input type="checkbox" data-k="naaba">فيها إنابة</label><button type="button">حذف الجلسة</button>';
   d.querySelectorAll('[data-k]').forEach(i=>i.type==='checkbox'?i.checked=!!s[i.dataset.k]:i.value=s[i.dataset.k]||'');d.querySelector('button').hidden=!editId;d.querySelector('button').onclick=()=>d.remove();d._s=s;$('f-ses').append(d)}
 function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim();
   o.sessions=[...$('f-ses').children].map(r=>({...(r._s?.by?{by:r._s.by,byId:r._s.byId}:{}),...Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.value.trim()]))}));return o}
 function fillLists(){const used=k=>cases.map(x=>x[k]);
   for(const[l,v]of[['courts',[...used('court'),...COURTS]],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...used('type'),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
     $(l).innerHTML=[...new Set(v.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
-function resetForm(c){$('f-err').hidden=true;$('f-clear').dataset.sure='';$('f-clear').textContent='مسح الحقول';
+function resetForm(c){unmark();$('f-err').hidden=true;$('f-clear').dataset.sure='';$('f-clear').textContent='مسح الحقول';
   for(const k of FIELDS)$('f-'+k).value=c[k]||(k==='status'?'جارية':'');
   $('f-more').open=!!(editId&&c.notes);$('f-ses').innerHTML='';c.sessions.forEach(s=>sesRow(s))}
 function openForm(id,draft){if(blocked())return;
@@ -398,11 +398,17 @@ function openForm(id,draft){if(blocked())return;
   resetForm({...c,sessions:draft?c.sessions:ses(c)});
   fillLists();
   $('edit').showModal();$('edit').scrollTop=0}
+// الحقول المطلوبة. القضايا المحفوظة سابقاً من دونها يبقى تعديلها ممكناً، ولا يُقبل إفراغ حقل كان معبّأً
+const REQ={plaintiff:'المدعي',defendant:'المدعى عليه',clientSide:'الموكّل',number:'رقم القضية',type:'اسم الدعوى',court:'المحكمة',judge:'الهيئة القضائية'};
+const unmark=()=>$('form').querySelectorAll('.miss').forEach(x=>x.classList.remove('miss'));
+$('form').addEventListener('input',e=>e.target.classList.remove('miss'));
 const fail=m=>{$('f-err').textContent=m;$('f-err').hidden=false;$('f-err').scrollIntoView({block:'center'})};
 $('form').onsubmit=async e=>{e.preventDefault();
   if(!store)return fail('لا تزال الأجندة قيد التحميل. يُرجى المحاولة بعد لحظات.');
   const o=readForm(),old=cases.find(x=>x.id===editId);
-  if(!o.plaintiff&&!o.defendant&&!old?.name){fail('يُرجى إدخال اسم المدعي أو المدعى عليه.');$('f-plaintiff').focus();return}
+  unmark();const miss=Object.keys(REQ).filter(k=>!o[k]&&(!old||old[k])),names=miss.map(k=>REQ[k]);miss.forEach(k=>$('f-'+k).classList.add('miss'));
+  if(!old&&!o.sessions[0]?.date){names.push('تاريخ الجلسة');$('f-ses').querySelector('[data-k=date]')?.classList.add('miss')}
+  if(names.length)return fail('يُرجى تعبئة الحقول المطلوبة: '+names.join('، ')+'.');
   if(o.clientSide&&!o[o.clientSide])return fail('يُرجى إدخال اسم الموكّل، أو تغيير صفته.');
   if(o.sessions.some(s=>!s.date&&(s.time||s.note||s.naaba)))return fail('توجد جلسة دون تاريخ. يُرجى تحديد تاريخها'+(old?' أو حذفها.':'.'));
   o.sessions=o.sessions.filter(s=>s.date);
