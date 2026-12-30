@@ -73,4 +73,12 @@ New-case form (customer, 2026-12-29): one hearing only, "مسح الحقول" (s
 
 Extra names by case type (customer, 2026-12-30): under "تفاصيل إضافية", نفقة / أجور / تعويض عن طلاق تعسفي cases get two expert boxes (`expert1`, `expert2`), شقاق ونزاع / تفريق للافتداء get two arbiter boxes (`arbiter1`, `arbiter2`); other types show neither (`EXTRA` in app.js, matched on the typed text). All optional, searchable and shown in the case details. A box that holds a name stays visible if the type changes.
 
-Type suggestions (user, 2026-12-30): any new نوع الدعوى typed in a saved case joins that account's list, newest first, above the fixed `TYPES` (`myTypes()`; `typeAt` is set when an existing case changes type). The list is read from the account's cases, so a type goes away with its last case.
+Type suggestions (user, 2026-12-30): there is no fixed list for نوع الدعوى; it offers only what this account has used in its own cases, newest first (`myTypes()`; `typeAt` is set when an existing case changes type).
+
+Closing a case (customer, 2026-12-30): "قضية منتهية" in the case details opens "تاريخ فصل القضية" and saves `status: منتهية` + `closed` (YYYY-MM-DD); then the button is "إعادة فتح القضية". The edit form shows the date only while the status is منتهية.
+
+New case starts with a choice (customer, 2026-12-30): "إضافة قضية" or "إضافة قضية تنفيذية" (`kind: 'execution'`: no الهيئة القضائية; "الجلسة الإجرائية (إن وجدت)" is a tick box, and only when ticked are the date and time shown, both then required; without it the case has no hearing and is found through search; the court list gets ' / تنفيذ' on every court without a '/'; shown as "تنفيذية" on cards, details, print and searchable).
+
+Drop-downs: iOS shows a native `<datalist>` only as three words above the keyboard, so inputs use `data-list="<datalist id>"` and the list `#drop` in app.js (tap, type to filter, arrows).
+
+الإجراء المطلوب keeps its fixed list (`ACTIONS`), with the account's own actions above it, newest first (`myActions()`; hearings carry `at`, the time the action was written).

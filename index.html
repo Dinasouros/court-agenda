@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <header>
@@ -105,7 +105,7 @@
 <div class="acts"><button id="h-new">+ قضية جديدة</button></div></div>
 <form id="h-form" novalidate hidden>
 <div id="h-case"></div>
-<div class="ses"><label>التاريخ<input id="h-date" type="date"></label><label>الساعة (اختياري)<input id="h-time" type="time"></label><label class="w">الإجراء المطلوب<input id="h-note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input id="h-naaba" type="checkbox">فيها إنابة</label></div>
+<div class="ses"><label>التاريخ<input id="h-date" type="date"></label><label>الساعة (اختياري)<input id="h-time" type="time"></label><label class="w">الإجراء المطلوب<input id="h-note" data-list="actions" autocomplete="off"></label><label class="w chk" hidden><input id="h-naaba" type="checkbox">فيها إنابة</label></div>
 <p id="h-msg" class="err" role="alert" hidden></p>
 <div class="acts"><button class="main wide" id="h-save">حفظ الجلسة</button><button type="button" class="link" id="h-back">اختيار قضية أخرى</button></div>
 </form></div>
@@ -116,8 +116,13 @@
 <div class="in"><dl id="v-info"></dl>
 <h3>جميع الجلسات والإجراءات</h3><ol id="v-ses"></ol>
 <button class="main wide" id="v-add">+ إضافة تأجيل</button>
-<form id="add-ses" class="ses" hidden><label>التاريخ<input id="a-date" type="date" required></label><label>الساعة<input id="a-time" type="time"></label><label class="w">الإجراء المطلوب<input id="a-note" list="actions" autocomplete="off"></label><label class="w chk" hidden><input id="a-naaba" type="checkbox">فيها إنابة</label><button class="main">إضافة التأجيل</button></form>
-<p id="v-ro" class="ro" hidden></p><div class="acts"><button id="v-edit">تعديل القضية</button><button id="v-del" class="link" style="color:var(--bad)">حذف القضية</button></div></div>
+<form id="add-ses" class="ses" hidden><label>التاريخ<input id="a-date" type="date" required></label><label>الساعة<input id="a-time" type="time"></label><label class="w">الإجراء المطلوب<input id="a-note" data-list="actions" autocomplete="off"></label><label class="w chk" hidden><input id="a-naaba" type="checkbox">فيها إنابة</label><button class="main" id="a-go">إضافة التأجيل</button></form>
+<p id="v-ro" class="ro" hidden></p><form id="end" class="box" novalidate hidden><label>تاريخ فصل القضية<input id="end-date" type="date" aria-required="true"></label><div class="two"><button class="main" id="end-go">حفظ</button><button type="button" id="end-no">إلغاء</button></div></form><div class="acts"><button id="v-edit">تعديل القضية</button><button id="v-end">قضية منتهية</button><button id="v-del" class="link" style="color:var(--bad)">حذف القضية</button></div></div>
+</dialog>
+
+<dialog id="pick" aria-labelledby="k-title">
+<div class="top"><h2 id="k-title" tabindex="-1" autofocus>إضافة قضية جديدة</h2><button id="k-close">رجوع</button></div>
+<div class="in kinds"><button id="k-case">إضافة قضية</button><button id="k-exec">إضافة قضية تنفيذية</button></div>
 </dialog>
 
 <dialog id="edit" aria-labelledby="e-title">
@@ -129,18 +134,19 @@
 <p id="f-err" class="err w" role="alert" hidden></p>
 <label class="w">الموكّل<i class="star" aria-hidden="true">*</i><select aria-required="true" id="f-clientSide"><option value="">يُرجى الاختيار</option><option value="plaintiff">المدعي</option><option value="defendant">المدعى عليه</option></select></label>
 <label class="w">رقم الدعوى<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-number" placeholder="مثال: 55/2026" autocomplete="off"></label>
-<label class="w">نوع الدعوى<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-type" list="types" autocomplete="off"></label>
-<label>المحكمة<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-court" list="courts" autocomplete="off"></label>
-<label>الهيئة القضائية<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-judge" placeholder="أسماء القضاة" autocomplete="off"></label>
-<label class="w">وكيل الخصم<input id="f-opponentLawyer" list="lawyers" autocomplete="off"></label>
+<label class="w">نوع الدعوى<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-type" data-list="types" autocomplete="off"></label>
+<label class="w">المحكمة<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-court" data-list="courts" autocomplete="off"></label>
+<label class="w">الهيئة القضائية<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-judge" placeholder="أسماء القضاة" autocomplete="off"></label>
+<label class="w">وكيل الخصم<input id="f-opponentLawyer" data-list="lawyers" autocomplete="off"></label>
 </div>
-<h3 id="f-sh">الجلسة</h3><div id="f-ses"></div>
+<h3 id="f-sh">الجلسة</h3><label class="stay" id="f-has-l" hidden><input id="f-has" type="checkbox"><span>الجلسة الإجرائية (إن وجدت)</span></label><div id="f-ses"></div>
 <details id="f-more"><summary id="f-sum">تفاصيل إضافية (اختياري)</summary><div class="form">
 <label hidden>الخبير الأول<input id="f-expert1" autocomplete="off"></label>
 <label hidden>الخبير الثاني<input id="f-expert2" autocomplete="off"></label>
 <label hidden>الحَكَم الأول<input id="f-arbiter1" autocomplete="off"></label>
 <label hidden>الحَكَم الثاني<input id="f-arbiter2" autocomplete="off"></label>
 <label class="w">الحالة<select id="f-status"><option>جارية</option><option>منتهية</option></select></label>
+<label class="w" hidden>تاريخ فصل القضية<input id="f-closed" type="date"></label>
 <label class="w">تفاصيل وملاحظات<textarea id="f-notes" rows="4"></textarea></label>
 </div></details>
 <div class="acts"><button class="main wide" id="f-save">حفظ القضية</button><button type="button" class="wide" id="f-clear">مسح الحقول</button></div></div>
@@ -212,6 +218,6 @@
 </nav>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
