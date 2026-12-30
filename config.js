@@ -5,4 +5,4 @@ window.AGENDA_CONFIG = { url: 'https://lluecttfxwrrfojonxpn.supabase.co', key: '
   // while empty, "تواصل معنا" stays hidden. It is public.
   // email: true once the notify-member function is deployed.
   // Until cliq is filled in, the join window says that joining opens soon.
-  join: { price: '10 دنانير', period: 'مرة واحدة', months: 0, cliq: 'AJENDA2027', support: '962791105213', email: false } };
+  join: { price: '10 دنانير', period: 'مرة واحدة', months: 0, cliq: 'AJENDA2027', support: '962790015213', email: false } };

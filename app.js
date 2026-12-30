@@ -194,7 +194,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[dat
 let mem={active:true};
 const JOIN=CFG.join||{};
 // "تواصل معنا": يظهر في الدخول والحساب والعضوية عند وضع رقم في config.js
-if(/^\d{8,15}$/.test(JOIN.support||''))for(const x of document.querySelectorAll('.contact')){x.hidden=false;x.querySelector('[data-call]').href='tel:+'+JOIN.support;x.querySelector('[data-wa]').href='https://wa.me/'+JOIN.support}
+if(/^\d{8,15}$/.test(JOIN.support||''))for(const x of document.querySelectorAll('.contact')){x.hidden=false;x.querySelector('[data-call]').href='tel:'+JOIN.support.replace(/^962/,'0');x.querySelector('[data-wa]').href='https://wa.me/'+JOIN.support}
 async function loadMember(){const{data,error}=await sb.rpc('membership');return error||!data?{active:true}:data}
 const demo=()=>{const at=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},c=(id,plaintiff,defendant,clientSide,type,court,judge,number,...s)=>({id:'demo'+id,demo:true,plaintiff,defendant,clientSide,type,court,judge,number,status:'جارية',sessions:s.map(([n,time,note])=>({date:at(n),time,note}))});return[
   c(1,'هالة سالم','سامي ناصر','plaintiff','نفقة زوجة','محكمة صويلح الشرعية','سمير','55/2026',[-20,'','الدور للخصم'],[0,'09:30','للتدقيق']),
