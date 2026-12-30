@@ -46,10 +46,10 @@
 <div class="sect line"><h3>الاسم الرباعي (باللغة العربية)</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p></div>
 <div class="four"><label>الاسم الأول<input id="s-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="s-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="s-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="s-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div>
 <label>اللقب (اختياري)<input id="s-title" class="rtl" placeholder="مثال: م." autocomplete="off"></label>
-<label>رقم الهاتف (اختياري)<input id="s-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label>
+<label>رقم الهاتف<input id="s-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label>
+<label class="stay"><input id="s-agree" type="checkbox"><span>قرأت شروط الاستخدام والخصوصية وأوافق عليها</span></label>
 <p id="s-msg" role="alert" hidden></p>
 <button class="main" id="s-go">إنشاء الحساب</button>
-<button type="button" class="link" data-privacy>الخصوصية</button>
 <button type="button" class="link" id="s-back">لديّ حساب، تسجيل الدخول</button>
 </form>
 <form id="passform" novalidate hidden>
@@ -163,11 +163,11 @@
 
 <dialog id="account" aria-labelledby="m-title">
 <div class="top"><h2 id="m-title" tabindex="-1" autofocus>حسابي</h2><button id="m-close">رجوع</button></div>
-<div class="in"><form id="prof" class="box" novalidate><h3>بياناتي</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p><div class="four"><label>الاسم الأول<input id="m-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="m-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="m-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="m-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div><label>اللقب (اختياري)<input id="m-titl" class="rtl" placeholder="مثال: م." autocomplete="off"></label><label>رقم الهاتف (اختياري)<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label><p id="m-msg" hidden></p><button class="main" id="m-save">حفظ</button></form>
+<div class="in"><form id="prof" class="box" novalidate><h3>بياناتي</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p><div class="four"><label>الاسم الأول<input id="m-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="m-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="m-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="m-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div><label>اللقب (اختياري)<input id="m-titl" class="rtl" placeholder="مثال: م." autocomplete="off"></label><label>رقم الهاتف<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label><p id="m-msg" hidden></p><button class="main" id="m-save">حفظ</button></form>
 <div class="box"><h3>الدخول</h3><p>اسم المستخدم: <bdi id="m-user"></bdi></p><div class="two"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out">تسجيل الخروج</button></div></div>
 <div class="box"><h3>نسخة من قضاياي</h3><p>ملف PDF بجميع قضاياك وجلساتها، للقراءة والطباعة.</p><button class="sec wide" id="m-pdf">حفظ نسخة PDF</button></div>
 <button class="sec wide" data-install>تثبيت التطبيق على الهاتف</button>
-<div class="contact" hidden><b>تواصل معنا</b><a data-call>اتصال</a><a data-wa target="_blank" rel="noopener noreferrer">واتساب</a></div><button type="button" class="link" data-privacy>الخصوصية</button></div>
+<div class="contact" hidden><b>تواصل معنا</b><a data-call>اتصال</a><a data-wa target="_blank" rel="noopener noreferrer">واتساب</a></div><button type="button" class="link" data-privacy>شروط الاستخدام والخصوصية</button></div>
 </dialog>
 <dialog id="share" aria-labelledby="sh-title">
 <div class="top"><h2 id="sh-title" tabindex="-1" autofocus></h2><button id="sh-close">رجوع</button></div>
@@ -185,6 +185,7 @@
 <p>تتيح لك العضوية إضافة القضايا والجلسات والتأجيلات، ومشاركة جلسات اليوم مع زملائك.</p>
 <dl><dt>الاشتراك</dt><dd id="j-price"></dd><dt>اسم CliQ</dt><dd class="cq"><bdi id="j-cliq"></bdi><button type="button" id="j-copy">نسخ</button></dd></dl>
 <p>يُرجى تحويل المبلغ، ثم إدخال اسم صاحب الحساب المحوَّل منه للتحقق من الحوالة. إرفاق إثبات التحويل اختياري.</p>
+<p><b>المبلغ المحوَّل غير قابل للاسترداد.</b></p>
 <label>اسم صاحب الحساب المحوِّل<input id="j-payer" autocomplete="name" maxlength="80"></label>
 <label class="up" for="j-proof"><b>صورة إثبات التحويل (اختياري)</b><span id="j-proof-n">اختيار صورة</span><input id="j-proof" type="file" accept="image/*"></label>
 <p id="j-msg" role="alert" hidden></p>
@@ -210,8 +211,8 @@
 <p class="mut">قد يُطلب تسجيل الدخول مرة واحدة بعد التثبيت. القضايا محفوظة في حسابك ولا تتأثر.</p></div>
 </dialog>
 <dialog id="privacy" aria-labelledby="pv-title">
-<div class="top"><h2 id="pv-title" tabindex="-1" autofocus>الخصوصية</h2><button id="pv-close">رجوع</button></div>
-<div class="in"><h3>ما الذي يُحفظ؟</h3><p>بيانات القضايا والجلسات التي تُدخلها، واسمك واسم المستخدم، ورقم هاتفك إن أضفته. لا تُستخدم هذه البيانات للإعلانات، ولا تُباع ولا تُعطى لأي جهة.</p><h3>من يرى قضاياك؟</h3><p>أنت فقط. ولا يرى زميلك إلا القضايا التي لها جلسة في اليوم الذي شاركته معه، بعد قبوله الطلب، ويمكنك إيقاف المشاركة في أي وقت. ولا يظهر رقم هاتفك للزملاء.</p><h3>أين تُحفظ البيانات؟</h3><p>على خوادم شركة Supabase، وهي شركة تقدّم خدمة قواعد البيانات. الاتصال بها مشفَّر، ولا تُحفظ كلمة المرور بصيغة مقروءة.</p><h3>الوصول التقني</h3><p>يستطيع مشرف الأجندة تقنياً الوصول إلى قاعدة البيانات، ولا يطّلع على القضايا إلا لإصلاح عطل أو بطلب منك.</p><h3>الاشتراك</h3><p>عند طلب العضوية يُحفظ اسم صاحب الحساب المحوِّل وصورة الإثبات إن أُرفقت، وتراها إدارة الأجندة فقط. تُحذف الصورة بعد البتّ في الطلب.</p><h3>حذف البيانات</h3><p>يمكنك حذف أي قضية بنفسك. ولحذف الحساب وجميع قضاياه، يُرجى التواصل معنا. الحذف نهائي.</p><h3>نسخة لديك</h3><p>يُنصح بحفظ نسخة PDF من قضاياك بين حين وآخر، من صفحة حسابي.</p></div>
+<div class="top"><h2 id="pv-title" tabindex="-1" autofocus>الشروط والخصوصية</h2><button id="pv-close">رجوع</button></div>
+<div class="in"><h3>استخدام الأجندة</h3><p>الأجندة وسيلة لتنظيم القضايا والجلسات، ولا تغني عن التحقق من المواعيد لدى المحكمة. أنت مسؤول عن صحة ما تُدخله، وعن الحفاظ على سرية كلمة المرور.</p><h3>رسوم الاشتراك</h3><p>تُدفع الرسوم مرة واحدة لتفعيل العضوية. المبلغ المحوَّل غير قابل للاسترداد.</p><h3>ما الذي يُحفظ؟</h3><p>بيانات القضايا والجلسات التي تُدخلها، واسمك واسم المستخدم ورقم هاتفك. يُستخدم رقم الهاتف للتواصل معك بشأن حسابك. لا تُستخدم هذه البيانات للإعلانات، ولا تُباع ولا تُعطى لأي جهة.</p><h3>من يرى قضاياك؟</h3><p>أنت فقط. ولا يرى زميلك إلا القضايا التي لها جلسة في اليوم الذي شاركته معه، بعد قبوله الطلب، ويمكنك إيقاف المشاركة في أي وقت. ولا يظهر رقم هاتفك للزملاء.</p><h3>أين تُحفظ البيانات؟</h3><p>على خوادم شركة Supabase، وهي شركة تقدّم خدمة قواعد البيانات. الاتصال بها مشفَّر، ولا تُحفظ كلمة المرور بصيغة مقروءة.</p><h3>الوصول التقني</h3><p>يستطيع مشرف الأجندة تقنياً الوصول إلى قاعدة البيانات، ولا يطّلع على القضايا إلا لإصلاح عطل أو بطلب منك.</p><h3>بيانات التحويل</h3><p>عند طلب العضوية يُحفظ اسم صاحب الحساب المحوِّل وصورة الإثبات إن أُرفقت، وتراها إدارة الأجندة فقط. تُحذف الصورة بعد البتّ في الطلب.</p><h3>حذف البيانات</h3><p>يمكنك حذف أي قضية بنفسك. ولحذف الحساب وجميع قضاياه، يُرجى التواصل معنا. الحذف نهائي.</p><h3>نسخة لديك</h3><p>يُنصح بحفظ نسخة PDF من قضاياك بين حين وآخر، من صفحة حسابي.</p><button class="main wide" id="pv-ok" hidden>قرأت الشروط وأوافق عليها</button></div>
 </dialog>
 <section id="sheet"></section>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>

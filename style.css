@@ -228,3 +228,4 @@ input.nolist{padding-left:14px;background-image:none}#f-has-l{margin:22px 0 14px
 #f-has-l{font-weight:600}.tick{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink)}.tick input{flex:none;width:24px;height:24px;min-height:0;margin:0;padding:0;accent-color:var(--act)}
 #privacy h3{margin:20px 0 4px}#privacy h3:first-child{margin-top:0}#privacy p{margin:0;line-height:1.9}
 @media print{#sheet .cs{break-inside:avoid;break-after:avoid;margin-top:14pt}#sheet .fx{margin:0 0 4pt;line-height:1.8}#sheet .fx span{display:inline-block;margin-inline-end:14pt}#sheet .fx~table,#sheet .cs+table{table-layout:fixed}#sheet .cs+table th:first-child{width:38%}#sheet .cs+table th:nth-child(2){width:16%}#sheet .fx i{font-style:normal;color:#4a667d}#sheet table td:nth-child(2){white-space:nowrap}}
+#pv-ok{margin-top:24px}

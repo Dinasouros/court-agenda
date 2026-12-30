@@ -76,7 +76,7 @@ const loginId=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+INNER};
 const showId=v=>String(v||'').replace(INNER,'');
 // رقم هاتف أردني اختياري للتواصل فقط (غير مؤكَّد)، يُحفظ في بيانات الحساب الخاصة لا في profiles
 const digits=v=>String(v).replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/[۰-۹]/g,x=>x.charCodeAt(0)-1776).replace(/\D/g,'');
-const goodPhone=v=>!v||/^07[789]\d{7}$/.test(v),BADPHONE='يُرجى إدخال رقم هاتف أردني صحيح من 10 أرقام، أو ترك الخانة فارغة.';
+const goodPhone=v=>/^07[789]\d{7}$/.test(v),BADPHONE='يُرجى إدخال رقم هاتف أردني صحيح من 10 أرقام.';
 document.addEventListener('input',e=>{const i=e.target;if(!('phone'in i.dataset))return;
   const v=digits(i.value).replace(/^(00)?962(?=.)/,'0').replace(/^00/,'0').slice(0,10);if(v!==i.value)i.value=v});
 const goodUser=v=>/^[a-z0-9](?:[a-z0-9]|[._-](?=[a-z0-9])){2,29}$/i.test(v);
@@ -148,7 +148,12 @@ async function busy(btn,f){$(btn).disabled=true;try{await f()}finally{$(btn).dis
 $('login').onsubmit=e=>{e.preventDefault();const user=$('l-user').value.trim(),password=$('l-pass').value;
   if(!user||!password)return say('l-msg','يُرجى إدخال اسم المستخدم وكلمة المرور.');
   busy('l-go',async()=>{try{must(await sb.auth.signInWithPassword({email:loginId(user),password}))}catch(x){say('l-msg',why(x))}})};
-$('l-new').onclick=()=>{gate('signup');$('s-user').focus()};
+// تاريخ آخر صيغة للشروط، يُحفظ مع الحساب عند الموافقة. وضع العلامة يفتح الشروط، والموافقة من زر في آخرها
+const TERMS='2026-12-30';
+const openTerms=ask=>{$('pv-ok').hidden=!ask;$('privacy').showModal();$('privacy').scrollTop=0};
+$('s-agree').onclick=e=>{if(e.target.checked){e.preventDefault();openTerms(true)}};
+$('pv-ok').onclick=()=>{$('privacy').close();$('s-agree').checked=true;$('s-msg').hidden=true};
+$('l-new').onclick=()=>{$('s-agree').checked=false;gate('signup');$('s-user').focus()};
 $('s-back').onclick=()=>gate('login');
 $('signup').onsubmit=e=>{e.preventDefault();const user=$('s-user').value.trim(),password=$('s-pass').value;
   if(!goodUser(user))return say('s-msg',BADUSER);
@@ -158,7 +163,8 @@ $('signup').onsubmit=e=>{e.preventDefault();const user=$('s-user').value.trim(),
   if(wrong)return say('s-msg',wrong);
   const phone=$('s-phone').value;
   if(!goodPhone(phone))return say('s-msg',BADPHONE);
-  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password,...(phone&&{options:{data:{phone}}})}));
+  if(!$('s-agree').checked)return say('s-msg','يُرجى قراءة شروط الاستخدام والخصوصية والموافقة عليها.');
+  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password,options:{data:{phone,terms:TERMS}}}));
     if(session)await sb.from('profiles').upsert({user_id:session.user.id,name:name.slice(0,80),title:titl.slice(0,20)}).then(()=>{},()=>{});
     if(!session)say('s-msg','إنشاء الحسابات غير متاح حالياً. يُرجى المحاولة لاحقاً.')}catch(x){say('s-msg',why(x))}})};
 $('l-forgot').onclick=()=>{const email=$('l-user').value.trim();
@@ -293,8 +299,9 @@ function render(){
   $('d-shares').innerHTML=ready?out.join('')+inn.join(''):'';
   const box={};for(const s of shares)if(s.colleague===uid&&s.day>=today&&['pending','accepted'].includes(stat(s))){const k=stat(s)+'|'+s.owner+'|'+s.day;(box[k]=box[k]||{s,courts:[],ids:[]}).courts.push(s.court);box[k].ids.push(s.id)}
   const at=courts=>courts.includes('')?'':' · '+esc(courts.join('، '));
-  // الحسابات القديمة: تذكير بإكمال الاسم الرباعي إلى أن يكتمل
-  const short=sharing&&splitName(profiles[uid]?.name).some(x=>!x)?`<button class="shbar inb" data-me><span>يُرجى إكمال الاسم الرباعي في حسابك.</span><span class="go">إكمال</span></button>`:'';
+  // الحسابات القديمة: تذكير بإكمال الاسم الرباعي ورقم الهاتف إلى أن يكتملا
+  const lack=[splitName(profiles[uid]?.name).some(x=>!x)&&'الاسم الرباعي',!goodPhone(myPhone)&&'رقم الهاتف'].filter(Boolean).join(' و');
+  const short=sharing&&lack?`<button class="shbar inb" data-me><span>يُرجى إكمال ${lack} في حسابك.</span><span class="go">إكمال</span></button>`:'';
   $('inbox').innerHTML=!ready?'':short+Object.values(box).sort((a,b)=>(stat(b.s)==='pending')-(stat(a.s)==='pending')||a.s.day.localeCompare(b.s.day)).map(({s,courts,ids})=>stat(s)==='pending'
     ?`<div class="shbar ask"><span>طلب مشاركة من <b>${esc(who(s.owner,s.owner_email))}</b>: جلسات ${esc(fDay(s.day))}${at(courts)}</span>${ansBtns(ids)}</div>`
     :`<button class="shbar inb${s.day===sel?' on':''}" data-day="${s.day}"><span>شاركك <b>${esc(who(s.owner,s.owner_email))}</b> جلسات ${esc(fDay(s.day))}${at(courts)}</span><span class="go">عرض</span></button>`).join('');
@@ -539,7 +546,7 @@ $('m-pdf').onclick=()=>{const l=cases.filter(c=>!c.demo).sort((a,b)=>over(a)-ove
   if(!l.length)return toast('لا توجد قضايا محفوظة.');
   $('sheet').innerHTML=`<h1>نسخة من القضايا</h1><p class="s">${me?esc(me)+' · ':''}${esc(fFull(iso(new Date())))} · ${plural(l.length,'قضية واحدة','قضيتان','قضايا','قضية')}</p>`+l.map((c,n)=>`<div class="cs"><h2>${n+1}. ${esc(title(c))}<span>${esc(c.status||'')}</span></h2><p class="fx">${[...(c.clientSide?[['الموكّل','clientSide',c.clientSide]]:[]),...facts(c)].filter(f=>!['plaintiff','defendant','status'].includes(f[1])).map(([t,k,v])=>`<span><i>${t}:</i> ${esc(k==='clientSide'?(SIDES.find(q=>q[0]===v)||[])[1]:v)}</span>`).join('')}</p></div>${ses(c).length?`<table><tr><th>التاريخ</th><th>الساعة</th><th>الإجراء المطلوب</th></tr>${ses(c).map(s=>`<tr><td>${esc(fFull(s.date))}</td><td>${clock(s.time)}</td><td>${esc(s.note)}${s.by?' (أضافها '+esc(s.by)+')':''}</td></tr>`).join('')}</table>`:'<p class="s">لا توجد جلسات</p>'}`).join('');
   $('account').close();const old=document.title,back=()=>{document.title=old};document.title='قضاياي '+iso(new Date());addEventListener('afterprint',back,{once:true});setTimeout(back,60000);setTimeout(()=>print(),50)};
-for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=()=>$('privacy').showModal();
+for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=()=>openTerms(false);
 $('pv-close').onclick=()=>$('privacy').close();
 
 /* ---------- الأزرار ---------- */

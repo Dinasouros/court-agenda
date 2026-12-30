@@ -84,3 +84,5 @@ Drop-downs: iOS shows a native `<datalist>` only as three words above the keyboa
 الإجراء المطلوب keeps its fixed list (`ACTIONS`), with the account's own actions above it, newest first (`myActions()`; hearings carry `at`, the time the action was written).
 
 PDF copy (user, 2026-12-30): "حفظ نسخة PDF" in حسابي prints all own cases and hearings to `#sheet` (print dialog, save as PDF). Read-only: nothing can be restored from it. Privacy page: dialog `#privacy`, opened from sign-up and حسابي; its promises must stay true when the app changes.
+
+Sign-up (user, 2026-12-30): the phone number is required (also when saving حسابي; older accounts get a reminder line). "قرأت شروط الاستخدام والخصوصية وأوافق عليها" opens the terms (`#privacy`) and is only ticked by the button at their end; the version date `TERMS` is saved in `user_metadata.terms`. Change `TERMS` when the text changes. Fees are not refundable (in the terms and the membership window). Accounts from before were not asked to agree.
