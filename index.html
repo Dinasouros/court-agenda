@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <header>
@@ -139,12 +139,14 @@
 <label class="w">الهيئة القضائية<i class="star" aria-hidden="true">*</i><input aria-required="true" id="f-judge" placeholder="أسماء القضاة" autocomplete="off"></label>
 <label class="w">وكيل الخصم<input id="f-opponentLawyer" data-list="lawyers" autocomplete="off"></label>
 </div>
-<h3 id="f-sh">الجلسة</h3><label class="stay" id="f-has-l" hidden><input id="f-has" type="checkbox"><span>الجلسة الإجرائية (إن وجدت)</span></label><div id="f-ses"></div>
-<details id="f-more"><summary id="f-sum">تفاصيل إضافية (اختياري)</summary><div class="form">
+<h3 id="f-sh">الجلسة</h3><label class="tick" id="f-has-l" hidden><input id="f-has" type="checkbox"><span>الجلسة الإجرائية (إن وجدت)</span></label><div id="f-ses"></div>
+<details id="f-more"><summary>تفاصيل إضافية (اختياري)</summary><div class="form">
+<label class="w tick"><input id="f-arbiter" type="checkbox"><span>إضافة محكّمين</span></label>
+<label hidden>المحكّم الأول<input id="f-arbiter1" autocomplete="off"></label>
+<label hidden>المحكّم الثاني<input id="f-arbiter2" autocomplete="off"></label>
+<label class="w tick"><input id="f-expert" type="checkbox"><span>إضافة خبراء</span></label>
 <label hidden>الخبير الأول<input id="f-expert1" autocomplete="off"></label>
 <label hidden>الخبير الثاني<input id="f-expert2" autocomplete="off"></label>
-<label hidden>الحَكَم الأول<input id="f-arbiter1" autocomplete="off"></label>
-<label hidden>الحَكَم الثاني<input id="f-arbiter2" autocomplete="off"></label>
 <label class="w">الحالة<select id="f-status"><option>جارية</option><option>منتهية</option></select></label>
 <label class="w" hidden>تاريخ فصل القضية<input id="f-closed" type="date"></label>
 <label class="w">تفاصيل وملاحظات<textarea id="f-notes" rows="4"></textarea></label>
@@ -218,6 +220,6 @@
 </nav>
 <script src="config.js?v=6"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

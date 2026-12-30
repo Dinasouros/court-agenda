@@ -71,7 +71,7 @@ Accepting a share (`accept-share.sql`, run on live 2026-12-29): a new share is `
 
 New-case form (customer, 2026-12-29): one hearing only, "مسح الحقول" (second tap confirms), required fields with a red star: both parties, client side, number, type, court, panel, date (`REQ` in app.js). Cases saved before without them stay editable; a filled required field cannot be emptied.
 
-Extra names by case type (customer, 2026-12-30): under "تفاصيل إضافية", نفقة / أجور / تعويض عن طلاق تعسفي cases get two expert boxes (`expert1`, `expert2`), شقاق ونزاع / تفريق للافتداء get two arbiter boxes (`arbiter1`, `arbiter2`); other types show neither (`EXTRA` in app.js, matched on the typed text). All optional, searchable and shown in the case details. A box that holds a name stays visible if the type changes.
+Extra names (user, 2026-12-30, replaces the version that depended on the case type): under "تفاصيل إضافية" two tick boxes, "إضافة محكّمين" (`arbiter1`, `arbiter2`) and "إضافة خبراء" (`expert1`, `expert2`), for every case; each shows two optional boxes when ticked. Unticking and saving removes the names.
 
 Type suggestions (user, 2026-12-30): there is no fixed list for نوع الدعوى; it offers only what this account has used in its own cases, newest first (`myTypes()`; `typeAt` is set when an existing case changes type).
 
