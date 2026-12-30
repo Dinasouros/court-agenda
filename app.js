@@ -9,11 +9,13 @@ const clock=t=>{if(!t)return'';const[h,m]=t.split(':');return(h%12||12)+':'+m+(h
 // توحيد الحروف: البحث عن "احمد" يجد "أحمد"
 const norm=s=>String(s??'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\s+/g,' ').trim();
 const plural=(n,one,two,few,many)=>n===1?one:n===2?two:n%100>2&&n%100<11?n+' '+few:n+' '+many;
-const FIELDS=['plaintiff','defendant','clientSide','type','court','judge','opponentLawyer','number','status','notes'];
+const FIELDS=['plaintiff','defendant','clientSide','type','court','judge','opponentLawyer','number','status','expert1','expert2','arbiter1','arbiter2','notes'];
 // name/client/opponent: قضايا النسخة الأولى فقط
-const SEARCH=['plaintiff','defendant','type','court','judge','panel','opponentLawyer','number','status','notes','name','client','opponent'];
+const SEARCH=['plaintiff','defendant','type','court','judge','panel','opponentLawyer','number','status','expert1','expert2','arbiter1','arbiter2','notes','name','client','opponent'];
 const SIDES=[['plaintiff','المدعي'],['defendant','المدعى عليه']];
-const TYPES=['نفقة زوجة','نفقة','شقاق ونزاع','مشاهدة','تعليم','حجر'];
+// أسماء إضافية حسب نوع الدعوى: خبيران للنفقة والأجور والتعويض عن الطلاق التعسفي، وحكمان للشقاق والنزاع والتفريق للافتداء
+const EXTRA=[['expert',/نفق|اجور|اجره|اجر(\s|$)|تعسف/,'أسماء الخبراء'],['arbiter',/شقاق|نزاع|افتدا/,'أسماء الحكمين']];
+const TYPES=['نفقة زوجة','نفقة','أجور','شقاق ونزاع','تفريق للافتداء','تعويض عن طلاق تعسفي','مشاهدة','تعليم','حجر'];
 // أول عشر محاكم بصياغة صاحب الأجندة، والباقي من دليل المحاكم الشرعية في momanilaw.com (56 محكمة، 12/2026). الحقل يقبل أي اسم.
 const COURTS='عمان الشرعية / القضايا|عمان الجنوبية الشرعية|صويلح الشرعية|وادي السير الشرعية|ناعور الشرعية|عين الباشا الشرعية|سحاب الشرعية|الزرقاء الشرعية|الرصيفة الشرعية|اربد الشرعية|عمان الشرعية / التوثيقات|عمان الشرقية الشرعية|وادي السير الشرعية / التوثيقات|الموقر الشرعية|الجيزة الشرعية|السلط الشرعية|دير علا الشرعية|الشونة الجنوبية الشرعية|زي الشرعية|ماحص الشرعية|العارضة الشرعية|الأزرق الشرعية|الهاشمية الشرعية|مادبا الشرعية|ذيبان الشرعية|الرمثا الشرعية|لواء الكورة الشرعية|بني كنانة الشرعية|الشونة الشمالية الشرعية|المزار الشمالي الشرعية|الطيبة الشرعية|الوسطية الشرعية|بني عبيد الشرعية|جرش الشرعية|عجلون الشرعية|كفرنجة الشرعية|المفرق الشرعية|الخالدية الشرعية|صبحا الشرعية|الرويشد الشرعية|بلعما الشرعية|الكرك الشرعية|القصر الشرعية|المزار الجنوبي الشرعية|غور الصافي الشرعية|عي الشرعية|الطفيلة الشرعية|بصيرا الشرعية|الحسا الشرعية|معان الشرعية|الشوبك الشرعية|الحسينية الشرعية|البتراء الشرعية|الجفر الشرعية|العقبة الشرعية|القويرة الشرعية'.split('|').map(x=>'محكمة '+x);
 const ACTIONS=['للتدقيق','الدور لنا','الدور للخصم','الدور للخصم (مهلة أخيرة)','استدعاء شهود','تدقيق شهادة الشهود','انتظار ورود بيّنة خطية','تأجيل للمصالحة'];
@@ -344,7 +346,7 @@ function renderView(){
   const c=find(openId);if(!c){$('view').close();return}
   const today=iso(new Date());$('v-name').textContent=title(c);
   $('v-edit').parentElement.hidden=!!c._owner;$('v-ro').hidden=!c._owner;if(c._owner)$('v-ro').textContent='قضية من أجندة '+ownerName(c)+'. يمكنك إضافة تأجيل فقط.';
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['نوع الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم الدعوى','number'],['الحالة','status'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
+  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['نوع الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم الدعوى','number'],['الحالة','status'],['الخبير الأول','expert1'],['الخبير الثاني','expert2'],['الحَكَم الأول','arbiter1'],['الحَكَم الثاني','arbiter2'],['التفاصيل','notes']].filter(r=>c[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(c[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
   $('v-ses').innerHTML=steps(c)||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;$('v-del').textContent='حذف القضية';$('v-del').dataset.sure='';fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
@@ -385,12 +387,20 @@ function sesRow(s={}){const d=document.createElement('div');d.className='ses';
   d.querySelectorAll('[data-k]').forEach(i=>i.type==='checkbox'?i.checked=!!s[i.dataset.k]:i.value=s[i.dataset.k]||'');d.querySelector('button').hidden=!editId;d.querySelector('button').onclick=()=>d.remove();d._s=s;$('f-ses').append(d)}
 function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim();
   o.sessions=[...$('f-ses').children].map(r=>({...(r._s?.by?{by:r._s.by,byId:r._s.byId}:{}),...Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.value.trim()]))}));return o}
+// أنواع الدعاوى التي أضافها المستخدم أولاً، الأحدث إضافةً في الأعلى، ثم القائمة الثابتة. لا يتكرر النوع باختلاف الإملاء (نفقة / نفقه)
+function myTypes(){const base=new Set(TYPES.map(norm)),m=new Map();
+  for(const c of cases){const k=norm(c.type),at=c.typeAt||c.created||0;if(!k||base.has(k))continue;const o=m.get(k);if(!o||at<o.at)m.set(k,{at,v:c.type.trim()})}
+  return[...m.values()].sort((a,b)=>b.at-a.at).map(x=>x.v)}
 function fillLists(){const used=k=>cases.map(x=>x[k]);
-  for(const[l,v]of[['courts',[...used('court'),...COURTS]],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...used('type'),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
+  for(const[l,v]of[['courts',[...used('court'),...COURTS]],['judges',used('judge')],['lawyers',used('opponentLawyer')],['types',[...myTypes(),...TYPES]],['actions',[...ACTIONS,...cases.flatMap(c=>ses(c).map(s=>s.note))]]])
     $(l).innerHTML=[...new Set(v.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
+// يظهر الحقلان عند تطابق النوع، أو إن كان فيهما اسم محفوظ حتى لا يختفي عند تغيير النوع
+function extras(){const t=norm($('f-type').value),on=EXTRA.filter(([k,re])=>{const v=re.test(t)||!!($('f-'+k+1).value||$('f-'+k+2).value);for(const n of[1,2])$('f-'+k+n).parentElement.hidden=!v;return v});
+  $('f-sum').textContent=['تفاصيل إضافية',...on.map(x=>x[2])].join('، ')+' (اختياري)'}
+$('f-type').addEventListener('input',extras);
 function resetForm(c){unmark();$('f-err').hidden=true;$('f-clear').dataset.sure='';$('f-clear').textContent='مسح الحقول';
   for(const k of FIELDS)$('f-'+k).value=c[k]||(k==='status'?'جارية':'');
-  $('f-more').open=!!(editId&&c.notes);$('f-ses').innerHTML='';c.sessions.forEach(s=>sesRow(s))}
+  extras();$('f-more').open=!!(editId&&(c.notes||EXTRA.some(([k])=>c[k+1]||c[k+2])));$('f-ses').innerHTML='';c.sessions.forEach(s=>sesRow(s))}
 function openForm(id,draft){if(blocked())return;
   editId=id||null;const c=draft||cases.find(x=>x.id===id)||{status:'جارية',sessions:[{date:sel}]};
   $('e-title').textContent=id?'تعديل القضية':'قضية جديدة';$('f-clear').hidden=!!id;
@@ -414,7 +424,7 @@ $('form').onsubmit=async e=>{e.preventDefault();
   if(o.sessions.some(s=>!s.date&&(s.time||s.note||s.naaba)))return fail('توجد جلسة دون تاريخ. يُرجى تحديد تاريخها'+(old?' أو حذفها.':'.'));
   o.sessions=o.sessions.filter(s=>s.date);
   $('f-save').disabled=true;
-  try{await store.put({...(old||{id:newId(),created:Date.now()}),...o});$('edit').close();
+  try{await store.put({...(old||{id:newId(),created:Date.now()}),...o,...(old&&norm(old.type)!==norm(o.type)?{typeAt:Date.now()}:{})});$('edit').close();
     if(!old&&o.sessions[0]&&tab==='day'){sel=o.sessions[0].date;month=sel.slice(0,7);render()}toast('تم حفظ القضية')}
   catch{fail('تعذّر حفظ القضية. يُرجى التحقق من الاتصال بالإنترنت ثم المحاولة مرة أخرى.')}
   $('f-save').disabled=false};
