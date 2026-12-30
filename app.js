@@ -58,7 +58,7 @@ async function load(){
     cases=all.filter(r=>r.user_id===me).map(r=>({...r.data,id:r.id}));
     shared=all.filter(r=>r.user_id!==me).map(r=>({...r.data,id:r.id,_owner:r.user_id,_key:'s:'+r.user_id+':'+r.id}));
     const[m]=await Promise.all([loadMember(),loadShares(me,turn)]);if(me!==uid||turn!==loading)return;
-    mem=m;if(!mem.active&&!cases.length)cases=demo();if(!mem.admin&&tab==='admin')tab='day';loadRequests();
+    mem=m;if(!mem.admin&&tab==='admin')tab='day';loadRequests();
     store=cloudStore;ready=true;render();
   }catch{if(me!==uid||turn!==loading)return;
     if(ready)toast('تعذّر تحديث القضايا. يُرجى التحقق من الاتصال بالإنترنت.');
@@ -202,15 +202,11 @@ const JOIN=CFG.join||{};
 // "تواصل معنا": يظهر في الدخول والحساب والعضوية عند وضع رقم في config.js
 if(/^\d{8,15}$/.test(JOIN.support||''))for(const x of document.querySelectorAll('.contact')){x.hidden=false;x.querySelector('[data-call]').href='tel:'+JOIN.support.replace(/^962/,'0');x.querySelector('[data-wa]').href='https://wa.me/'+JOIN.support}
 async function loadMember(){const{data,error}=await sb.rpc('membership');return error||!data?{active:true}:data}
-const demo=()=>{const at=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},c=(id,plaintiff,defendant,clientSide,type,court,judge,number,...s)=>({id:'demo'+id,demo:true,plaintiff,defendant,clientSide,type,court,judge,number,status:'جارية',sessions:s.map(([n,time,note])=>({date:at(n),time,note}))});return[
-  c(1,'هالة سالم','سامي ناصر','plaintiff','نفقة زوجة','محكمة صويلح الشرعية','سمير','55/2026',[-20,'','الدور للخصم'],[0,'09:30','للتدقيق']),
-  c(2,'دينا فارس','زيد فارس','defendant','مشاهدة','محكمة صويلح الشرعية','سمير','71/2026',[-9,'','استدعاء شهود'],[0,'10:15','الدور لنا']),
-  c(3,'ماجد يوسف','رنا خليل','plaintiff','شقاق ونزاع','محكمة عمان الشرعية','كمال','94/2026',[0,'12:00','تقديم مذكرة'],[2,'09:00','للتبليغ'])]};
 // true = الميزة للأعضاء فقط، وفُتحت نافذة الانضمام
 const blocked=()=>{if(mem.active)return false;openJoin();return true};
 function renderJoin(){
   $('joinbar').hidden=!ready||mem.active||tab==='admin';
-  $('joinbar').innerHTML=mem.active?'':`<span>${mem.requested?'<b>طلبك قيد المراجعة</b> سيُفعَّل حسابك بعد التحقق من وصول المبلغ.':mem.declined?'<b>تعذّر العثور على الحوالة</b> يُرجى التحقق من الاسم وإعادة إرسال الطلب.':'<b>وضع التصفّح</b> '+(cases.some(c=>c.demo)?'القضايا المعروضة أمثلة توضيحية.':'الإضافة والتعديل متاحان للأعضاء فقط.')}</span><button class="main" data-join>${mem.requested?'التفاصيل':'انضم لتصبح عضواً'}</button>`;
+  $('joinbar').innerHTML=mem.active?'':`<span>${mem.requested?'<b>طلبك قيد المراجعة</b> سيُفعَّل حسابك بعد التحقق من وصول المبلغ.':mem.declined?'<b>تعذّر العثور على الحوالة</b> يُرجى التحقق من الاسم وإعادة إرسال الطلب.':'<b>وضع التصفّح</b> الإضافة والتعديل متاحان للأعضاء فقط.'}</span><button class="main" data-join>${mem.requested?'التفاصيل':'انضم لتصبح عضواً'}</button>`;
   const open=!!JOIN.cliq;$('j-soon').hidden=open||mem.requested;$('j-form').hidden=!open||mem.requested;$('j-done').hidden=!mem.requested;$('j-no').hidden=!mem.declined;
   $('j-title').textContent=mem.requested?'طلب العضوية':'انضم لتصبح عضواً';
   $('j-price').textContent=[JOIN.price,JOIN.period].filter(Boolean).join('، ');$('j-cliq').textContent=JOIN.cliq||'';
@@ -403,11 +399,11 @@ function readForm(){const o={};for(const k of FIELDS)o[k]=$('f-'+k).value.trim()
   if(maybe()&&!$('f-has').checked)o.sessions=[];return o}
 // نوع الدعوى: لا قائمة جاهزة، بل ما كتبه المستخدم في قضاياه، الأحدث في الأعلى. لا يتكرر النوع باختلاف الإملاء (نفقة / نفقه)
 function myTypes(){const m=new Map();
-  for(const c of cases){const k=norm(c.type),at=c.typeAt||c.created||0;if(!k||c.demo)continue;const o=m.get(k);if(!o||at>o.at)m.set(k,{at,v:c.type.trim()})}
+  for(const c of cases){const k=norm(c.type),at=c.typeAt||c.created||0;if(!k)continue;const o=m.get(k);if(!o||at>o.at)m.set(k,{at,v:c.type.trim()})}
   return[...m.values()].sort((a,b)=>b.at-a.at).map(x=>x.v)}
 // الإجراء المطلوب: ما أضافه المستخدم أولاً، الأحدث في الأعلى، ثم القائمة الثابتة. at: وقت كتابة الإجراء
 function myActions(){const base=new Set(ACTIONS.map(norm)),m=new Map();
-  for(const c of cases)if(!c.demo)for(const s of c.sessions||[]){const k=norm(s.note),at=s.at||c.created||0;if(!k||s.by||base.has(k))continue;const o=m.get(k);if(!o||at>o.at)m.set(k,{at,v:s.note.trim()})}
+  for(const c of cases)for(const s of c.sessions||[]){const k=norm(s.note),at=s.at||c.created||0;if(!k||s.by||base.has(k))continue;const o=m.get(k);if(!o||at>o.at)m.set(k,{at,v:s.note.trim()})}
   return[...m.values()].sort((a,b)=>b.at-a.at).map(x=>x.v)}
 // المحاكم للقضية التنفيذية هي نفسها، ويضاف ' / تنفيذ' لما ليس فيه '/'
 const execCourts=COURTS.map(x=>x.includes('/')?x:x+' / تنفيذ');
@@ -483,7 +479,7 @@ $('end').onsubmit=async e=>{e.preventDefault();const c=cases.find(x=>x.id===open
   try{await store.put({...c,status:'منتهية',closed});$('end-no').onclick();renderView();$('view').scrollTop=0;toast('تم حفظ تاريخ فصل القضية')}catch{toast('تعذّر الحفظ. يُرجى المحاولة مرة أخرى.')}
   $('end-go').disabled=false};
 $('v-add').onclick=()=>{if(!find(openId)?._owner&&blocked())return;$('add-ses').hidden=false;$('v-add').hidden=true;$('a-date').focus()};
-$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c||(c.demo&&blocked()))return;/* قضايا الزملاء لا تُحذف من هنا */
+$('v-del').onclick=async()=>{const c=cases.find(x=>x.id===openId);if(!c)return;/* قضايا الزملاء لا تُحذف من هنا */
   if($('v-del').dataset.sure!==c.id){$('v-del').dataset.sure=c.id;$('v-del').textContent='تأكيد حذف القضية';return}
   try{await store.del(c.id);$('view').close();toast('تم حذف القضية',()=>store.put(c))}catch{toast('تعذّر حذف القضية. يُرجى المحاولة مرة أخرى.')}};
 
@@ -542,7 +538,7 @@ document.addEventListener('keydown',e=>{if(!dropFor||e.target!==dropFor)return;c
 
 /* ---------- نسخة PDF من القضايا ----------
    صفحة طباعة بجميع قضايا الحساب، تُحفظ PDF من نافذة الطباعة. للقراءة فقط، لا تُستعاد منها القضايا. */
-$('m-pdf').onclick=()=>{const l=cases.filter(c=>!c.demo).sort((a,b)=>over(a)-over(b)||(a.created||0)-(b.created||0)),me=profiles[uid]?.name?who(uid,''):'';
+$('m-pdf').onclick=()=>{const l=[...cases].sort((a,b)=>over(a)-over(b)||(a.created||0)-(b.created||0)),me=profiles[uid]?.name?who(uid,''):'';
   if(!l.length)return toast('لا توجد قضايا محفوظة.');
   $('sheet').innerHTML=`<h1>نسخة من القضايا</h1><p class="s">${me?esc(me)+' · ':''}${esc(fFull(iso(new Date())))} · ${plural(l.length,'قضية واحدة','قضيتان','قضايا','قضية')}</p>`+l.map((c,n)=>`<div class="cs"><h2>${n+1}. ${esc(title(c))}<span>${esc(c.status||'')}</span></h2><p class="fx">${[...(c.clientSide?[['الموكّل','clientSide',c.clientSide]]:[]),...facts(c)].filter(f=>!['plaintiff','defendant','status'].includes(f[1])).map(([t,k,v])=>`<span><i>${t}:</i> ${esc(k==='clientSide'?(SIDES.find(q=>q[0]===v)||[])[1]:v)}</span>`).join('')}</p></div>${ses(c).length?`<table><tr><th>التاريخ</th><th>الساعة</th><th>الإجراء المطلوب</th></tr>${ses(c).map(s=>`<tr><td>${esc(fFull(s.date))}</td><td>${clock(s.time)}</td><td>${esc(s.note)}${s.by?' (أضافها '+esc(s.by)+')':''}</td></tr>`).join('')}</table>`:'<p class="s">لا توجد جلسات</p>'}`).join('');
   $('account').close();const old=document.title,back=()=>{document.title=old};document.title='قضاياي '+iso(new Date());addEventListener('afterprint',back,{once:true});setTimeout(back,60000);setTimeout(()=>print(),50)};
