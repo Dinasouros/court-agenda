@@ -119,7 +119,7 @@ function onAuth(event,session){
   if(!next){
     uid=null;recovering=false;mem={active:true};reqs=[];if(tab==='admin'||tab==='people')tab='day';person=null;$('p-list').innerHTML=$('n-list').innerHTML=$('n-title').textContent='';$('j-payer').value='';clearProof();cases=[];shared=[];shares=[];profiles={};sharing=false;ready=false;store=null;loading=null;
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
-    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title','s-phone','m-phone','m-titl',...NAMES,...MINE])$(i).value='';
+    hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['sheet','f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title','s-phone','m-phone','m-titl',...NAMES,...MINE])$(i).value='';
     $('note').textContent='جارٍ تحميل الأجندة…';render();
     if($('login').hidden)gate('login');return}
   const fresh=next!==uid;uid=next;myId=session.user.email||'';myPhone=String(session.user.user_metadata?.phone||'');$('m-user').textContent=$('p-user').value=showId(myId);$('me').hidden=false;
@@ -343,14 +343,15 @@ function renderSearch(){
   $('q-list').innerHTML=res.map(({c,next})=>`<button class="item" data-open="${esc(c.id)}">${top(c)}<h3>${parties(c)}</h3>${foot(c)}${searching?timeline(c):`<p class="todo"><small>${over(c)?'الحالة':'القادمة'}</small><span>${over(c)?'منتهية'+(c.closed?' · '+esc(fFull(c.closed)):''):next?esc(fFull(next.date)):'لا توجد'}</span></p>`}</button>`).join('')
     ||(ready?`<div class="empty"><h3>${cases.length?'لا توجد نتائج مطابقة':'لا توجد قضايا مضافة'}</h3><p class="mut">${cases.length?'يُرجى التحقق من الرقم، أو إدخال جزء من الاسم.':'لإضافة قضية، يُرجى اختيار علامة + في القائمة السفلية.'}</p></div>`:'');
 }
+// بيانات القضية المعبّأة: [العنوان، الحقل، القيمة]
+const facts=c=>{const x={...c,kindT:exec(c),closedT:c.closed&&over(c)?fFull(c.closed):''};return [...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['القضية','kindT'],['نوع الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم الدعوى','number'],['الحالة','status'],['تاريخ فصل القضية','closedT'],['المحكّم الأول','arbiter1'],['المحكّم الثاني','arbiter2'],['الخبير الأول','expert1'],['الخبير الثاني','expert2'],['التفاصيل','notes']].filter(r=>x[r[1]]).map(([l,k])=>[l,k,x[k]])};
 function renderView(){
   const c=find(openId);if(!c){$('view').close();return}
   const today=iso(new Date());$('v-name').textContent=title(c);
   $('v-edit').parentElement.hidden=!!c._owner;$('v-ro').hidden=!c._owner;if(c._owner)$('v-ro').textContent='قضية من أجندة '+ownerName(c)+'. يمكنك إضافة تأجيل فقط.';
   const first=exec(c)&&!ses(c).length;$('v-add').textContent=first?'+ إضافة جلسة إجرائية':'+ إضافة تأجيل';$('a-go').textContent=first?'إضافة الجلسة':'إضافة التأجيل';
   $('v-end').textContent=over(c)?'إعادة فتح القضية':'قضية منتهية';
-  const x={...c,kindT:exec(c),closedT:c.closed&&over(c)?fFull(c.closed):''};
-  $('v-info').innerHTML=[...SIDES.map(([k,l])=>[l,k]),['الموكّل','client'],['الخصم','opponent'],['القضية','kindT'],['نوع الدعوى','type'],['المحكمة','court'],['الهيئة القضائية',c.judge?'judge':'panel'],['وكيل الخصم','opponentLawyer'],['رقم الدعوى','number'],['الحالة','status'],['تاريخ فصل القضية','closedT'],['المحكّم الأول','arbiter1'],['المحكّم الثاني','arbiter2'],['الخبير الأول','expert1'],['الخبير الثاني','expert2'],['التفاصيل','notes']].filter(r=>x[r[1]]).map(([l,k])=>`<dt>${l}</dt><dd><bdi>${esc(x[k])}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
+  $('v-info').innerHTML=facts(c).map(([l,k,v])=>`<dt>${l}</dt><dd><bdi>${esc(v)}</bdi>${c.clientSide===k?'<span class="tag">الموكّل</span>':''}</dd>`).join('');
   $('v-ses').innerHTML=steps(c)||'<li class="mut">لا توجد جلسات</li>';
 }
 function openCase(id){openId=id;$('end').hidden=true;$('v-end').hidden=false;$('v-end').dataset.sure='';$('add-ses').reset();$('add-ses').hidden=true;$('v-add').hidden=false;$('v-del').textContent='حذف القضية';$('v-del').dataset.sure='';fillLists();renderView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
@@ -531,6 +532,15 @@ drop.addEventListener('click',e=>{const o=e.target.closest('[role=option]');if(o
 document.addEventListener('keydown',e=>{if(!dropFor||e.target!==dropFor)return;const o=drop.children;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();o[dropAt]?.classList.remove('on');dropAt=(dropAt+(e.key==='ArrowDown'?1:-1)+o.length)%o.length;o[dropAt].classList.add('on');o[dropAt].scrollIntoView({block:'nearest'});dropFor.setAttribute('aria-activedescendant','drop-'+dropAt)}
   else if(e.key==='Enter'&&dropAt>=0){e.preventDefault();takeDrop(o[dropAt])}else if(e.key==='Escape'){e.preventDefault();closeDrop()}});
+
+/* ---------- نسخة PDF من القضايا ----------
+   صفحة طباعة بجميع قضايا الحساب، تُحفظ PDF من نافذة الطباعة. للقراءة فقط، لا تُستعاد منها القضايا. */
+$('m-pdf').onclick=()=>{const l=cases.filter(c=>!c.demo).sort((a,b)=>over(a)-over(b)||(a.created||0)-(b.created||0)),me=profiles[uid]?.name?who(uid,''):'';
+  if(!l.length)return toast('لا توجد قضايا محفوظة.');
+  $('sheet').innerHTML=`<h1>نسخة من القضايا</h1><p class="s">${me?esc(me)+' · ':''}${esc(fFull(iso(new Date())))} · ${plural(l.length,'قضية واحدة','قضيتان','قضايا','قضية')}</p>`+l.map((c,n)=>`<div class="cs"><h2>${n+1}. ${esc(title(c))}<span>${esc(c.status||'')}</span></h2><p class="fx">${[...(c.clientSide?[['الموكّل','clientSide',c.clientSide]]:[]),...facts(c)].filter(f=>!['plaintiff','defendant','status'].includes(f[1])).map(([t,k,v])=>`<span><i>${t}:</i> ${esc(k==='clientSide'?(SIDES.find(q=>q[0]===v)||[])[1]:v)}</span>`).join('')}</p></div>${ses(c).length?`<table><tr><th>التاريخ</th><th>الساعة</th><th>الإجراء المطلوب</th></tr>${ses(c).map(s=>`<tr><td>${esc(fFull(s.date))}</td><td>${clock(s.time)}</td><td>${esc(s.note)}${s.by?' (أضافها '+esc(s.by)+')':''}</td></tr>`).join('')}</table>`:'<p class="s">لا توجد جلسات</p>'}`).join('');
+  $('account').close();const old=document.title,back=()=>{document.title=old};document.title='قضاياي '+iso(new Date());addEventListener('afterprint',back,{once:true});setTimeout(back,60000);setTimeout(()=>print(),50)};
+for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=()=>$('privacy').showModal();
+$('pv-close').onclick=()=>$('privacy').close();
 
 /* ---------- الأزرار ---------- */
 const go=t=>{tab=t;render();scrollTo(0,0)};

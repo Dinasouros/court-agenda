@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <header>
@@ -49,6 +49,7 @@
 <label>رقم الهاتف (اختياري)<input id="s-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label>
 <p id="s-msg" role="alert" hidden></p>
 <button class="main" id="s-go">إنشاء الحساب</button>
+<button type="button" class="link" data-privacy>الخصوصية</button>
 <button type="button" class="link" id="s-back">لديّ حساب، تسجيل الدخول</button>
 </form>
 <form id="passform" novalidate hidden>
@@ -164,8 +165,9 @@
 <div class="top"><h2 id="m-title" tabindex="-1" autofocus>حسابي</h2><button id="m-close">رجوع</button></div>
 <div class="in"><form id="prof" class="box" novalidate><h3>بياناتي</h3><p>يظهر الاسم واللقب للمحامين الذين تشاركهم الجلسات، ولا يظهر لهم رقم الهاتف.</p><div class="four"><label>الاسم الأول<input id="m-n1" class="rtl" autocomplete="given-name" maxlength="19"></label><label>اسم الأب<input id="m-n2" class="rtl" autocomplete="additional-name" maxlength="19"></label><label>اسم الجد<input id="m-n3" class="rtl" autocomplete="off" maxlength="19"></label><label>اسم العائلة<input id="m-n4" class="rtl" autocomplete="family-name" maxlength="19"></label></div><label>اللقب (اختياري)<input id="m-titl" class="rtl" placeholder="مثال: م." autocomplete="off"></label><label>رقم الهاتف (اختياري)<input id="m-phone" type="tel" inputmode="numeric" data-phone autocomplete="tel-national" placeholder="07XXXXXXXX"></label><p id="m-msg" hidden></p><button class="main" id="m-save">حفظ</button></form>
 <div class="box"><h3>الدخول</h3><p>اسم المستخدم: <bdi id="m-user"></bdi></p><div class="two"><button id="m-pass">تغيير كلمة المرور</button><button id="m-out">تسجيل الخروج</button></div></div>
+<div class="box"><h3>نسخة من قضاياي</h3><p>ملف PDF بجميع قضاياك وجلساتها، للقراءة والطباعة.</p><button class="sec wide" id="m-pdf">حفظ نسخة PDF</button></div>
 <button class="sec wide" data-install>تثبيت التطبيق على الهاتف</button>
-<div class="contact" hidden><b>تواصل معنا</b><a data-call>اتصال</a><a data-wa target="_blank" rel="noopener noreferrer">واتساب</a></div></div>
+<div class="contact" hidden><b>تواصل معنا</b><a data-call>اتصال</a><a data-wa target="_blank" rel="noopener noreferrer">واتساب</a></div><button type="button" class="link" data-privacy>الخصوصية</button></div>
 </dialog>
 <dialog id="share" aria-labelledby="sh-title">
 <div class="top"><h2 id="sh-title" tabindex="-1" autofocus></h2><button id="sh-close">رجوع</button></div>
@@ -207,6 +209,10 @@
 <div id="i-and" hidden><h3>على Android</h3><ol><li>يُرجى فتح الأجندة في متصفح Chrome.</li><li>فتح قائمة المتصفح <b>⋮</b></li><li>اختيار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".</li></ol></div>
 <p class="mut">قد يُطلب تسجيل الدخول مرة واحدة بعد التثبيت. القضايا محفوظة في حسابك ولا تتأثر.</p></div>
 </dialog>
+<dialog id="privacy" aria-labelledby="pv-title">
+<div class="top"><h2 id="pv-title" tabindex="-1" autofocus>الخصوصية</h2><button id="pv-close">رجوع</button></div>
+<div class="in"><h3>ما الذي يُحفظ؟</h3><p>بيانات القضايا والجلسات التي تُدخلها، واسمك واسم المستخدم، ورقم هاتفك إن أضفته. لا تُستخدم هذه البيانات للإعلانات، ولا تُباع ولا تُعطى لأي جهة.</p><h3>من يرى قضاياك؟</h3><p>أنت فقط. ولا يرى زميلك إلا القضايا التي لها جلسة في اليوم الذي شاركته معه، بعد قبوله الطلب، ويمكنك إيقاف المشاركة في أي وقت. ولا يظهر رقم هاتفك للزملاء.</p><h3>أين تُحفظ البيانات؟</h3><p>على خوادم شركة Supabase، وهي شركة تقدّم خدمة قواعد البيانات. الاتصال بها مشفَّر، ولا تُحفظ كلمة المرور بصيغة مقروءة.</p><h3>الوصول التقني</h3><p>يستطيع مشرف الأجندة تقنياً الوصول إلى قاعدة البيانات، ولا يطّلع على القضايا إلا لإصلاح عطل أو بطلب منك.</p><h3>الاشتراك</h3><p>عند طلب العضوية يُحفظ اسم صاحب الحساب المحوِّل وصورة الإثبات إن أُرفقت، وتراها إدارة الأجندة فقط. تُحذف الصورة بعد البتّ في الطلب.</p><h3>حذف البيانات</h3><p>يمكنك حذف أي قضية بنفسك. ولحذف الحساب وجميع قضاياه، يُرجى التواصل معنا. الحذف نهائي.</p><h3>نسخة لديك</h3><p>يُنصح بحفظ نسخة PDF من قضاياك بين حين وآخر، من صفحة حسابي.</p></div>
+</dialog>
 <section id="sheet"></section>
 <div id="toast" role="status" popover="manual"><span id="t-msg"></span><button id="t-undo">تراجع</button></div>
 
@@ -218,8 +224,8 @@
 <button id="tab-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.5 .5 4.5 1.5M15 18l2.5 2.5L22 16"/></svg><span id="t-adm">الطلبات</span></button>
 <button id="me" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4 3.300-6 7.500-6s7.500 2 7.500 6z"/></svg>حسابي</button>
 </nav>
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
