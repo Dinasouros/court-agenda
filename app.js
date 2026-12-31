@@ -59,7 +59,7 @@ async function load(){
     shared=all.filter(r=>r.user_id!==me).map(r=>({...r.data,id:r.id,_owner:r.user_id,_key:'s:'+r.user_id+':'+r.id}));
     const[m]=await Promise.all([loadMember(),loadShares(me,turn)]);if(me!==uid||turn!==loading)return;
     mem=m;if(!mem.admin&&tab==='admin')tab='day';loadRequests();
-    store=cloudStore;ready=true;render();
+    store=cloudStore;ready=true;render();hideFull();
   }catch{if(me!==uid||turn!==loading)return;
     if(ready)toast('تعذّر تحديث القضايا. يُرجى التحقق من الاتصال بالإنترنت.');
     else{$('note').hidden=false;$('note').innerHTML='<span>تعذّر تحميل القضايا. يُرجى التحقق من الاتصال بالإنترنت.</span><button class="link" data-retry>إعادة المحاولة</button>'}}
@@ -112,7 +112,8 @@ const why=e=>({invalid_credentials:'اسم المستخدم أو كلمة الم
   same_password:'يُرجى اختيار كلمة مرور مختلفة عن الحالية.',weak_password:'كلمة المرور ضعيفة. يُرجى اختيار كلمة مرور أطول وأكثر تعقيداً.'})[e?.code]
   ||(e?.status===429?'تم تجاوز عدد المحاولات المسموح به. يُرجى الانتظار قليلاً ثم المحاولة مرة أخرى.':'تعذّر الاتصال. يُرجى المحاولة مرة أخرى.');
 function openPass(){gate('passform');$('p-old-l').hidden=recovering;$('p-cancel').hidden=recovering}
-let myId='',myPhone='';
+// الاسم الرباعي ورقم الهاتف في بيانات الحساب الخاصة (user_metadata)، ولا يراهما إلا المشرف عند مراجعة الطلب. وفي profiles الاسم الأول واسم العائلة فقط، وهو ما يراه الزملاء
+let myId='',myPhone='',myFull='';const shortName=four=>[four[0],four[3]].filter(Boolean).join(' ').slice(0,80);
 function onAuth(event,session){
   if(event==='PASSWORD_RECOVERY')recovering=true;
   const next=session?.user?.id||null;
@@ -122,7 +123,7 @@ function onAuth(event,session){
     hideToast();$('form').reset();$('h-form').reset();$('h-q').value='';$('q-num').value='';for(const i of['sheet','f-ses','h-list','h-case','v-name','v-info','v-ses','courts','judges','lawyers','types','actions'])$(i).innerHTML='';$('q').value='';$('m-user').textContent='';for(const i of['p-user','l-user','s-user','s-title','s-phone','m-phone','m-titl',...NAMES,...MINE])$(i).value='';
     $('note').textContent='جارٍ تحميل الأجندة…';render();
     if($('login').hidden)gate('login');return}
-  const fresh=next!==uid;uid=next;myId=session.user.email||'';myPhone=String(session.user.user_metadata?.phone||'');$('m-user').textContent=$('p-user').value=showId(myId);$('me').hidden=false;
+  const fresh=next!==uid;uid=next;myId=session.user.email||'';myPhone=String(session.user.user_metadata?.phone||'');myFull=String(session.user.user_metadata?.full||'');$('m-user').textContent=$('p-user').value=showId(myId);$('me').hidden=false;
   if(recovering)openPass();else if(fresh)gate(null);
   if(fresh){cases=[];ready=false;store=null;render();load()}
 }
@@ -149,9 +150,10 @@ $('login').onsubmit=e=>{e.preventDefault();const user=$('l-user').value.trim(),p
   if(!user||!password)return say('l-msg','يُرجى إدخال اسم المستخدم وكلمة المرور.');
   busy('l-go',async()=>{try{must(await sb.auth.signInWithPassword({email:loginId(user),password}))}catch(x){say('l-msg',why(x))}})};
 // تاريخ آخر صيغة للشروط، يُحفظ مع الحساب عند الموافقة. وضع العلامة يفتح الشروط، والموافقة من زر في آخرها
-const TERMS='2026-12-30';
+const TERMS='2026-12-31';
 const openTerms=ask=>{$('pv-ok').hidden=!ask;$('privacy').showModal();$('privacy').scrollTop=0};
 $('s-agree').onclick=e=>{if(e.target.checked){e.preventDefault();openTerms(true)}};
+$('s-terms').onclick=e=>{e.preventDefault();openTerms(!$('s-agree').checked)};
 $('pv-ok').onclick=()=>{$('privacy').close();$('s-agree').checked=true;$('s-msg').hidden=true};
 $('l-new').onclick=()=>{$('s-agree').checked=false;gate('signup');$('s-user').focus()};
 $('s-back').onclick=()=>gate('login');
@@ -164,8 +166,8 @@ $('signup').onsubmit=e=>{e.preventDefault();const user=$('s-user').value.trim(),
   const phone=$('s-phone').value;
   if(!goodPhone(phone))return say('s-msg',BADPHONE);
   if(!$('s-agree').checked)return say('s-msg','يُرجى قراءة شروط الاستخدام والخصوصية والموافقة عليها.');
-  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password,options:{data:{phone,terms:TERMS}}}));
-    if(session)await sb.from('profiles').upsert({user_id:session.user.id,name:name.slice(0,80),title:titl.slice(0,20)}).then(()=>{},()=>{});
+  busy('s-go',async()=>{try{const{session}=must(await sb.auth.signUp({email:loginId(user),password,options:{data:{phone,terms:TERMS,full:name.slice(0,80)}}}));
+    if(session)await sb.from('profiles').upsert({user_id:session.user.id,name:shortName(four),title:titl.slice(0,20)}).then(()=>{},()=>{});
     if(!session)say('s-msg','إنشاء الحسابات غير متاح حالياً. يُرجى المحاولة لاحقاً.')}catch(x){say('s-msg',why(x))}})};
 $('l-forgot').onclick=()=>{const email=$('l-user').value.trim();
   if(!email.includes('@'))return say('l-msg','لإعادة تعيين كلمة المرور، يُرجى التواصل مع إدارة الأجندة وتزويدها باسم المستخدم.');
@@ -182,14 +184,18 @@ $('passform').onsubmit=e=>{e.preventDefault();const old=$('p-old').value,passwor
     sb.auth.signOut({scope:'others'}).catch(()=>{});
   }catch(x){say('p-msg',x?.code==='invalid_credentials'?'كلمة المرور الحالية غير صحيحة.':why(x))}})};
 $('p-cancel').onclick=()=>gate(null);
-$('me').onclick=()=>{const p=profiles[uid]||{};splitName(p.name).forEach((x,i)=>$(MINE[i]).value=x);$('m-titl').value=p.title||'';$('m-phone').value=myPhone;$('m-msg').hidden=true;$('prof').hidden=!sharing;$('account').showModal()};
-$('prof').onsubmit=e=>{e.preventDefault();const four=readName(MINE),name=four.filter(Boolean).join(' '),title=$('m-titl').value.trim().slice(0,20);
-  const phone=$('m-phone').value;
-  // الحسابات القديمة: لا يُطلب إكمال الاسم إلا عند تعديله
-  const old=(profiles[uid]?.name||'').trim().replace(/\s+/g,' '),wrong=name&&name===old?'':badName(four);
+$('me').onclick=()=>{const p=profiles[uid]||{};splitName(myFull||p.name).forEach((x,i)=>$(MINE[i]).value=x);$('m-titl').value=p.title||'';$('m-phone').value=myPhone;$('m-msg').hidden=true;$('prof').hidden=!sharing;$('account').showModal()};
+$('prof').onsubmit=e=>{e.preventDefault();const four=readName(MINE),full=four.join(' ').slice(0,80),name=shortName(four),title=$('m-titl').value.trim().slice(0,20);
+  const phone=$('m-phone').value,wrong=badName(four);
   if(wrong)return say('m-msg',wrong);
   if(!goodPhone(phone))return say('m-msg',BADPHONE);
-  busy('m-save',async()=>{try{must(await sb.from('profiles').upsert({user_id:uid,name,title,updated_at:new Date().toISOString()}));profiles[uid]={user_id:uid,name,title};if(phone!==myPhone){must(await sb.auth.updateUser({data:{phone}}));myPhone=phone}say('m-msg','تم الحفظ.',true)}catch{say('m-msg','تعذّر الحفظ. يُرجى التحقق من الاتصال بالإنترنت.')}})};$('m-close').onclick=()=>$('account').close();
+  busy('m-save',async()=>{try{await saveMe({full,name,title,phone});say('m-msg','تم الحفظ.',true)}catch{say('m-msg','تعذّر الحفظ. يُرجى التحقق من الاتصال بالإنترنت.')}})};
+async function saveMe({full,name,title,phone}){const me=uid;
+  if(full!==myFull||phone!==myPhone){must(await sb.auth.updateUser({data:{phone,full}}));if(me!==uid)return;myPhone=phone;myFull=full}
+  must(await sb.from('profiles').upsert({user_id:me,name,title,updated_at:new Date().toISOString()}));if(me===uid)profiles[me]={user_id:me,name,title}}
+// حساب أُنشئ من نسخة سابقة: يُنقل الاسم الرباعي من profiles إلى البيانات الخاصة
+function hideFull(){const p=profiles[uid],four=splitName(p?.name);if(!myFull&&sharing&&four.every(Boolean))saveMe({full:p.name,name:shortName(four),title:p.title||'',phone:myPhone}).catch(()=>{})}
+$('m-close').onclick=()=>$('account').close();
 $('m-pass').onclick=()=>{$('account').close();openPass()};
 $('m-out').onclick=()=>busy('m-out',async()=>{try{must(await sb.auth.signOut({scope:'local'}))}catch{toast('تعذّر تسجيل الخروج. يُرجى التحقق من الاتصال بالإنترنت.')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[data-retry]');if(!b)return;
@@ -229,7 +235,7 @@ $('j-later').onchange=async()=>{const f=$('j-later').files[0];$('j-msg2').hidden
   try{p=await shrink(f)}catch{$('j-later').value='';return say('j-msg2',BADPIC)}
   busy('j-later',async()=>{try{must(await sb.rpc('add_proof',{p_proof:p}));mem={...mem,proof:true};clearProof();render()}catch{$('j-later').value='';say('j-msg2','تعذّر إرفاق الصورة. يُرجى المحاولة مرة أخرى.')}})};
 $('pr-close').onclick=()=>$('proof').close();$('proof').onclose=()=>$('pr-img').removeAttribute('src');
-function openJoin(){$('j-msg').hidden=true;if(!$('j-payer').value)$('j-payer').value=profiles[uid]?.name||'';renderJoin();if(!$('join').open)$('join').showModal()}
+function openJoin(){$('j-msg').hidden=true;if(!$('j-payer').value)$('j-payer').value=myFull||profiles[uid]?.name||'';renderJoin();if(!$('join').open)$('join').showModal()}
 $('j-close').onclick=()=>$('join').close();
 $('j-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JOIN.cliq);toast('تم نسخ الاسم')}catch{toast('تعذّر النسخ. يُرجى نسخ الاسم يدوياً.')}};
 $('j-form').onsubmit=e=>{e.preventDefault();const p=$('j-payer').value.trim();
@@ -295,10 +301,7 @@ function render(){
   $('d-shares').innerHTML=ready?out.join('')+inn.join(''):'';
   const box={};for(const s of shares)if(s.colleague===uid&&s.day>=today&&['pending','accepted'].includes(stat(s))){const k=stat(s)+'|'+s.owner+'|'+s.day;(box[k]=box[k]||{s,courts:[],ids:[]}).courts.push(s.court);box[k].ids.push(s.id)}
   const at=courts=>courts.includes('')?'':' · '+esc(courts.join('، '));
-  // الحسابات القديمة: تذكير بإكمال الاسم الرباعي ورقم الهاتف إلى أن يكتملا
-  const lack=[splitName(profiles[uid]?.name).some(x=>!x)&&'الاسم الرباعي',!goodPhone(myPhone)&&'رقم الهاتف'].filter(Boolean).join(' و');
-  const short=sharing&&lack?`<button class="shbar inb" data-me><span>يُرجى إكمال ${lack} في حسابك.</span><span class="go">إكمال</span></button>`:'';
-  $('inbox').innerHTML=!ready?'':short+Object.values(box).sort((a,b)=>(stat(b.s)==='pending')-(stat(a.s)==='pending')||a.s.day.localeCompare(b.s.day)).map(({s,courts,ids})=>stat(s)==='pending'
+  $('inbox').innerHTML=!ready?'':Object.values(box).sort((a,b)=>(stat(b.s)==='pending')-(stat(a.s)==='pending')||a.s.day.localeCompare(b.s.day)).map(({s,courts,ids})=>stat(s)==='pending'
     ?`<div class="shbar ask"><span>طلب مشاركة من <b>${esc(who(s.owner,s.owner_email))}</b>: جلسات ${esc(fDay(s.day))}${at(courts)}</span>${ansBtns(ids)}</div>`
     :`<button class="shbar inb${s.day===sel?' on':''}" data-day="${s.day}"><span>شاركك <b>${esc(who(s.owner,s.owner_email))}</b> جلسات ${esc(fDay(s.day))}${at(courts)}</span><span class="go">عرض</span></button>`).join('');
   renderPeople();
@@ -324,8 +327,7 @@ function renderPeople(){
   $('n-list').innerHTML=part('جلسات وصلتك',p.l.filter(s=>s.owner!==uid))+part('جلسات شاركتها',p.l.filter(s=>s.owner===uid));
 }
 $('n-close').onclick=()=>$('person').close();
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-person],[data-ans],[data-me]');if(!b)return;
-  if('me' in b.dataset)return $('me').click();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-person],[data-ans]');if(!b)return;
   if(b.dataset.person){person=b.dataset.person;$('person').showModal();renderPeople();$('person').scrollTop=0;return}
   const yes=!('no' in b.dataset);b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);
   try{must(await sb.rpc('answer_share',{p_ids:b.dataset.ans.split(','),p_accept:yes}));await load();toast(yes?'تم قبول المشاركة':'تم رفض المشاركة')}
